@@ -13,12 +13,12 @@ export default function ThemeSwitcher() {
     localStorage.setItem("fs-theme", next);
   }
   return (
-    <label className="flex items-center gap-2 text-sm text-[var(--muted)]">
+    <label className="flex flex-col gap-1 text-sm text-[var(--muted)]">
       Theme
       <select
         value={id}
         onChange={(e) => change(e.target.value)}
-        className="min-h-11 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] px-3 text-[var(--text)]"
+        className="min-h-11 w-full rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] px-3 text-[var(--text)]"
       >
         {themes.map((t) => (<option key={t.id} value={t.id}>{t.name}</option>))}
       </select>
