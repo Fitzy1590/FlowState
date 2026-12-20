@@ -54,3 +54,11 @@ Secrets server-side only; `.env*` denied to the agent; OAuth tokens in httpOnly 
 
 ## 12. Phase 2 order
 DECIDED first: themes + app shell. Then onboarding + Trakt -> rec engine + carousels -> swipe deck -> cross-media drawer -> hubs -> Nuvio sync -> Watch Together.
+
+## 13. Native Nuvio sync (Phase 1 blueprint, nothing built)
+Goal: "+ Add to Nuvio" on movies and shows, two-way watch state and progress, delta pull, `nuvio://` deep links. Server-side only (Next.js route handlers, node runtime).
+Sources checked 2026-12-20: nuvio.tv/docs "Server API" (page description: REST and RPC endpoints for accounts, profiles, addons, library, watch progress, collections) and nuvio.tv/docs/server-discovery (`/.well-known/nuvio` connects Nuvio to a self-hosted server). Page bodies were not readable here (JS-rendered; sandbox blocks nuvio.tv). Third-party repos exist that use the API but could not be read.
+UNVERIFIED, from Luke's brief only: `POST /rest/v1/rpc/sync_push_library_items`, `POST /rest/v1/rpc/sync_pull_library` (`last_sync_timestamp`), headers `Authorization: Bearer`, `apikey`, `Prefer: return=representation`; item fields `id, tmdb_id, imdb_id, title, media_type, poster_path, status, added_at`; progress `position_ms, duration_ms, percentage, completed`; deep links `nuvio://movie/{IMDB_ID}`, `nuvio://show/{IMDB_ID}`. Also unknown: how a user officially obtains the token and publishable key, token lifetime and refresh, rate limits, and terms for third-party use.
+OPEN (Luke): open nuvio.tv/docs and the discovery page on his phone, and tell us the official way to get an access token. Until then no network code is written.
+Design: token, publishable key and server URL entered once in a settings sheet (never a Nuvio password); server encrypts at rest (AES-256-GCM, `NUVIO_TOKEN_KEY`). Add button writes a local shelf item first, then pushes; optimistic "In Nuvio" state, rollback on error. Delta pull on app open and every few minutes while open (no background workers on Vercel Hobby): updates shelves, resume position and watched state. Conflict: strictly newer `updated_at` wins per item; deletes are tombstones. Progress from FlowState's own trailer player does not apply (no playback there), so progress is pull-mostly; push only for items the user marks watched.
+Fallback: PR 19 Trakt watchlist route.
