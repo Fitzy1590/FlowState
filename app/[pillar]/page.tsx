@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { pillars } from "@/lib/pillars";
+import SwipeDeck from "@/components/SwipeDeck";
 
 export function generateStaticParams() {
   return pillars.map((p) => ({ pillar: p.id }));
@@ -12,6 +13,7 @@ export default async function PillarPage({ params }: { params: Promise<{ pillar:
   return (
     <section>
       <h1 className="mb-6 text-2xl font-semibold">{p.label}</h1>
+      <div className="mb-8"><SwipeDeck pillar={p.id} /></div>
       {["Trending", "Popular", "Best"].map((c) => (
         <div key={c} className="mb-6">
           <h2 className="mb-2 text-sm text-[var(--muted)]">{c}</h2>
