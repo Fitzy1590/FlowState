@@ -34,3 +34,4 @@ Legend: [ ] not started, [~] scaffolded only, [x] done
 - [x] Poster-led UI: poster-first carousel cards (review links moved to the title drawer), poster tiles in onboarding, poster rows on Discover, swipe card shows square cover art whole with a blurred backdrop and a small match chip
 - Music: soundtracks removed (sample 'Interstellar OST' dropped). Music has no live list, so no live filter needed.
 - Trailers/previews: /api/preview. Movies/shows TMDB videos (YouTube embed, 30s), games IGDB videos, music/audiobooks iTunes previewUrl. Up-swipe/arrow-up/touch drag opens summary+year+rating with media when found. UNVERIFIED live: TMDB videos fields, IGDB videos.video_id, iTunes previewUrl (sandbox blocks hosts). Spotify preview_url not used.
+- Recommended for you row on each pillar page (lib/recommendations/forYou.ts, components/RecommendedRow.tsx): unswiped deck items by match score, reason 'Because you liked X'. Similar drawer still sample catalogue, now labelled.

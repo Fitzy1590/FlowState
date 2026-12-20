@@ -47,6 +47,7 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
     setEvents(nextEvents);
     localStorage.setItem(STORAGE.taste, JSON.stringify(nextTaste));
     localStorage.setItem(SWIPE_STORAGE, JSON.stringify(nextEvents));
+    window.dispatchEvent(new Event("fs-taste-changed"));
   }
   function undo() {
     const prev = tasteHistory[tasteHistory.length - 1];
@@ -57,6 +58,7 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
     setEvents(nextEvents);
     localStorage.setItem(STORAGE.taste, JSON.stringify(prev));
     localStorage.setItem(SWIPE_STORAGE, JSON.stringify(nextEvents));
+    window.dispatchEvent(new Event("fs-taste-changed"));
   }
 
   useEffect(() => {
