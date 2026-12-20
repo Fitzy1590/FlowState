@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { pillars, type PillarId } from "@/lib/pillars";
+import { knownItems } from "@/lib/useCatalog";
 import { similarIn } from "@/lib/recommendations/crossMediaEngine";
 import type { MockItem } from "@/lib/mockCatalog";
 import ReviewScoreBar from "./ReviewScoreBar";
@@ -15,7 +16,7 @@ export default function SimilarMediaDrawer({ item, onClose }: { item: MockItem; 
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   }, [onClose]);
-  const results = similarIn(item, tab);
+  const results = similarIn(item, tab, 5, knownItems(tab));
   const meta = useMeta(item.pillar, item.title, true, item.meta as never);
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/50" onClick={onClose}>
@@ -56,7 +57,7 @@ export default function SimilarMediaDrawer({ item, onClose }: { item: MockItem; 
         </div>
         <div className="mb-5"><ReviewScoreBar item={item} /></div>
         <h3 className="mb-1 text-sm font-medium text-[var(--muted)]">Similar across media</h3>
-        <p className="mb-2 text-xs text-[var(--muted)]">Matched by shared themes against our sample catalogue, not live data yet.</p>
+        <p className="mb-2 text-xs text-[var(--muted)]">Matched by shared themes against titles you have seen on this device plus our samples.</p>
         <div role="tablist" className="mb-3 flex flex-wrap gap-1">
           {pillars.map((p) => (
             <button

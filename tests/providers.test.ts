@@ -1,0 +1,41 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { findPreview } from "../lib/media/preview";
+import { musicSection } from "../lib/media/musicCatalog";
+import { bookSection } from "../lib/media/bookCatalog";
+
+const j = (b: unknown) => new Response(JSON.stringify(b));
+
+test("preview: picks official YouTube trailer, rejects non-allow-listed audio host", async () => {
+  const f: typeof fetch = async (u) => {
+    const s = String(u);
+    if (s.includes("/search/movie")) return j({ results: [{ id: 5, title: "Heat" }] });
+    if (s.includes("/movie/5/videos")) return j({ results: [{ site: "Vimeo", key: "aaaaaaaaaaa", type: "Trailer" }, { site: "YouTube", key: "bbbbbbbbbbb", type: "Clip" }, { site: "YouTube", key: "ccccccccccc", type: "Trailer", official: true }] });
+    return j({ results: [{ previewUrl: "http://evil.com/x.m4a" }, { previewUrl: "https://audio-ssl.itunes.apple.com/a.m4a" }] });
+  };
+  assert.deepEqual(await findPreview("movies", "Heat", { TMDB_READ_TOKEN: "x" }, f), { kind: "youtube", id: "ccccccccccc" });
+  assert.deepEqual(await findPreview("music", "x", {}, f), { kind: "audio", url: "https://audio-ssl.itunes.apple.com/a.m4a" });
+  assert.deepEqual(await findPreview("books", "x", {}, f), { kind: "none" });
+});
+
+test("music: soundtracks excluded, artist capped, bad art host dropped", async () => {
+  const f: typeof fetch = async (u) => String(u).includes("marketingtools")
+    ? j({ feed: { results: [
+        { id: "1", name: "A", artistName: "X", artworkUrl100: "https://is1-ssl.mzstatic.com/a/100x100bb.jpg", genres: [{ name: "Pop" }] },
+        { id: "2", name: "Film (Original Motion Picture Soundtrack)", artistName: "Y" },
+        { id: "3", name: "B", artistName: "X" }, { id: "4", name: "C", artistName: "X" }] } })
+    : j({ results: [] });
+  const rows = await musicSection("Trending", f);
+  assert.deepEqual(rows.map((r) => r.id), ["itunes-music-1", "itunes-music-3"]);
+  assert.equal(rows[0].meta?.poster, "https://is1-ssl.mzstatic.com/a/300x300bb.jpg");
+});
+
+test("books: needs a cover, de-duplicates titles", async () => {
+  const f: typeof fetch = async () => j({ items: [
+    { id: "1", volumeInfo: { title: "Dune", authors: ["Frank Herbert"], categories: ["Science Fiction"], imageLinks: { thumbnail: "http://books.google.com/c.jpg" } } },
+    { id: "2", volumeInfo: { title: "Dune", imageLinks: { thumbnail: "http://books.google.com/d.jpg" } } },
+    { id: "3", volumeInfo: { title: "No cover" } }] });
+  const rows = await bookSection("books", "Best", { fetch: f });
+  assert.deepEqual(rows.map((r) => r.title), ["Dune"]);
+  assert.equal(rows[0].meta?.poster, "https://books.google.com/c.jpg");
+});

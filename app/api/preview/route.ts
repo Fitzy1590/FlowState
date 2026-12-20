@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { allow, ip } from "@/lib/server/rateLimit";
 import { pillars } from "@/lib/pillars";
 import { findPreview, type PreviewSource } from "@/lib/media/preview";
 
@@ -10,6 +11,7 @@ const MAX_ENTRIES = 500;
 const cache = new Map<string, { exp: number; v: PreviewSource }>();
 
 export async function GET(req: Request) {
+  if (!allow(`preview:${ip(req)}`, 120, 60_000)) return NextResponse.json({ error: "too many requests" }, { status: 429 });
   const sp = new URL(req.url).searchParams;
   const pillar = sp.get("pillar") ?? "";
   const title = (sp.get("title") ?? "").trim();

@@ -59,8 +59,8 @@ export function reducer(s: State, a: Action): State {
 export type TasteVector = Record<string, number>;
 
 /** Tag-frequency vector over all picked items, L2-normalised. Pure. */
-export function buildTaste(picks: Record<PillarId, string[]>): TasteVector {
-  const byId = new Map(mockCatalog.map((i) => [i.id, i]));
+export function buildTaste(picks: Record<PillarId, string[]>, extra: MockItem[] = []): TasteVector {
+  const byId = new Map([...mockCatalog, ...extra].map((i) => [i.id, i]));
   const v: TasteVector = {};
   for (const ids of Object.values(picks))
     for (const id of ids) for (const t of byId.get(id)?.tags ?? []) v[t] = (v[t] ?? 0) + 1;

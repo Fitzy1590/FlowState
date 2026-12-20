@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { allow, ip } from "@/lib/server/rateLimit";
 import { pillars } from "@/lib/pillars";
 import { NO_META, type MediaMeta } from "@/lib/media/metadata";
 import { activeProviders, lookupMeta } from "@/lib/media";
@@ -12,6 +13,7 @@ const cache = new Map<string, { exp: number; v: MediaMeta }>();
 const inflight = new Map<string, Promise<MediaMeta>>();
 
 export async function GET(req: Request) {
+  if (!allow(`meta:${ip(req)}`, 300, 60_000)) return NextResponse.json({ error: "too many requests" }, { status: 429 });
   const sp = new URL(req.url).searchParams;
   const pillar = sp.get("pillar") ?? "";
   const title = (sp.get("title") ?? "").trim();

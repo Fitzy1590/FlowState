@@ -1,9 +1,11 @@
 "use client";
-import { useEffect, useReducer, useState } from "react";
+import { useEffect, useMemo, useReducer, useState } from "react";
 import Poster from "./Poster";
 import { pillars } from "@/lib/pillars";
+import { knownItems, useDeckItems } from "@/lib/useCatalog";
+import { shuffle } from "@/lib/rowMix";
 import {
-  SEEDS_PER_PILLAR, STORAGE, buildTaste, catalogFor, initialState, reducer, required, type State,
+  SEEDS_PER_PILLAR, STORAGE, buildTaste, initialState, reducer, required, type State,
 } from "@/lib/onboardingEngine";
 
 const btn = "min-h-11 rounded-[var(--radius)] px-4 font-medium disabled:opacity-40";
@@ -13,6 +15,11 @@ const ghost = `${btn} border border-[var(--border)] text-[var(--text)]`;
 export default function OnboardingWizard({ onDone }: { onDone: () => void }) {
   const [state, dispatch] = useReducer(reducer, initialState);
   const [ready, setReady] = useState(false);
+  const [seed] = useState(() => Math.floor(Math.random() * 2 ** 31));
+  const cur = pillars[Math.min(state.pillarIndex, pillars.length - 1)];
+  // Live titles when a source answers, else the sample catalogue. Shuffled once per visit, 24 shown.
+  const deck = useDeckItems(cur.id);
+  const seedItems = useMemo(() => shuffle(deck.items, seed).slice(0, 24), [deck.items, seed]);
 
   useEffect(() => {
     try {
@@ -24,7 +31,7 @@ export default function OnboardingWizard({ onDone }: { onDone: () => void }) {
   useEffect(() => { if (ready) localStorage.setItem(STORAGE.state, JSON.stringify(state)); }, [state, ready]);
   useEffect(() => {
     if (state.step !== "done") return;
-    localStorage.setItem(STORAGE.taste, JSON.stringify(buildTaste(state.picks)));
+    localStorage.setItem(STORAGE.taste, JSON.stringify(buildTaste(state.picks, pillars.flatMap((x) => knownItems(x.id)))));
     localStorage.removeItem(STORAGE.state);
     onDone();
   }, [state, onDone]);
@@ -54,7 +61,7 @@ export default function OnboardingWizard({ onDone }: { onDone: () => void }) {
             Pillar {state.pillarIndex + 1} of {pillars.length}. <span className="font-metric">{state.picks[p.id].length}/{required(p.id)}</span> chosen (max {SEEDS_PER_PILLAR}). Pick the ones you love.
           </p>
           <ul className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
-            {catalogFor(p.id).map((i) => {
+            {seedItems.map((i) => {
               const on = state.picks[p.id].includes(i.id);
               return (
                 <li key={i.id}>

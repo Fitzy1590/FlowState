@@ -38,3 +38,6 @@ Legend: [ ] not started, [~] scaffolded only, [x] done
 - Music live rows (AU): Trending = Apple RSS most-played albums chart, Popular/Best = iTunes Search over several genre terms, soundtracks excluded, max 2 per artist. UNVERIFIED live: RSS path/fields, iTunes album fields. Sample fallback kept.
 - All pillars: Trending/Popular/Best rows are disjoint and shuffled per page load (lib/rowMix.ts).
 - Like/dislike icon buttons (components/ReactionButtons.tsx, lib/reactions.ts) in drawer, preview panel, carousel and recommended cards. Same taste update as a swipe; second press undoes (approximate inverse, vector is re-normalised).
+- Security: CSP + security headers in next.config.ts (verify on live site that nothing is blocked); in-memory per-IP rate limit on /api/meta, /api/catalog, /api/preview (lib/server/rateLimit.ts). Still open: CSRF token, email verification, password reset (needs an email service).
+- Tests: `npm test` (node:test via tsx) in tests/. 9 tests: engines, preview, music, books. No CI workflow (.github/workflows edits are denied by settings).
+- Books/audiobooks live rows; onboarding picks from live titles (buildTaste takes known items); Similar To searches titles seen on device plus samples.
