@@ -1,0 +1,29 @@
+import { Pool } from "pg";
+
+// Prisma Postgres via the Vercel integration. Vercel added DATABASE_URL_POOLED, DATABASE_URL, POSTGRES_URL and
+// PRISMA_DATABASE_URL; Prisma's docs show `pg` working with the pooled string, so prefer it. SSL is mandatory.
+const url = () => process.env.DATABASE_URL_POOLED ?? process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
+
+export const dbConfigured = () => Boolean(url());
+
+let pool: Pool | null = null;
+let ready: Promise<void> | null = null;
+
+export async function db(): Promise<Pool> {
+  const connectionString = url();
+  if (!connectionString) throw new Error("no database configured");
+  pool ??= new Pool({ connectionString, max: 3, idleTimeoutMillis: 10_000, connectionTimeoutMillis: 5_000 });
+  // Idempotent schema: no separate migration step to run.
+  ready ??= pool
+    .query(`
+      CREATE TABLE IF NOT EXISTS users (
+        id text PRIMARY KEY, email text UNIQUE NOT NULL, pw_hash text NOT NULL, created_at timestamptz NOT NULL DEFAULT now());
+      CREATE TABLE IF NOT EXISTS sessions (
+        id text PRIMARY KEY, user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE, exp timestamptz NOT NULL);
+      CREATE TABLE IF NOT EXISTS user_state (
+        user_id text PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, state jsonb NOT NULL, updated_at timestamptz NOT NULL DEFAULT now());`)
+    .then(() => undefined)
+    .catch((e) => { ready = null; throw e; });
+  await ready;
+  return pool;
+}

@@ -27,3 +27,4 @@ Legend: [ ] not started, [~] scaffolded only, [x] done
 - [~] Posters + summaries: TMDB provider, /api/meta route, Poster + drawer details; TMDB confirmed live; Spotify, iTunes (music/audiobooks), Google Books, IGDB (confirmed live), RAWG providers added, unit-tested with fake fetch only, not yet verified against live APIs
 
 - [x] Per-theme design: each of 14 themes sets type stack, heading case/tracking/weight, edge width, depth (flat, soft, hard offset) and nav placement (side or top). Fonts are system stacks only (no webfont loading yet).
+- [~] Accounts + cloud state: email/password auth, sessions and whole-state sync on Prisma Postgres; unit-tested helpers only, not yet exercised against the live database

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { pillars } from "@/lib/pillars";
 import ThemeSwitcher from "./ThemeSwitcher";
+import AccountPanel from "./AccountPanel";
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
@@ -33,6 +34,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           </Link>
         </nav>
         <div className="fs-theme mt-6"><ThemeSwitcher /></div>
+        <AccountPanel />
         <p className="fs-note mt-6 text-xs leading-relaxed text-[var(--muted)]">This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
       </aside>
       <main className="fs-main min-w-0 p-6">{children}</main>
