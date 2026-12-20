@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { pillars } from "@/lib/pillars";
 import ThemeSwitcher from "./ThemeSwitcher";
 import AccountPanel from "./AccountPanel";
+import NuvioPanel from "./NuvioPanel";
 import Logo from "./Logo";
 import PillarIcon from "./PillarIcon";
 
@@ -44,6 +45,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
         <div className="fs-theme mt-6"><ThemeSwitcher /></div>
         <AccountPanel />
+        <NuvioPanel />
       </aside>
       <div className="fs-main min-w-0">
         <main className="p-6">{children}</main>

@@ -6,6 +6,7 @@ import type { PillarId } from "@/lib/pillars";
 import StreamBadge from "./StreamBadge";
 import SimilarTrigger from "./SimilarTrigger";
 import ShelfControls from "./ShelfControls";
+import NuvioButton from "./NuvioButton";
 import Poster from "./Poster";
 import ReactionButtons from "./ReactionButtons";
 import ReviewScoreBar from "./ReviewScoreBar";
@@ -30,6 +31,7 @@ function SectionRow({ pillar, s, items, isLive }: { pillar: PillarId; s: Section
                   </SimilarTrigger>
                   <ReviewScoreBar item={item} compact />
                   <div className="flex gap-2"><ReactionButtons item={item} /><div className="min-w-0 flex-1"><ShelfControls item={item} /></div></div>
+            <NuvioButton item={item} />
                 </li>
               );
             })}
