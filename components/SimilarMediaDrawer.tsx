@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { pillars, type PillarId } from "@/lib/pillars";
 import { similarIn } from "@/lib/recommendations/crossMediaEngine";
 import type { MockItem } from "@/lib/mockCatalog";
+import ReviewScoreBar from "./ReviewScoreBar";
 import { useMeta } from "@/lib/media/useMeta";
 import Poster from "./Poster";
 
@@ -51,6 +52,7 @@ export default function SimilarMediaDrawer({ item, onClose }: { item: MockItem; 
             )}
           </div>
         </div>
+        <div className="mb-5"><ReviewScoreBar item={item} /></div>
         <h3 className="mb-2 text-sm font-medium text-[var(--muted)]">Similar across media</h3>
         <div role="tablist" className="mb-3 flex flex-wrap gap-1">
           {pillars.map((p) => (

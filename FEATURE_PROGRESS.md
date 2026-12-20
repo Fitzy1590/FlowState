@@ -31,3 +31,4 @@ Legend: [ ] not started, [~] scaffolded only, [x] done
 - [x] Brand: FlowState logo mark + lockup, favicon (`app/icon.svg`), pillar icons, home hero, footer with data credits, page metadata
 - [x] Login and sign-up rate limiting
 - [~] Live catalogue for movies, shows, games (TMDB, IGDB lists) with sample fallback; music, books, audiobooks still sample; unit-tested with fake fetch, not yet checked live
+- [x] Poster-led UI: poster-first carousel cards (review links moved to the title drawer), poster tiles in onboarding, poster rows on Discover, swipe card shows square cover art whole with a blurred backdrop and a small match chip

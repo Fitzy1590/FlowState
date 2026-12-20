@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useReducer, useState } from "react";
+import Poster from "./Poster";
 import { pillars } from "@/lib/pillars";
 import {
   SEEDS_PER_PILLAR, STORAGE, buildTaste, catalogFor, initialState, reducer, required, type State,
@@ -50,22 +51,28 @@ export default function OnboardingWizard({ onDone }: { onDone: () => void }) {
         <div>
           <h1 id="ob-title" className="mb-1 text-2xl font-semibold">Pick your favourite {p.label}</h1>
           <p className="mb-4 text-[var(--muted)]">
-            Pillar {state.pillarIndex + 1} of {pillars.length}. <span className="font-metric">{state.picks[p.id].length}/{required(p.id)}</span> chosen (max {SEEDS_PER_PILLAR}). Sample titles, not real catalog data.
+            Pillar {state.pillarIndex + 1} of {pillars.length}. <span className="font-metric">{state.picks[p.id].length}/{required(p.id)}</span> chosen (max {SEEDS_PER_PILLAR}). Pick the ones you love.
           </p>
-          <ul className="mb-6 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
             {catalogFor(p.id).map((i) => {
               const on = state.picks[p.id].includes(i.id);
               return (
                 <li key={i.id}>
                   <button
                     aria-pressed={on}
+                    aria-label={i.title}
                     onClick={() => dispatch({ type: "toggle", pillar: p.id, id: i.id })}
-                    className={`min-h-11 w-full rounded-[var(--radius)] border p-3 text-left ${on ? "border-[var(--accent)] bg-[var(--surface)] text-[var(--text)]" : "border-[var(--border)] text-[var(--muted)]"}`}
+                    className={`group block w-full text-left ${on ? "text-[var(--text)]" : "text-[var(--muted)]"}`}
                   >
-                    <span className="flex items-center gap-2">
-                      <svg aria-hidden="true" viewBox="0 0 16 16" className={`h-4 w-4 shrink-0 ${on ? "opacity-100" : "opacity-0"}`} fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 8.5l3.2 3L13 4.5" /></svg>
-                      {i.title}
+                    <span className={`relative block rounded-[var(--radius)] ${on ? "ring-2 ring-[var(--accent)] ring-offset-2 ring-offset-[var(--bg)]" : "opacity-80 group-hover:opacity-100"}`}>
+                      <Poster item={i} />
+                      {on && (
+                        <span className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--bg)]">
+                          <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M3 8.5l3.2 3L13 4.5" /></svg>
+                        </span>
+                      )}
                     </span>
+                    <span className="mt-2 block text-sm leading-snug">{i.title}</span>
                   </button>
                 </li>
               );

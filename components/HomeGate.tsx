@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import OnboardingWizard from "./OnboardingWizard";
 import { pillars } from "@/lib/pillars";
 import PillarIcon from "./PillarIcon";
+import Poster from "./Poster";
 import { mockCatalog } from "@/lib/mockCatalog";
 import { STORAGE, matchScore, type TasteVector } from "@/lib/onboardingEngine";
 
@@ -40,6 +41,7 @@ export default function HomeGate() {
           return (
             <div key={p.id} className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4">
               <Link href={`/${p.id}`} className="mb-2 flex items-center gap-2 font-medium hover:text-[var(--accent)]"><PillarIcon id={p.id} />{p.label}</Link>
+              <div className="mb-3 grid grid-cols-3 gap-2">{top.map(({ i }) => <Poster key={i.id} item={i} />)}</div>
               <ul className="space-y-1 text-sm">
                 {top.map(({ i, s }) => (
                   <li key={i.id} className="flex justify-between gap-2">

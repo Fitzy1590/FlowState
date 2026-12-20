@@ -52,7 +52,7 @@ export function useSection(pillar: PillarId, section: Section): { items: MockIte
 }
 
 /** Swipe pool: all three live sections merged and de-duplicated, else the sample catalogue for the pillar. */
-export function useDeckItems(pillar: PillarId): MockItem[] {
+export function useDeckItems(pillar: PillarId): { items: MockItem[]; loading: boolean } {
   const [liveItems, setLive] = useState<MockItem[] | null>(null);
   useEffect(() => {
     let on = true;
@@ -65,5 +65,6 @@ export function useDeckItems(pillar: PillarId): MockItem[] {
     return () => { on = false; };
   }, [pillar]);
   const sample = useMemo(() => mockCatalog.filter((i) => i.pillar === pillar), [pillar]);
-  return liveItems && liveItems.length ? liveItems : sample;
+  if (liveItems === null) return { items: [], loading: true };
+  return { items: liveItems.length ? liveItems : sample, loading: false };
 }
