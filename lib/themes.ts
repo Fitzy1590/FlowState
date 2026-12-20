@@ -44,7 +44,7 @@ export function themeCss(): string {
       const vars = `${sel}{--bg:${t.bg};--surface:${t.surface};--text:${t.text};--muted:${t.muted};--accent:${t.accent};--accent2:${t.accent2};--border:${t.border};--radius:${t.radius};--font:${y.font};--display:${y.display};--hcase:${y.hcase};--htrack:${y.htrack};--hweight:${y.hweight};--bw:${y.bw};--shadow:${y.shadow}}`;
       // Top navigation: the sidebar becomes a header band and the pillar list a row.
       const top = y.nav === "top"
-        ? `${sel} .fs-shell{display:block}${sel} .fs-side{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.5rem;border-right:0;border-bottom:var(--bw) solid var(--border);padding:.75rem 1.5rem}${sel} .fs-side .fs-logo{margin:0}${sel} .fs-nav{flex-direction:row;flex-wrap:wrap}${sel} .fs-theme{margin:0;margin-left:auto;width:14rem}${sel} .fs-note{margin:0;flex-basis:100%}${sel} .fs-main{max-width:72rem;margin:0 auto}`
+        ? `${sel} .fs-shell{display:block}${sel} .fs-side{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.5rem;border-right:0;border-bottom:var(--bw) solid var(--border);padding:.75rem 1.5rem}${sel} .fs-side .fs-logo{margin:0}${sel} .fs-nav{flex-direction:row;flex-wrap:wrap}${sel} .fs-theme{margin:0;margin-left:auto;width:14rem}${sel} .fs-note{margin:0;flex-basis:100%}${sel} .fs-account{margin:0;flex-basis:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.5rem;align-items:end}${sel} .fs-account>p{grid-column:1/-1;margin:0}${sel} .fs-main{max-width:72rem;margin:0 auto}`
         : "";
       return vars + top;
     })
