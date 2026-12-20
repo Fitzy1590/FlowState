@@ -1,8 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
-import { PREVIEW_SECONDS, previewKind } from "@/lib/preview/previewSource";
+import { previewKind } from "@/lib/preview/previewSource";
 import { useMeta } from "@/lib/media/useMeta";
 import type { PreviewSource } from "@/lib/media/preview";
+import YouTubePlayer from "./YouTubePlayer";
+import Credits from "./Credits";
 import ReactionButtons from "./ReactionButtons";
 import ReviewScoreBar from "./ReviewScoreBar";
 import type { MockItem } from "@/lib/mockCatalog";
@@ -27,16 +29,7 @@ export default function PreviewPlayer({ item, onClose }: { item: MockItem; onClo
   return (
     <div role="dialog" aria-label={`${label[kind]} for ${item.title}`} className="mt-4 overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)]">
       {src?.kind === "youtube" && (
-        <div className="aspect-video w-full bg-black">
-          <iframe
-            title={`Trailer for ${item.title}`}
-            className="h-full w-full"
-            src={`https://www.youtube-nocookie.com/embed/${src.id}?start=0&end=${PREVIEW_SECONDS}&autoplay=1&playsinline=1&rel=0&modestbranding=1`}
-            allow="autoplay; encrypted-media; picture-in-picture"
-            referrerPolicy="strict-origin-when-cross-origin"
-            allowFullScreen
-          />
-        </div>
+        <YouTubePlayer id={src.id} title={`Trailer for ${item.title}`} />
       )}
       <div className="p-4">
         <h3 className="mb-1 text-lg font-semibold">{item.title}</h3>
@@ -46,7 +39,8 @@ export default function PreviewPlayer({ item, onClose }: { item: MockItem; onClo
           <audio className="mb-3 w-full" controls autoPlay loop src={src.url} />
         )}
         <div className="mb-3"><ReviewScoreBar item={{ ...item, meta: (item.meta ?? meta ?? undefined) as never }} /></div>
-        <p className="mb-3 text-sm text-[var(--muted)]">{meta?.summary ?? (meta ? "No summary available." : "Loading summary.")}</p>
+        <Credits pillar={item.pillar} title={item.title} />
+        <p className="mb-3 mt-2 text-sm text-[var(--muted)]">{meta?.summary ?? (meta ? "No summary available." : "Loading summary.")}</p>
         <ReactionButtons item={item} className="mb-3" />
         <button className="min-h-11 rounded-[var(--radius)] border border-[var(--border)] px-4" onClick={onClose}>Close</button>
       </div>

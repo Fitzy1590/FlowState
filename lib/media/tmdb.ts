@@ -13,6 +13,7 @@ type Json = Record<string, unknown>;
 const isObj = (v: unknown): v is Json => typeof v === "object" && v !== null && !Array.isArray(v);
 const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
+export type Credits = { directors: string[]; creators: string[]; cast: string[] };
 export const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "");
 
 export function pickBest(results: unknown[], title: string): Json | null {
@@ -76,12 +77,32 @@ export function createTmdbProvider(opts: { token: string; fetch?: typeof fetch; 
       const row = isObj(j) && Array.isArray(j.results) ? pickBest(j.results, title) : null;
       const id = row ? num(row.id) : null;
       if (id === null) return null;
-      const v = await get(`/${kind}/${id}/videos`, { language: "en-US" });
-      const vids = isObj(v) && Array.isArray(v.results) ? v.results.filter(isObj) : [];
-      const ok = vids.filter((x) => str(x.site) === "YouTube" && /^[\w-]{11}$/.test(str(x.key) ?? ""));
-      const rank = (x: Json) => (str(x.type) === "Trailer" ? 2 : str(x.type) === "Teaser" ? 1 : 0) * 2 + (x.official === true ? 1 : 0);
-      const best = ok.sort((a, b) => rank(b) - rank(a))[0];
+      const params = { language: "en-US", include_video_language: "en,null" };
+      const pick = (v: unknown) => {
+        const vids = isObj(v) && Array.isArray(v.results) ? v.results.filter(isObj) : [];
+        const ok = vids.filter((x) => str(x.site) === "YouTube" && /^[\w-]{11}$/.test(str(x.key) ?? ""));
+        const rank = (x: Json) => (str(x.type) === "Trailer" ? 2 : str(x.type) === "Teaser" ? 1 : 0) * 2 + (x.official === true ? 1 : 0);
+        return ok.sort((a, b) => rank(b) - rank(a))[0];
+      };
+      // Shows often have no series-level trailer; fall back to season 1 videos (endpoint per TMDB docs; verify live).
+      const best = pick(await get(`/${kind}/${id}/videos`, params)) ?? (kind === "tv" ? pick(await get(`/tv/${id}/season/1/videos`, params)) : undefined);
       return best ? str(best.key) : null;
+    },
+    /** Director (movies) or creators (shows) plus top-billed cast. Credits fields (cast[].name, crew[].job, created_by[].name) per TMDB docs; verify live. */
+    async credits(pillar: PillarId, title: string): Promise<Credits | null> {
+      if (!this.supports(pillar)) return null;
+      const kind = pillar === "movies" ? "movie" : "tv";
+      const j = await get(`/search/${kind}`, { query: title, include_adult: "false", language: "en-US" });
+      const row = isObj(j) && Array.isArray(j.results) ? pickBest(j.results, title) : null;
+      const id = row ? num(row.id) : null;
+      if (id === null) return null;
+      const [c, d] = await Promise.all([get(`/${kind}/${id}/credits`, { language: "en-US" }), kind === "tv" ? get(`/tv/${id}`, { language: "en-US" }) : null]);
+      const names = (a: unknown, n: number) => (Array.isArray(a) ? a.filter(isObj).map((x) => str(x.name)).filter((x): x is string => !!x).slice(0, n) : []);
+      const cast = isObj(c) ? names(c.cast, 8) : [];
+      const crew = isObj(c) && Array.isArray(c.crew) ? c.crew.filter(isObj) : [];
+      const directors = kind === "movie" ? names(crew.filter((x) => str(x.job) === "Director"), 3) : [];
+      const creators = isObj(d) ? names(d.created_by, 4) : [];
+      return { directors, creators, cast };
     },
     async lookup(pillar: PillarId, title: string): Promise<MediaMeta> {
       if (!this.supports(pillar)) return NO_META;

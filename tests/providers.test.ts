@@ -53,3 +53,32 @@ test("scores: OMDb ratings parsed, junk values dropped; no key means none; OpenC
   assert.deepEqual(await findScores("movies", "Heat", 1995, {}, f), []);
   assert.deepEqual(await findScores("games", "Hades", null, { OPENCRITIC_RAPIDAPI_KEY: "k" }, f), []);
 });
+
+test("tmdb credits: movie director + cast, show creators", async () => {
+  const { createTmdbProvider } = await import("../lib/media/tmdb");
+  const f: typeof fetch = async (u) => {
+    const s = String(u);
+    if (s.includes("/search/")) return j({ results: [{ id: 7, title: "Heat", name: "Heat" }] });
+    if (s.includes("/credits")) return j({ cast: [{ name: "A" }, { name: "B" }], crew: [{ job: "Director", name: "M" }, { job: "Editor", name: "E" }] });
+    return j({ created_by: [{ name: "C" }] });
+  };
+  const t = createTmdbProvider({ token: "x", fetch: f });
+  assert.deepEqual(await t.credits("movies", "Heat"), { directors: ["M"], creators: [], cast: ["A", "B"] });
+  assert.deepEqual((await t.credits("shows", "Heat"))?.creators, ["C"]);
+});
+
+test("preview: show falls back to season 1 trailer; music matches album track", async () => {
+  const f: typeof fetch = async (u) => {
+    const s = String(u);
+    if (s.includes("/search/tv")) return j({ results: [{ id: 9, name: "Andor" }] });
+    if (s.endsWith("/tv/9/videos") || s.includes("/tv/9/videos?")) return j({ results: [] });
+    if (s.includes("/tv/9/season/1/videos")) return j({ results: [{ site: "YouTube", key: "abcdefghijk", type: "Trailer", official: true }] });
+    if (s.includes("itunes.apple.com")) {
+      assert.match(decodeURIComponent(s), /term=Radiohead\+OK Computer|term=Radiohead OK Computer|Radiohead.OK.Computer/);
+      return j({ results: [{ collectionName: "Other", previewUrl: "https://audio-ssl.itunes.apple.com/a.m4a" }, { collectionName: "OK Computer", previewUrl: "https://audio-ssl.itunes.apple.com/b.m4a" }] });
+    }
+    return j({});
+  };
+  assert.deepEqual(await findPreview("shows", "Andor", { TMDB_READ_TOKEN: "x" }, f), { kind: "youtube", id: "abcdefghijk" });
+  assert.deepEqual(await findPreview("music", "Radiohead - OK Computer", {}, f), { kind: "audio", url: "https://audio-ssl.itunes.apple.com/b.m4a" });
+});

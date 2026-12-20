@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
 // CSP: inline script is required by the theme bootstrap and Next's own runtime scripts; YouTube is framed for trailers.
 const csp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  "script-src 'self' 'unsafe-inline' https://www.youtube.com",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: https://image.tmdb.org https://images.igdb.com https://*.mzstatic.com https://*.scdn.co https://i.scdn.co https://books.google.com https://books.googleusercontent.com https://media.rawg.io",
   "media-src 'self' https://*.mzstatic.com https://audio-ssl.itunes.apple.com",

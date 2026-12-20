@@ -10,9 +10,13 @@ const AUDIO_HOST = /(^|\.)(mzstatic\.com|itunes\.apple\.com)$/;
 /** iTunes Search previewUrl (30 s clip). Field name and audiobook support unverified live. */
 async function itunesAudio(pillar: PillarId, title: string, doFetch: typeof fetch): Promise<PreviewSource> {
   const [media, entity] = pillar === "music" ? ["music", "song"] : ["audiobook", "audiobook"];
-  const q = new URLSearchParams({ term: title, media, entity, limit: "5", country: "AU" });
+  // Music titles are "Artist - Album": search songs by both words, then prefer tracks from that album.
+  const [artist, album] = pillar === "music" && title.includes(" - ") ? [title.split(" - ")[0], title.split(" - ").slice(1).join(" - ")] : ["", title];
+  const q = new URLSearchParams({ term: `${artist} ${album}`.trim(), media, entity, limit: "25", country: "AU" });
   const j = await getJson(doFetch, `https://itunes.apple.com/search?${q}`, 5000);
-  const rows = isObj(j) && Array.isArray(j.results) ? j.results.filter(isObj) : [];
+  const all = isObj(j) && Array.isArray(j.results) ? j.results.filter(isObj) : [];
+  const n = (v: unknown) => (typeof v === "string" ? v.toLowerCase().replace(/[^a-z0-9]+/g, "") : "");
+  const rows = pillar === "music" ? [...all.filter((r) => n(r.collectionName) === n(album)), ...all.filter((r) => n(r.artistName) === n(artist)), ...all] : all;
   for (const r of rows) {
     const url = safeImage(r.previewUrl, AUDIO_HOST);
     if (url) return { kind: "audio", url };
