@@ -55,7 +55,7 @@ export default function SimilarMediaDrawer({ item, onClose }: { item: MockItem; 
             )}
           </div>
         </div>
-        <div className="mb-5"><ReviewScoreBar item={item} /></div>
+        <div className="mb-5"><ReviewScoreBar item={{ ...item, meta: (item.meta ?? meta ?? undefined) as never }} /></div>
         <h3 className="mb-1 text-sm font-medium text-[var(--muted)]">Similar across media</h3>
         <p className="mb-2 text-xs text-[var(--muted)]">Matched by shared themes against titles you have seen on this device plus our samples.</p>
         <div role="tablist" className="mb-3 flex flex-wrap gap-1">
