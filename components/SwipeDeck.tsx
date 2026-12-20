@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { catalogFor, STORAGE, matchScore, type TasteVector } from "@/lib/onboardingEngine";
 import { SWIPE_STORAGE, adjustTaste, decide, queue, type SwipeAction, type SwipeEvent } from "@/lib/swipeEngine";
 import PreviewPlayer from "./PreviewPlayer";
+import { useMeta } from "@/lib/media/useMeta";
 import type { PillarId } from "@/lib/pillars";
 
 const spring = { type: "spring", stiffness: 400, damping: 30 } as const;
@@ -73,10 +74,10 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
 
   return (
     <div>
-      <div className="relative mx-auto h-80 max-w-sm touch-none select-none">
+      <div className="relative mx-auto h-[26rem] max-w-[17.5rem] touch-none select-none">
         {deck[2] && <div aria-hidden className="absolute inset-0 translate-y-4 scale-90 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] opacity-40" />}
         {deck[1] && <div aria-hidden className="absolute inset-0 translate-y-2 scale-95 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] opacity-70" />}
-        <Card key={top.id} title={top.title} tags={top.tags} score={matchScore(taste, top)} onRelease={commit} />
+        <Card key={top.id} pillar={top.pillar} title={top.title} tags={top.tags} score={matchScore(taste, top)} onRelease={commit} />
       </div>
       <div className="mt-5 flex items-center justify-center gap-3">
         <button className={`${round} text-[var(--muted)]`} onClick={() => commit("pass")} aria-label="Pass (left arrow)"><Icon d="M5 5l10 10M15 5L5 15" /></button>
@@ -90,14 +91,15 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
   );
 }
 
-function Card({ title, tags, score, onRelease }: { title: string; tags: string[]; score: number; onRelease: (a: SwipeAction) => void }) {
+function Card({ pillar, title, tags, score, onRelease }: { pillar: PillarId; title: string; tags: string[]; score: number; onRelease: (a: SwipeAction) => void }) {
+  const poster = useMeta(pillar, title)?.poster ?? null;
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const rotate = useTransform(x, [-200, 200], [-8, 8]);
   const likeOpacity = useTransform(x, [20, 110], [0, 1]);
   const passOpacity = useTransform(x, [-110, -20], [1, 0]);
   const previewOpacity = useTransform(y, [-110, -20], [1, 0]);
-  const stamp = "pointer-events-none absolute rounded-[var(--radius)] border-2 px-3 py-1 text-sm font-semibold tracking-wide";
+  const stamp = "pointer-events-none absolute z-10 bg-black/60 rounded-[var(--radius)] border-2 px-3 py-1 text-sm font-semibold tracking-wide";
   return (
     <motion.div
       drag
@@ -114,10 +116,17 @@ function Card({ title, tags, score, onRelease }: { title: string; tags: string[]
       <motion.span style={{ opacity: likeOpacity }} className={`${stamp} left-5 top-5 -rotate-6 border-[var(--accent)] text-[var(--accent)]`}>LIKE</motion.span>
       <motion.span style={{ opacity: passOpacity }} className={`${stamp} right-5 top-5 rotate-6 border-[var(--muted)] text-[var(--muted)]`}>PASS</motion.span>
       <motion.span style={{ opacity: previewOpacity }} className={`${stamp} left-1/2 top-5 -translate-x-1/2 border-[var(--text)] text-[var(--text)]`}>PREVIEW</motion.span>
-      <p className="font-metric mt-10 text-6xl font-semibold leading-none tracking-tight text-[var(--accent)]">{score}<span className="text-2xl text-[var(--muted)]">% match</span></p>
-      <div>
-        <h2 className="mb-3 text-3xl font-semibold leading-tight tracking-tight">{title}</h2>
-        <ul className="flex flex-wrap gap-2 text-sm text-[var(--muted)]">{tags.map((t) => <li key={t} className="rounded-full border border-[var(--border)] px-2.5 py-0.5">{t}</li>)}</ul>
+      {poster && (
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={poster} alt="" draggable={false} className="pointer-events-none absolute inset-0 h-full w-full rounded-[inherit] object-cover" />
+          <div aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit] bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
+        </>
+      )}
+      <p className={`font-metric relative mt-10 text-6xl font-semibold leading-none tracking-tight ${poster ? "w-fit rounded-[var(--radius)] bg-black/70 px-3 py-2 text-white" : "text-[var(--accent)]"}`}>{score}<span className={`text-2xl ${poster ? "text-white/80" : "text-[var(--muted)]"}`}>% match</span></p>
+      <div className="relative">
+        <h2 className={`mb-3 text-3xl font-semibold leading-tight tracking-tight ${poster ? "text-white" : ""}`}>{title}</h2>
+        <ul className={`flex flex-wrap gap-2 text-sm ${poster ? "text-white/85" : "text-[var(--muted)]"}`}>{tags.map((t) => <li key={t} className={`rounded-full border px-2.5 py-0.5 ${poster ? "border-white/40" : "border-[var(--border)]"}`}>{t}</li>)}</ul>
       </div>
     </motion.div>
   );
