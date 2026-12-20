@@ -1,0 +1,25 @@
+# Feature progress
+
+Legend: [ ] not started, [~] scaffolded only, [x] done
+
+## Phase 1: scaffold
+- [x] Next.js 15 / TS / Tailwind / Framer Motion skeleton
+- [x] CLAUDE.md, SPEC.md, FEATURE_PROGRESS.md
+- [x] `.claude/rules/*` (10 files)
+- [x] `.claude/settings.json` (routing, deny list, Stop build hook)
+- [x] Design skill pipeline documented (taste, unslop, impeccable)
+- [x] `npm run build` passes (Next 15.5)
+
+## Phase 2: implementation (all [ ])
+- [ ] Onboarding wizard
+- [ ] Rec engine + match scores
+- [ ] Carousels (Trending / Popular / Best)
+- [ ] Swipe deck
+- [ ] Cross-media Similar-To drawer
+- [ ] Review score badges
+- [ ] Book / Audiobook / Game hubs
+- [ ] Stream quality badges
+- [ ] Nuvio 2-way sync
+- [ ] Watch Together voting
+- [ ] 30s previews
+- [ ] 14 themes (first)
