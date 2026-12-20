@@ -48,3 +48,19 @@ export async function destroySession(): Promise<void> {
   if (token) await (await db()).query("DELETE FROM sessions WHERE id = $1", [sid(token)]);
   jar.delete(COOKIE);
 }
+
+/** Best-effort client address behind Vercel's proxy. */
+export const clientIp = (req: Request) => req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+
+/** True when `key` already has `max` recorded attempts inside the window. Attempts live in Postgres so all instances agree. */
+export async function limited(key: string, max: number, windowMinutes: number): Promise<boolean> {
+  const pool = await db();
+  const r = await pool.query("SELECT count(*)::int AS n FROM auth_attempts WHERE key = $1 AND ts > now() - ($2 || ' minutes')::interval", [key, String(windowMinutes)]);
+  return (r.rows[0]?.n ?? 0) >= max;
+}
+
+export async function recordAttempt(key: string): Promise<void> {
+  const pool = await db();
+  await pool.query("INSERT INTO auth_attempts (key) VALUES ($1)", [key]);
+  await pool.query("DELETE FROM auth_attempts WHERE ts < now() - interval '1 day'");
+}

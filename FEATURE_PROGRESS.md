@@ -28,3 +28,5 @@ Legend: [ ] not started, [~] scaffolded only, [x] done
 
 - [x] Per-theme design: each of 14 themes sets type stack, heading case/tracking/weight, edge width, depth (flat, soft, hard offset) and nav placement (side or top). Fonts are system stacks only (no webfont loading yet).
 - [~] Accounts + cloud state: email/password auth, sessions and whole-state sync on Prisma Postgres; unit-tested helpers only, not yet exercised against the live database
+- [x] Brand: FlowState logo mark + lockup, favicon (`app/icon.svg`), pillar icons, home hero, footer with data credits, page metadata
+- [x] Login and sign-up rate limiting

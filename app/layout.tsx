@@ -2,7 +2,10 @@ import "./globals.css";
 import AppShell from "@/components/AppShell";
 import { DEFAULT_THEME, themeCss } from "@/lib/themes";
 
-export const metadata = { title: "FlowState" };
+export const metadata = {
+  title: { default: "FlowState: find what's next", template: "%s | FlowState" },
+  description: "One recommendation hub for movies, TV shows, music, games, books and audiobooks, matched to your taste.",
+};
 
 const initTheme = `try{var q=new URLSearchParams(location.search);var t=q.get("theme")||localStorage.getItem("fs-theme");document.documentElement.dataset.theme=t||"${DEFAULT_THEME}"}catch(e){document.documentElement.dataset.theme="${DEFAULT_THEME}"}`;
 

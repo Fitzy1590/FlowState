@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import OnboardingWizard from "./OnboardingWizard";
 import { pillars } from "@/lib/pillars";
+import PillarIcon from "./PillarIcon";
 import { mockCatalog } from "@/lib/mockCatalog";
 import { STORAGE, matchScore, type TasteVector } from "@/lib/onboardingEngine";
 
@@ -22,15 +23,23 @@ export default function HomeGate() {
 
   return (
     <section>
-      <h1 className="mb-2 text-2xl font-semibold">Discover</h1>
-      <p className="mb-6 text-[var(--muted)]">Top matches per pillar from sample data.</p>
+      <div className="mb-8 max-w-2xl">
+        <p className="mb-2 text-xs font-medium uppercase tracking-widest text-[var(--accent)]">Matched to your taste</p>
+        <h1 className="mb-3 text-4xl font-semibold leading-tight">Your next favourite, across everything.</h1>
+        <p className="mb-5 text-[var(--muted)]">Movies, shows, music, games, books and audiobooks ranked against what you already love. Swipe to sharpen it, or decide together with someone else.</p>
+        <div className="flex flex-wrap gap-3">
+          <Link href="/movies" className="inline-flex min-h-11 items-center rounded-[var(--radius)] bg-[var(--accent)] px-5 text-sm font-medium text-[var(--bg)]">Start with movies</Link>
+          <Link href="/together" className="inline-flex min-h-11 items-center rounded-[var(--radius)] border border-[var(--border)] px-5 text-sm">Pick together</Link>
+        </div>
+      </div>
+      <h2 className="mb-3 text-sm font-medium uppercase tracking-widest text-[var(--muted)]">Top matches (sample data)</h2>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {pillars.map((p) => {
           const top = mockCatalog.filter((i) => i.pillar === p.id)
             .map((i) => ({ i, s: matchScore(taste, i) })).sort((a, b) => b.s - a.s).slice(0, 3);
           return (
             <div key={p.id} className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4">
-              <Link href={`/${p.id}`} className="mb-2 block font-medium hover:text-[var(--accent)]">{p.label}</Link>
+              <Link href={`/${p.id}`} className="mb-2 flex items-center gap-2 font-medium hover:text-[var(--accent)]"><PillarIcon id={p.id} />{p.label}</Link>
               <ul className="space-y-1 text-sm">
                 {top.map(({ i, s }) => (
                   <li key={i.id} className="flex justify-between gap-2">

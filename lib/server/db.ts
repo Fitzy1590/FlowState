@@ -21,7 +21,9 @@ export async function db(): Promise<Pool> {
       CREATE TABLE IF NOT EXISTS sessions (
         id text PRIMARY KEY, user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE, exp timestamptz NOT NULL);
       CREATE TABLE IF NOT EXISTS user_state (
-        user_id text PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, state jsonb NOT NULL, updated_at timestamptz NOT NULL DEFAULT now());`)
+        user_id text PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, state jsonb NOT NULL, updated_at timestamptz NOT NULL DEFAULT now());
+      CREATE TABLE IF NOT EXISTS auth_attempts (key text NOT NULL, ts timestamptz NOT NULL DEFAULT now());
+      CREATE INDEX IF NOT EXISTS auth_attempts_key_ts ON auth_attempts (key, ts);`)
     .then(() => undefined)
     .catch((e) => { ready = null; throw e; });
   await ready;
