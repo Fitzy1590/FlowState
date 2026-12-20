@@ -77,11 +77,15 @@ export function createTmdbProvider(opts: { token: string; fetch?: typeof fetch; 
       const row = isObj(j) && Array.isArray(j.results) ? pickBest(j.results, title) : null;
       const id = row ? num(row.id) : null;
       if (id === null) return null;
-      const v = await get(`/${kind}/${id}/videos`, { language: "en-US" });
-      const vids = isObj(v) && Array.isArray(v.results) ? v.results.filter(isObj) : [];
-      const ok = vids.filter((x) => str(x.site) === "YouTube" && /^[\w-]{11}$/.test(str(x.key) ?? ""));
-      const rank = (x: Json) => (str(x.type) === "Trailer" ? 2 : str(x.type) === "Teaser" ? 1 : 0) * 2 + (x.official === true ? 1 : 0);
-      const best = ok.sort((a, b) => rank(b) - rank(a))[0];
+      const params = { language: "en-US", include_video_language: "en,null" };
+      const pick = (v: unknown) => {
+        const vids = isObj(v) && Array.isArray(v.results) ? v.results.filter(isObj) : [];
+        const ok = vids.filter((x) => str(x.site) === "YouTube" && /^[\w-]{11}$/.test(str(x.key) ?? ""));
+        const rank = (x: Json) => (str(x.type) === "Trailer" ? 2 : str(x.type) === "Teaser" ? 1 : 0) * 2 + (x.official === true ? 1 : 0);
+        return ok.sort((a, b) => rank(b) - rank(a))[0];
+      };
+      // Shows often have no series-level trailer; fall back to season 1 videos (endpoint per TMDB docs; verify live).
+      const best = pick(await get(`/${kind}/${id}/videos`, params)) ?? (kind === "tv" ? pick(await get(`/tv/${id}/season/1/videos`, params)) : undefined);
       return best ? str(best.key) : null;
     },
     /** Director (movies) or creators (shows) plus top-billed cast. Credits fields (cast[].name, crew[].job, created_by[].name) per TMDB docs; verify live. */
