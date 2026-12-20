@@ -1,6 +1,6 @@
 # Architecture
 
-## Native Nuvio sync (blueprint, unbuilt; contract UNVERIFIED, see SPEC.md section 13)
+## Native Nuvio sync (blueprint, unbuilt; contract verified 2026-12-20, auth model open, see SPEC.md section 13)
 Browser -> `/api/nuvio/*` (session cookie) -> `lib/sync/nuvio/` -> Nuvio server.
 
 | Piece | Path | Role |

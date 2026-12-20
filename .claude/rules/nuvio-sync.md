@@ -11,7 +11,7 @@ paths:
 
 ## Native sync (Phase 1 blueprint, 2026-12-20)
 - Web app: Next.js route handlers only (`app/api/nuvio/**`, `lib/sync/nuvio/**`). No Kotlin, Room or Media3.
-- Contract is UNVERIFIED. Docs exist at nuvio.tv/docs ("Server API", REST + RPC) and nuvio.tv/docs/server-discovery (`/.well-known/nuvio`) but their bodies were not readable. RPC names `sync_push_library_items` / `sync_pull_library`, payload fields and headers came from Luke's brief only. Never guess schema: read the docs, record exact shapes in SPEC.md section 13, then code.
+- Contract VERIFIED 2026-12-20 against nuvio.tv/docs/server-api v1.3, see SPEC.md section 13 (delta cursor model, `content_type` movie|series, ms progress). Brief fields `status`, `tmdb_id`, `percentage`, `completed`, `last_sync_timestamp` do not exist. Re-check docs before coding.
 - Never collect a Nuvio password. Credentials Nuvio officially issues (token, publishable key, server URL) go in the in-app form only, never chat, logs or client JS.
 - Store them AES-256-GCM encrypted in Postgres, key in `NUVIO_TOKEN_KEY` (server env). Browser never receives them.
 - Trakt route (PR 19) stays the fallback until native sync is verified live.
