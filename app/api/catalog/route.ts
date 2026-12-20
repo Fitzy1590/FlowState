@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { MockItem } from "@/lib/mockCatalog";
 import { tmdbSection, type SectionName } from "@/lib/media/catalog";
 import { igdbSection } from "@/lib/media/igdb";
+import { musicSection } from "@/lib/media/musicCatalog";
 
 export const runtime = "nodejs";
 
@@ -14,11 +15,11 @@ export async function GET(req: Request) {
   const sp = new URL(req.url).searchParams;
   const pillar = sp.get("pillar") ?? "";
   const section = sp.get("section") as SectionName;
-  if (!["movies", "shows", "games"].includes(pillar) || !SECTIONS.includes(section)) return NextResponse.json({ error: "bad request" }, { status: 400 });
+  if (!["movies", "shows", "games", "music"].includes(pillar) || !SECTIONS.includes(section)) return NextResponse.json({ error: "bad request" }, { status: 400 });
 
   const tmdb = process.env.TMDB_READ_TOKEN;
   const igdb = process.env.IGDB_CLIENT_ID && process.env.IGDB_CLIENT_SECRET ? { clientId: process.env.IGDB_CLIENT_ID, clientSecret: process.env.IGDB_CLIENT_SECRET } : null;
-  const source = pillar === "games" ? igdb : tmdb;
+  const source = pillar === "music" ? true : pillar === "games" ? igdb : tmdb; // music needs no key
   if (!source) return NextResponse.json({ items: [] }, { headers: { "Cache-Control": "no-store" } });
 
   const key = `${pillar}:${section}`;
@@ -26,7 +27,7 @@ export async function GET(req: Request) {
   if (hit && hit.exp > Date.now()) return NextResponse.json({ items: hit.items }, { headers: { "Cache-Control": "public, max-age=600" } });
   let p = inflight.get(key);
   if (!p) {
-    p = (pillar === "games" ? igdbSection(igdb!, section) : tmdbSection(tmdb!, pillar as "movies" | "shows", section)).finally(() => inflight.delete(key));
+    p = (pillar === "music" ? musicSection(section) : pillar === "games" ? igdbSection(igdb!, section) : tmdbSection(tmdb!, pillar as "movies" | "shows", section)).finally(() => inflight.delete(key));
     inflight.set(key, p);
   }
   const items = await p;

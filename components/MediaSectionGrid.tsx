@@ -1,14 +1,16 @@
 "use client";
 import { mockQuality, sections, type Section } from "@/lib/mockRank";
 import { useSection } from "@/lib/useCatalog";
+import { mixRows } from "@/lib/rowMix";
+import { mockCatalog, type MockItem } from "@/lib/mockCatalog";
+import { useMemo, useState } from "react";
 import type { PillarId } from "@/lib/pillars";
 import StreamBadge from "./StreamBadge";
 import SimilarTrigger from "./SimilarTrigger";
 import ShelfControls from "./ShelfControls";
 import Poster from "./Poster";
 
-function SectionRow({ pillar, s }: { pillar: PillarId; s: Section }) {
-  const { items, isLive } = useSection(pillar, s);
+function SectionRow({ pillar, s, items, isLive }: { pillar: PillarId; s: Section; items: MockItem[]; isLive: boolean }) {
   return (
         <section className="mb-8" aria-labelledby={`${pillar}-${s}`}>
           <h2 id={`${pillar}-${s}`} className="mb-2 text-lg font-medium">{s}{!isLive && <span className="ml-2 text-xs font-normal text-[var(--muted)]">sample</span>}</h2>
@@ -36,9 +38,16 @@ function SectionRow({ pillar, s }: { pillar: PillarId; s: Section }) {
 }
 
 export default function MediaSectionGrid({ pillar }: { pillar: PillarId }) {
+  const [seed] = useState(() => Math.floor(Math.random() * 2 ** 31));
+  const a = useSection(pillar, sections[0]), b = useSection(pillar, sections[1]), c = useSection(pillar, sections[2]);
+  const rows = useMemo(
+    () => mixRows([a, b, c], mockCatalog.filter((i) => i.pillar === pillar), seed),
+    [a, b, c, pillar, seed],
+  );
+  const lives = [a.isLive, b.isLive, c.isLive];
   return (
     <div>
-      {sections.map((s) => <SectionRow key={s} pillar={pillar} s={s} />)}
+      {sections.map((s, k) => <SectionRow key={s} pillar={pillar} s={s} items={rows[k]} isLive={lives[k]} />)}
       <p className="text-xs text-[var(--muted)]">Rows marked sample use placeholder data. Live rows come from TMDB (movies and shows) and IGDB (games). Stream quality is not shown until a real source is connected.</p>
     </div>
   );
