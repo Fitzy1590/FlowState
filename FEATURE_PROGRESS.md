@@ -17,7 +17,7 @@ Legend: [ ] not started, [~] scaffolded only, [x] done
 - [~] Swipe deck: drag + keys + undo on mock data; real preview pending
 - [~] Cross-media Similar-To drawer: tag-Jaccard on mock data, opened from carousel cards
 - [~] Review badges: link-out only (per SPEC)
-- [ ] Book / Audiobook / Game hubs
+- [~] Book / Audiobook / Game hubs: 3-shelf system on mock data; no API sources or excerpt/narrator previews yet
 - [~] Stream badges: UI done, mock quality
 - [ ] Nuvio 2-way sync
 - [ ] Watch Together voting

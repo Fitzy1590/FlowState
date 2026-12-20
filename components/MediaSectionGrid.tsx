@@ -3,6 +3,7 @@ import type { PillarId } from "@/lib/pillars";
 import ReviewScoreBar from "./ReviewScoreBar";
 import StreamBadge from "./StreamBadge";
 import SimilarTrigger from "./SimilarTrigger";
+import ShelfControls from "./ShelfControls";
 
 export default function MediaSectionGrid({ pillar }: { pillar: PillarId }) {
   return (
@@ -14,12 +15,13 @@ export default function MediaSectionGrid({ pillar }: { pillar: PillarId }) {
             {ranked(pillar, s).map((item) => {
               const q = mockQuality(item);
               return (
-                <li key={item.id} className="flex w-48 shrink-0 flex-col justify-between gap-2 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-3">
+                <li key={item.id} className="flex w-52 shrink-0 flex-col justify-between gap-2 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-3">
                   <div>
                     <h3><SimilarTrigger item={item} /></h3>
                     {q && <div className="mt-1"><StreamBadge quality={q} /></div>}
                   </div>
                   <ReviewScoreBar item={item} />
+                  <ShelfControls item={item} />
                 </li>
               );
             })}
