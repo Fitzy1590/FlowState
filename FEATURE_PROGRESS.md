@@ -32,3 +32,4 @@ Legend: [ ] not started, [~] scaffolded only, [x] done
 - [x] Login and sign-up rate limiting
 - [~] Live catalogue for movies, shows, games (TMDB, IGDB lists) with sample fallback; music, books, audiobooks still sample; unit-tested with fake fetch, not yet checked live
 - [x] Poster-led UI: poster-first carousel cards (review links moved to the title drawer), poster tiles in onboarding, poster rows on Discover, swipe card shows square cover art whole with a blurred backdrop and a small match chip
+- Music: soundtracks removed (sample 'Interstellar OST' dropped). Music has no live list, so no live filter needed.

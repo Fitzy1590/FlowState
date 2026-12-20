@@ -41,7 +41,6 @@ export const mockCatalog: MockItem[] = [
   { id: "music-8", pillar: "music", title: "Nirvana - Nevermind", tags: ["rock", "classic"] },
   { id: "music-9", pillar: "music", title: "Kavinsky - OutRun", tags: ["electronic", "cyber", "dance"] },
   { id: "music-10", pillar: "music", title: "Bon Iver - For Emma", tags: ["folk", "drama"] },
-  { id: "music-11", pillar: "music", title: "Hans Zimmer - Interstellar OST", tags: ["score", "space", "drama"] },
   { id: "games-0", pillar: "games", title: "Hades", tags: ["action", "fantasy", "quirky"] },
   { id: "games-1", pillar: "games", title: "Disco Elysium", tags: ["drama", "mind", "quirky"] },
   { id: "games-2", pillar: "games", title: "Cyberpunk 2077", tags: ["cyber", "scifi", "action"] },
