@@ -1,18 +1,19 @@
 "use client";
 import { useEffect, useState } from "react";
-import { mockCatalog } from "@/lib/mockCatalog";
+import { knownItems } from "@/lib/useCatalog";
+import type { MockItem } from "@/lib/mockCatalog";
 import type { PillarId } from "@/lib/pillars";
 import { SHELF_EVENT, readShelves, shelfLabels, type Shelves } from "@/lib/shelves";
 
 export default function ShelvesPanel({ pillar }: { pillar: PillarId }) {
   const [shelves, setShelves] = useState<Shelves>({});
+  const [items, setItems] = useState<MockItem[]>([]);
   useEffect(() => {
-    const sync = () => setShelves(readShelves());
+    const sync = () => { setShelves(readShelves()); setItems(knownItems(pillar)); };
     sync();
     window.addEventListener(SHELF_EVENT, sync);
     return () => window.removeEventListener(SHELF_EVENT, sync);
-  }, []);
-  const items = mockCatalog.filter((i) => i.pillar === pillar);
+  }, [pillar]);
   return (
     <section aria-label="Shelves" className="mb-8 grid gap-3 sm:grid-cols-3">
       {shelfLabels(pillar).map((l) => {

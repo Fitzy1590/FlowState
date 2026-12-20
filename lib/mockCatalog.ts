@@ -1,7 +1,9 @@
 // MOCK DATA ONLY. Replaced by TMDB/IGDB/etc. in later phases.
 import type { PillarId } from "./pillars";
 
-export type MockItem = { id: string; pillar: PillarId; title: string; tags: string[] };
+/** Art/summary already known for live items, so no per-title lookup is needed. */
+export type ItemMeta = { source: string; poster: string | null; summary: string | null; year: number | null; rating: number | null };
+export type MockItem = { id: string; pillar: PillarId; title: string; tags: string[]; meta?: ItemMeta };
 
 export const mockCatalog: MockItem[] = [
   { id: "movies-0", pillar: "movies", title: "The Matrix", tags: ["scifi", "action", "cyber"] },

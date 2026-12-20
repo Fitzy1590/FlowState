@@ -1,7 +1,9 @@
 "use client";
 import { animate, motion, useMotionValue, useTransform } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
-import { catalogFor, STORAGE, matchScore, type TasteVector } from "@/lib/onboardingEngine";
+import { useDeckItems } from "@/lib/useCatalog";
+import type { MockItem } from "@/lib/mockCatalog";
+import { STORAGE, matchScore, type TasteVector } from "@/lib/onboardingEngine";
 import { SWIPE_STORAGE, adjustTaste, decide, queue, type SwipeAction, type SwipeEvent } from "@/lib/swipeEngine";
 import PreviewPlayer from "./PreviewPlayer";
 import { useMeta } from "@/lib/media/useMeta";
@@ -29,7 +31,7 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
     } catch {}
   }, []);
 
-  const items = useMemo(() => catalogFor(pillar), [pillar]);
+  const items = useDeckItems(pillar);
   const seen = useMemo(() => new Set(events.map((e) => e.itemId)), [events]);
   const deck = useMemo(() => (taste ? queue(items, taste, seen) : []), [items, taste, seen]);
   const top = deck[0];
@@ -77,7 +79,7 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
       <div className="relative mx-auto h-[26rem] max-w-[17.5rem] touch-none select-none">
         {deck[2] && <div aria-hidden className="absolute inset-0 translate-y-4 scale-90 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] opacity-40" />}
         {deck[1] && <div aria-hidden className="absolute inset-0 translate-y-2 scale-95 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] opacity-70" />}
-        <Card key={top.id} pillar={top.pillar} title={top.title} tags={top.tags} score={matchScore(taste, top)} onRelease={commit} />
+        <Card key={top.id} pillar={top.pillar} title={top.title} tags={top.tags} meta={top.meta} score={matchScore(taste, top)} onRelease={commit} />
       </div>
       <div className="mt-5 flex items-center justify-center gap-3">
         <button className={`${round} text-[var(--muted)]`} onClick={() => commit("pass")} aria-label="Pass (left arrow)"><Icon d="M5 5l10 10M15 5L5 15" /></button>
@@ -91,8 +93,8 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
   );
 }
 
-function Card({ pillar, title, tags, score, onRelease }: { pillar: PillarId; title: string; tags: string[]; score: number; onRelease: (a: SwipeAction) => void }) {
-  const poster = useMeta(pillar, title)?.poster ?? null;
+function Card({ pillar, title, tags, score, meta, onRelease }: { pillar: PillarId; title: string; tags: string[]; score: number; meta?: MockItem["meta"]; onRelease: (a: SwipeAction) => void }) {
+  const poster = useMeta(pillar, title, true, meta as never)?.poster ?? null;
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const rotate = useTransform(x, [-200, 200], [-8, 8]);

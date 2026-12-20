@@ -18,13 +18,13 @@ export function fetchMeta(pillar: PillarId, title: string): Promise<MediaMeta> {
 }
 
 /** `meta` is null while loading. Pass `enabled=false` to defer the request (e.g. until visible). */
-export function useMeta(pillar: PillarId, title: string, enabled = true): MediaMeta | null {
+export function useMeta(pillar: PillarId, title: string, enabled = true, known?: MediaMeta): MediaMeta | null {
   const [meta, setMeta] = useState<MediaMeta | null>(null);
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || known) return;
     let live = true;
     fetchMeta(pillar, title).then((m) => live && setMeta(m));
     return () => { live = false; };
-  }, [pillar, title, enabled]);
-  return meta;
+  }, [pillar, title, enabled, known]);
+  return known ?? meta;
 }

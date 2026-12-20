@@ -1,5 +1,5 @@
 /** Browser keys mirrored to the account. Values are the raw localStorage strings. */
-export const SYNC_KEYS = ["fs-taste", "fs-swipes", "fs-shelves", "fs-theme"] as const;
+export const SYNC_KEYS = ["fs-taste", "fs-swipes", "fs-shelves", "fs-theme", "fs-items"] as const;
 export const CLOUD_TS = "fs-cloud-ts";
 
 export type CloudState = { keys: Record<string, string>; updatedAt: number };

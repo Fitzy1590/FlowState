@@ -14,7 +14,7 @@ export default function SimilarMediaDrawer({ item, onClose }: { item: MockItem; 
     return () => window.removeEventListener("keydown", k);
   }, [onClose]);
   const results = similarIn(item, tab);
-  const meta = useMeta(item.pillar, item.title);
+  const meta = useMeta(item.pillar, item.title, true, item.meta as never);
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/50" onClick={onClose}>
       <aside

@@ -17,9 +17,9 @@ function useNearViewport() {
   return [ref, near] as const;
 }
 
-export default function Poster({ item, className = "" }: { item: Pick<MockItem, "pillar" | "title">; className?: string }) {
+export default function Poster({ item, className = "" }: { item: Pick<MockItem, "pillar" | "title" | "meta">; className?: string }) {
   const [ref, near] = useNearViewport();
-  const meta = useMeta(item.pillar, item.title, near);
+  const meta = useMeta(item.pillar, item.title, near, item.meta as never);
   const [failed, setFailed] = useState(false);
   const src = meta?.poster && !failed ? meta.poster : null;
   return (

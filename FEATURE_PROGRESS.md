@@ -30,3 +30,4 @@ Legend: [ ] not started, [~] scaffolded only, [x] done
 - [~] Accounts + cloud state: email/password auth, sessions and whole-state sync on Prisma Postgres; unit-tested helpers only, not yet exercised against the live database
 - [x] Brand: FlowState logo mark + lockup, favicon (`app/icon.svg`), pillar icons, home hero, footer with data credits, page metadata
 - [x] Login and sign-up rate limiting
+- [~] Live catalogue for movies, shows, games (TMDB, IGDB lists) with sample fallback; music, books, audiobooks still sample; unit-tested with fake fetch, not yet checked live
