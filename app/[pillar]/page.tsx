@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { pillars } from "@/lib/pillars";
 import SwipeDeck from "@/components/SwipeDeck";
+import ShelvesPanel from "@/components/ShelvesPanel";
 import MediaSectionGrid from "@/components/MediaSectionGrid";
 
 export function generateStaticParams() {
@@ -15,8 +16,8 @@ export default async function PillarPage({ params }: { params: Promise<{ pillar:
     <section>
       <h1 className="mb-6 text-2xl font-semibold">{p.label}</h1>
       <div className="mb-8"><SwipeDeck pillar={p.id} /></div>
+      <ShelvesPanel pillar={p.id} />
       <MediaSectionGrid pillar={p.id} />
-      <p className="text-sm text-[var(--muted)]">Shelves: {p.shelves.join(" / ")}</p>
     </section>
   );
 }
