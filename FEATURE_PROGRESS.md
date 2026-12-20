@@ -14,7 +14,7 @@ Legend: [ ] not started, [~] scaffolded only, [x] done
 - [~] Onboarding wizard: mock catalog, state machine, taste vector, match scores; account linking stubbed
 - [~] Match scores: tag-cosine on mock data only
 - [~] Carousels: placeholders only
-- [ ] Swipe deck
+- [~] Swipe deck: drag + keys + undo on mock data; real preview pending
 - [ ] Cross-media Similar-To drawer
 - [ ] Review score badges
 - [ ] Book / Audiobook / Game hubs
