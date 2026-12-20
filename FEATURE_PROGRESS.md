@@ -22,4 +22,4 @@ Legend: [ ] not started, [~] scaffolded only, [x] done
 - [ ] Nuvio 2-way sync
 - [ ] Watch Together voting
 - [ ] 30s previews
-- [ ] 14 themes
+- [ ] 14 themes (first)

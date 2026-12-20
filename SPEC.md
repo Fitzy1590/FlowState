@@ -30,16 +30,19 @@ Taste vector per user; item vector from genre/theme/mood tags; match = round(100
 
 ## 7. Review badges
 Movies/TV: Rotten Tomatoes, IMDb, Letterboxd. Games: OpenCritic, Metacritic, Steam. Books: Goodreads, StoryGraph. Audiobooks: Audible story + narrator, Audiobooks.com.
-OPEN: licensing/API availability per score. Default is link-out badges with cached numeric value only where a licensed source exists.
+DECIDED: numeric scores from open APIs (Google Books, Hardcover, Open Library) cached server-side; closed sources (Goodreads, Audible, StoryGraph, Letterboxd etc.) are link-out badges only. No scraping.
 
 ## 8. Swipe deck, previews, Watch Together, stream badges
 Swipe: right like/queue, left pass, up 30s preview, spring physics. Previews: provider-supplied 30s only. Watch Together: 5-10 title voting card from taste overlap, share-link relay. Stream badges: In Cinema, 4K UHD, 1080p HD, 720p (OPEN: source of quality data, likely via Nuvio).
 
 ## 9. Themes (14)
-Named: Art Deco, Space Age, Solarpunk, Her OS1, Isotype, Bento Grid, Dark Industrial, Tokyo Midnight Cyber. OPEN: name remaining 6. Design pipeline: taste -> unslop -> impeccable.
+Named: Art Deco, Space Age, Solarpunk, Her OS1, Isotype, Bento Grid, Dark Industrial, Tokyo Midnight Cyber. Remaining 6 (decided): Brutalist Paper, Vaporwave Dusk, Swiss Editorial, Retro CRT Terminal, Nordic Minimal, Neo-Memphis. Design pipeline: taste -> unslop -> impeccable.
 
-## 10. Security
+## 10. Persistence
+DECIDED: Vercel Postgres/KV with own auth (sessions in httpOnly cookies). Schema design is a Phase 2 item.
+
+## 11. Security
 Secrets server-side only; `.env*` denied to the agent; OAuth tokens in httpOnly cookies or server store.
 
-## 11. Phase 2 order
-Skeleton + themes -> onboarding + Trakt -> rec engine + carousels -> swipe deck -> cross-media drawer -> hubs -> Nuvio sync -> Watch Together.
+## 12. Phase 2 order
+DECIDED first: themes + app shell. Then onboarding + Trakt -> rec engine + carousels -> swipe deck -> cross-media drawer -> hubs -> Nuvio sync -> Watch Together.
