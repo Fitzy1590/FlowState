@@ -34,7 +34,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
         <div className="mt-6"><ThemeSwitcher /></div>
       </aside>
-      <main className="p-6">{children}</main>
+      <main className="min-w-0 p-6">{children}</main>
     </div>
   );
 }
