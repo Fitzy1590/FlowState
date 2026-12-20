@@ -40,7 +40,7 @@ DECIDED: numeric scores from open APIs (Google Books, Hardcover, Open Library) c
 Swipe: right like/queue, left pass, up 30s preview, spring physics. Previews: provider-supplied 30s only. Watch Together: 5-10 title voting card from taste overlap, share-link relay. Stream badges: In Cinema, 4K UHD, 1080p HD, 720p (OPEN: source of quality data, likely via Nuvio).
 
 ## 9. Themes (14)
-Named: Art Deco, Space Age, Solarpunk, Her OS1, Isotype, Bento Grid, Dark Industrial, Tokyo Midnight Cyber. Remaining 6 (decided): Brutalist Paper, Vaporwave Dusk, Swiss Editorial, Retro CRT Terminal, Nordic Minimal, Neo-Memphis. Design pipeline: taste -> unslop -> impeccable.
+Named: Art Deco, Space Age, Solarpunk, Her OS1, Isotype, Bento Grid, Dark Industrial, Tokyo Midnight Cyber. Remaining 6 (decided): Brutalist Paper, Vaporwave Dusk, Swiss Editorial, Retro CRT Terminal, Nordic Minimal, Neo-Memphis. Design pipeline: taste -> unslop -> impeccable. Each theme also carries a style block (type stacks, heading case/tracking/weight, border width, shadow, nav side/top) in `lib/themes.ts`; fonts are system stacks until webfonts are self-hosted.
 
 ## 10. Persistence
 DECIDED: Vercel Postgres/KV with own auth (sessions in httpOnly cookies). Schema design is a Phase 2 item.

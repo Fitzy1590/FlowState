@@ -25,3 +25,5 @@ Legend: [ ] not started, [~] scaffolded only, [x] done
 - [~] 14 themes: tokens + switcher; WCAG contrast audit passes (npm run audit:contrast); visually reviewed in headless Chrome (14 themes, onboarding steps); themes are still palette + radius variants only
 - [x] App shell + 6 pillar routes (placeholders)
 - [~] Posters + summaries: TMDB provider, /api/meta route, Poster + drawer details; TMDB confirmed live; Spotify, iTunes (music/audiobooks), Google Books, IGDB (confirmed live), RAWG providers added, unit-tested with fake fetch only, not yet verified against live APIs
+
+- [x] Per-theme design: each of 14 themes sets type stack, heading case/tracking/weight, edge width, depth (flat, soft, hard offset) and nav placement (side or top). Fonts are system stacks only (no webfont loading yet).
