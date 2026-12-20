@@ -22,5 +22,5 @@ Legend: [ ] not started, [~] scaffolded only, [x] done
 - [ ] Nuvio 2-way sync
 - [ ] Watch Together voting
 - [ ] 30s previews
-- [~] 14 themes: tokens + switcher done, design-skill pass pending
+- [~] 14 themes: tokens + switcher; WCAG contrast audit passes (npm run audit:contrast); full design-skill pass pending
 - [x] App shell + 6 pillar routes (placeholders)
