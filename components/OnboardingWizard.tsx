@@ -32,7 +32,7 @@ export default function OnboardingWizard({ onDone }: { onDone: () => void }) {
   const p = pillars[state.pillarIndex];
 
   return (
-    <section aria-labelledby="ob-title" className="mx-auto max-w-3xl">
+    <section aria-labelledby="ob-title" className="max-w-3xl">
       {state.step === "link" && (
         <div>
           <h1 id="ob-title" className="mb-2 text-2xl font-semibold">Link your accounts</h1>
@@ -62,7 +62,10 @@ export default function OnboardingWizard({ onDone }: { onDone: () => void }) {
                     onClick={() => dispatch({ type: "toggle", pillar: p.id, id: i.id })}
                     className={`min-h-11 w-full rounded-[var(--radius)] border p-3 text-left ${on ? "border-[var(--accent)] bg-[var(--surface)] text-[var(--text)]" : "border-[var(--border)] text-[var(--muted)]"}`}
                   >
-                    {on ? "Selected: " : ""}{i.title}
+                    <span className="flex items-center gap-2">
+                      <svg aria-hidden="true" viewBox="0 0 16 16" className={`h-4 w-4 shrink-0 ${on ? "opacity-100" : "opacity-0"}`} fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 8.5l3.2 3L13 4.5" /></svg>
+                      {i.title}
+                    </span>
                   </button>
                 </li>
               );

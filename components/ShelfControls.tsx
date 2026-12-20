@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { SHELF_EVENT, readShelves, setShelf, shelfLabels, writeShelves } from "@/lib/shelves";
+import { SHELF_EVENT, readShelves, shelfLabels, writeShelves } from "@/lib/shelves";
 import type { MockItem } from "@/lib/mockCatalog";
 
 export default function ShelfControls({ item }: { item: MockItem }) {
@@ -12,17 +12,20 @@ export default function ShelfControls({ item }: { item: MockItem }) {
     return () => window.removeEventListener(SHELF_EVENT, sync);
   }, [item.id]);
   return (
-    <div className="flex flex-wrap gap-1" role="group" aria-label={`Shelf for ${item.title}`}>
-      {shelfLabels(item.pillar).map((l) => (
-        <button
-          key={l}
-          aria-pressed={current === l}
-          onClick={() => writeShelves(setShelf(readShelves(), item.id, l))}
-          className={`min-h-11 rounded-[var(--radius)] border px-2 text-xs ${current === l ? "border-[var(--accent)] text-[var(--accent)]" : "border-[var(--border)] text-[var(--muted)]"}`}
-        >
-          {l}
-        </button>
-      ))}
-    </div>
+    <select
+      aria-label={`Shelf for ${item.title}`}
+      value={current ?? ""}
+      onChange={(e) => {
+        const v = e.target.value;
+        const s = readShelves();
+        if (v === "") delete s[item.id];
+        else s[item.id] = v;
+        writeShelves(s);
+      }}
+      className={`min-h-11 w-full rounded-[var(--radius)] border bg-[var(--surface)] px-2 text-xs ${current ? "border-[var(--accent)] text-[var(--accent)]" : "border-[var(--border)] text-[var(--muted)]"}`}
+    >
+      <option value="">Add to shelf</option>
+      {shelfLabels(item.pillar).map((l) => (<option key={l} value={l}>{l}</option>))}
+    </select>
   );
 }
