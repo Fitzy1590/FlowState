@@ -40,13 +40,13 @@ export default function SimilarMediaDrawer({ item, onClose }: { item: MockItem; 
                 : meta.summary ?? (item.pillar === "movies" || item.pillar === "shows"
                     ? "No summary available. Add a TMDB key to load posters and summaries."
                     : item.pillar === "games"
-                      ? "No summary available. Add a RAWG key to load game art and summaries."
+                      ? "No summary available. Add IGDB or RAWG keys to load game art and summaries."
                       : "No summary available for this title.")}
             </p>
             {meta && meta.source !== "none" && (
               <p className="mt-2 text-xs text-[var(--muted)]">
                 Data:{" "}
-                {meta.source === "rawg" ? <a className="underline" href="https://rawg.io" target="_blank" rel="noopener noreferrer">RAWG</a> : { tmdb: "TMDB", spotify: "Spotify", itunes: "Apple iTunes Search", googlebooks: "Google Books" }[meta.source]}
+                {meta.source === "rawg" ? <a className="underline" href="https://rawg.io" target="_blank" rel="noopener noreferrer">RAWG</a> : { tmdb: "TMDB", igdb: "IGDB", spotify: "Spotify", itunes: "Apple iTunes Search", googlebooks: "Google Books" }[meta.source]}
               </p>
             )}
           </div>

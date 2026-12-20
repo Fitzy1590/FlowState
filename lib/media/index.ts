@@ -4,6 +4,7 @@ import { createTmdbProvider } from "./tmdb";
 import { createItunesProvider } from "./itunes";
 import { createGoogleBooksProvider } from "./googlebooks";
 import { createRawgProvider } from "./rawg";
+import { createIgdbProvider } from "./igdb";
 import { createSpotifyProvider } from "./spotify";
 
 /** Providers available with the current env. Music, audiobooks and books need no key; TMDB and RAWG do. */
@@ -13,6 +14,8 @@ export function activeProviders(env: Record<string, string | undefined> = proces
   if (env.SPOTIFY_CLIENT_ID && env.SPOTIFY_CLIENT_SECRET) list.push(createSpotifyProvider({ clientId: env.SPOTIFY_CLIENT_ID, clientSecret: env.SPOTIFY_CLIENT_SECRET }));
   list.push(createItunesProvider(), createGoogleBooksProvider({ key: env.GOOGLE_BOOKS_KEY }));
   if (env.TMDB_READ_TOKEN) list.push(createTmdbProvider({ token: env.TMDB_READ_TOKEN }));
+  // Games: IGDB first (official, free for non-commercial), RAWG as fallback.
+  if (env.IGDB_CLIENT_ID && env.IGDB_CLIENT_SECRET) list.push(createIgdbProvider({ clientId: env.IGDB_CLIENT_ID, clientSecret: env.IGDB_CLIENT_SECRET }));
   if (env.RAWG_API_KEY) list.push(createRawgProvider({ key: env.RAWG_API_KEY }));
   return list;
 }
