@@ -9,7 +9,7 @@ type YTApi = { Player: new (el: HTMLElement, o: Record<string, unknown>) => YTPl
 declare global { interface Window { YT?: YTApi; onYouTubeIframeAPIReady?: () => void } }
 
 const SKIP_INTRO = 5;
-const SEEK = 10;
+const SEEK = 5;
 const DOUBLE_TAP_MS = 280;
 const READY_TIMEOUT_MS = 8000;
 let apiReady: Promise<YTApi> | null = null;
@@ -55,7 +55,7 @@ export default function YouTubePlayer({ id, title }: { id: string; title: string
         host: "https://www.youtube-nocookie.com",
         width: "100%",
         height: "100%",
-        playerVars: { autoplay: 1, controls: 0, disablekb: 1, playsinline: 1, rel: 0, modestbranding: 1 },
+        playerVars: { autoplay: 1, controls: 0, disablekb: 1, playsinline: 1, rel: 0, modestbranding: 1, iv_load_policy: 3, fs: 0 },
         events: {
           onReady: () => { if (!dead) { clearTimeout(guard); setReady(true); } },
           onError: () => !dead && setFailed(true),
@@ -96,7 +96,7 @@ export default function YouTubePlayer({ id, title }: { id: string; title: string
       <div>
         <iframe
           className="aspect-video w-full bg-black" title={title} allowFullScreen
-          src={`https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1`}
+          src={`https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1&modestbranding=1&iv_load_policy=3`}
           allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerPolicy="strict-origin-when-cross-origin"
         />
         <a href={`https://www.youtube.com/watch?v=${id}`} target="_blank" rel="noopener noreferrer" className="block min-h-11 px-3 py-3 text-sm text-[var(--accent)]">
@@ -126,7 +126,7 @@ export default function YouTubePlayer({ id, title }: { id: string; title: string
           Skip intro
         </button>
       </div>
-      <p className="px-3 py-1 text-xs text-[var(--muted)]">Tap to pause. Double-tap left or right to jump 10s.</p>
+      <p className="px-3 py-1 text-xs text-[var(--muted)]">Tap to pause. Double-tap left or right to jump 5s.</p>
     </div>
   );
 }
