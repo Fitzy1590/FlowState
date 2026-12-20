@@ -48,15 +48,28 @@ async function chart(doFetch: typeof fetch): Promise<MockItem[]> {
   });
 }
 
-async function search(doFetch: typeof fetch, term: string): Promise<MockItem[]> {
-  const q = new URLSearchParams({ term, media: "music", entity: "album", country: "AU", limit: "8" });
+async function search(doFetch: typeof fetch, term: string, entity: "album" | "song" = "album"): Promise<MockItem[]> {
+  const q = new URLSearchParams({ term, media: "music", entity, country: "AU", limit: "8" });
   const j = await getJson(doFetch, `https://itunes.apple.com/search?${q}`, 6000);
   const rows = isObj(j) && Array.isArray(j.results) ? j.results.filter(isObj) : [];
   return rows.flatMap((r) => {
-    const id = r.collectionId, name = str(r.collectionName), artist = str(r.artistName);
+    const song = entity === "song";
+    const id = song ? r.trackId : r.collectionId, name = str(song ? r.trackName : r.collectionName), artist = str(r.artistName);
     if (typeof id !== "number" || !name || !artist) return [];
-    const it = toItem(String(id), name, artist, r.artworkUrl100, str(r.primaryGenreName), r.releaseDate);
+    const it = toItem(song ? `s${id}` : String(id), name, artist, r.artworkUrl100, str(r.primaryGenreName), r.releaseDate);
+    if (it?.meta && song) it.meta = { ...it.meta, summary: `Song by ${artist}.` };
     return it ? [it] : [];
+  });
+}
+
+/** Artist cards built from albums already fetched (iTunes has no artist images): artist name + their album art. */
+function artistsFrom(albums: MockItem[]): MockItem[] {
+  const seen = new Set<string>();
+  return albums.flatMap((a) => {
+    const name = a.title.split(" - ")[0];
+    if (seen.has(name)) return [];
+    seen.add(name);
+    return [{ ...a, id: `itunes-artist-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`, title: name, meta: a.meta && { ...a.meta, summary: "Artist." } }];
   });
 }
 
@@ -76,10 +89,23 @@ function spread(items: MockItem[], max: number): MockItem[] {
 }
 
 export async function musicSection(section: SectionName, page = 1, doFetch: typeof fetch = fetch): Promise<MockItem[]> {
-  if (section === "Trending" && page === 1) return spread(await chart(doFetch), 20);
-  const lists = await Promise.all(termsFor(section, page).map((t) => search(doFetch, t)));
+  const terms = termsFor(section, page);
+  const songs = (await Promise.all(terms.slice(0, 3).map((t) => search(doFetch, t, "song")))).flat();
+  if (section === "Trending" && page === 1) {
+    const albums = spread(await chart(doFetch), 20);
+    return withVariety(albums, songs);
+  }
+  const lists = await Promise.all(terms.map((t) => search(doFetch, t)));
   // Round-robin across genres so no single genre or artist dominates.
   const mixed: MockItem[] = [];
   for (let k = 0; lists.some((l) => k < l.length); k++) for (const l of lists) if (l[k]) mixed.push(l[k]);
-  return spread(mixed, 20);
+  return withVariety(spread(mixed, 14), songs);
+}
+
+/** Interleave albums with artist cards and songs so rows are not all one kind. */
+function withVariety(albums: MockItem[], songs: MockItem[]): MockItem[] {
+  const artists = artistsFrom(albums).slice(0, 6), out: MockItem[] = [], ids = new Set<string>();
+  const pools = [albums, artists, songs.slice(0, 6)];
+  for (let k = 0; pools.some((l) => k < l.length); k++) for (const l of pools) if (l[k] && !ids.has(l[k].id)) { ids.add(l[k].id); out.push(l[k]); }
+  return out;
 }

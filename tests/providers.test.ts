@@ -26,7 +26,7 @@ test("music: soundtracks excluded, artist capped, bad art host dropped", async (
         { id: "3", name: "B", artistName: "X" }, { id: "4", name: "C", artistName: "X" }] } })
     : j({ results: [] });
   const rows = await musicSection("Trending", 1, f);
-  assert.deepEqual(rows.map((r) => r.id), ["itunes-music-1", "itunes-music-3"]);
+  assert.deepEqual(rows.map((r) => r.id), ["itunes-music-1", "itunes-artist-x", "itunes-music-3"]);
   assert.equal(rows[0].meta?.poster, "https://is1-ssl.mzstatic.com/a/300x300bb.jpg");
 });
 
