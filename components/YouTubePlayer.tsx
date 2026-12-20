@@ -9,16 +9,18 @@ type YTApi = { Player: new (el: HTMLElement, o: Record<string, unknown>) => YTPl
 declare global { interface Window { YT?: YTApi; onYouTubeIframeAPIReady?: () => void } }
 
 const SKIP_INTRO = 5;
-const SEEK = 10;
+const SEEK = 5;
 const DOUBLE_TAP_MS = 280;
+const READY_TIMEOUT_MS = 8000;
 let apiReady: Promise<YTApi> | null = null;
 function loadApi(): Promise<YTApi> {
   if (window.YT?.Player) return Promise.resolve(window.YT);
-  return (apiReady ??= new Promise((res) => {
+  return (apiReady ??= new Promise((res, rej) => {
     const prev = window.onYouTubeIframeAPIReady;
     window.onYouTubeIframeAPIReady = () => { prev?.(); res(window.YT as YTApi); };
     const s = document.createElement("script");
     s.src = "https://www.youtube.com/iframe_api";
+    s.onerror = () => { apiReady = null; rej(new Error("yt api")); };
     document.head.appendChild(s);
   }));
 }
@@ -37,10 +39,13 @@ export default function YouTubePlayer({ id, title }: { id: string; title: string
   const [pos, setPos] = useState(0);
   const [dur, setDur] = useState(0);
   const [flash, setFlash] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let dead = false;
-    setReady(false); setPos(0); setDur(0);
+    setReady(false); setPos(0); setDur(0); setFailed(false);
+    // API script blocked (CSP, ad blocker, network) or player never ready: fall back to plain embed.
+    const guard = setTimeout(() => { if (!dead && !player.current?.getDuration) setFailed(true); }, READY_TIMEOUT_MS);
     loadApi().then((YT) => {
       if (dead || !host.current) return;
       const el = document.createElement("div");
@@ -50,19 +55,20 @@ export default function YouTubePlayer({ id, title }: { id: string; title: string
         host: "https://www.youtube-nocookie.com",
         width: "100%",
         height: "100%",
-        playerVars: { autoplay: 1, controls: 0, disablekb: 1, playsinline: 1, rel: 0, modestbranding: 1 },
+        playerVars: { autoplay: 1, controls: 0, disablekb: 1, playsinline: 1, rel: 0, modestbranding: 1, iv_load_policy: 3, fs: 0 },
         events: {
-          onReady: () => !dead && setReady(true),
+          onReady: () => { if (!dead) { clearTimeout(guard); setReady(true); } },
+          onError: () => !dead && setFailed(true),
           onStateChange: (e: { data: number }) => !dead && setPlaying(e.data === 1 || e.data === 3),
         },
       });
-    });
+    }).catch(() => !dead && setFailed(true));
     const iv = setInterval(() => {
       const p = player.current;
       if (!p || typeof p.getCurrentTime !== "function") return;
       setPos(p.getCurrentTime()); setDur(p.getDuration());
     }, 500);
-    return () => { dead = true; clearInterval(iv); clearTimeout(tap.current.timer); player.current?.destroy(); player.current = null; };
+    return () => { dead = true; clearTimeout(guard); clearInterval(iv); clearTimeout(tap.current.timer); player.current?.destroy(); player.current = null; };
   }, [id]);
 
   const seekBy = (d: number) => {
@@ -85,6 +91,21 @@ export default function YouTubePlayer({ id, title }: { id: string; title: string
     }
   };
 
+  if (failed) {
+    return (
+      <div>
+        <iframe
+          className="aspect-video w-full bg-black" title={title} allowFullScreen
+          src={`https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1&modestbranding=1&iv_load_policy=3`}
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerPolicy="strict-origin-when-cross-origin"
+        />
+        <a href={`https://www.youtube.com/watch?v=${id}`} target="_blank" rel="noopener noreferrer" className="block min-h-11 px-3 py-3 text-sm text-[var(--accent)]">
+          Open on YouTube
+        </a>
+      </div>
+    );
+  }
+
   return (
     <div>
       <div className="relative aspect-video w-full bg-black" title={title}>
@@ -105,7 +126,7 @@ export default function YouTubePlayer({ id, title }: { id: string; title: string
           Skip intro
         </button>
       </div>
-      <p className="px-3 py-1 text-xs text-[var(--muted)]">Tap to pause. Double-tap left or right to jump 10s.</p>
+      <p className="px-3 py-1 text-xs text-[var(--muted)]">Tap to pause. Double-tap left or right to jump 5s.</p>
     </div>
   );
 }
