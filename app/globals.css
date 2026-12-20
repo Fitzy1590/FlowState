@@ -1,3 +1,13 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, Outfit, ui-sans-serif, system-ui, sans-serif;
+  }
+  .font-metric { font-family: "JetBrains Mono", ui-monospace, monospace; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+}

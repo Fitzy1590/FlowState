@@ -1,5 +1,19 @@
 import "./globals.css";
+import AppShell from "@/components/AppShell";
+import { DEFAULT_THEME, themeCss } from "@/lib/themes";
+
 export const metadata = { title: "FlowState" };
+
+const initTheme = `try{var t=localStorage.getItem("fs-theme");document.documentElement.dataset.theme=t||"${DEFAULT_THEME}"}catch(e){document.documentElement.dataset.theme="${DEFAULT_THEME}"}`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return (<html lang="en"><body>{children}</body></html>);
+  return (
+    <html lang="en" data-theme={DEFAULT_THEME} suppressHydrationWarning>
+      <head>
+        <style dangerouslySetInnerHTML={{ __html: themeCss() }} />
+        <script dangerouslySetInnerHTML={{ __html: initTheme }} />
+      </head>
+      <body><AppShell>{children}</AppShell></body>
+    </html>
+  );
 }
