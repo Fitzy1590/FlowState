@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { pillars } from "@/lib/pillars";
 import { NO_META, type MediaMeta } from "@/lib/media/metadata";
-import { createTmdbProvider } from "@/lib/media/tmdb";
+import { activeProviders, lookupMeta } from "@/lib/media";
 
 export const runtime = "nodejs";
 
@@ -18,9 +18,9 @@ export async function GET(req: Request) {
   if (!pillars.some((p) => p.id === pillar) || title.length === 0 || title.length > 200) {
     return NextResponse.json({ error: "bad request" }, { status: 400 });
   }
-  const token = process.env.TMDB_READ_TOKEN;
-  // No key: say so, and never cache it, so adding a key takes effect immediately.
-  if (!token) return NextResponse.json(NO_META, { headers: { "Cache-Control": "no-store" } });
+  const providers = activeProviders();
+  // No provider for this pillar (e.g. no key yet): say so, and never cache it, so adding a key takes effect immediately.
+  if (!providers.some((x) => x.supports(pillar as never))) return NextResponse.json(NO_META, { headers: { "Cache-Control": "no-store" } });
 
   const key = `${pillar}:${title.toLowerCase()}`;
   const hit = cache.get(key);
@@ -28,11 +28,11 @@ export async function GET(req: Request) {
 
   let p = inflight.get(key);
   if (!p) {
-    p = createTmdbProvider({ token }).lookup(pillar as never, title).finally(() => inflight.delete(key));
+    p = lookupMeta(providers, pillar as never, title).finally(() => inflight.delete(key));
     inflight.set(key, p);
   }
   const v = await p;
   if (cache.size >= MAX_ENTRIES) cache.delete(cache.keys().next().value as string);
-  cache.set(key, { exp: Date.now() + (v.source === "tmdb" ? HIT_TTL : MISS_TTL), v });
+  cache.set(key, { exp: Date.now() + (v.source !== "none" ? HIT_TTL : MISS_TTL), v });
   return NextResponse.json(v, { headers: { "Cache-Control": "public, max-age=3600" } });
 }

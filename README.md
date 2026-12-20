@@ -27,3 +27,7 @@ The token is read only on the server. Never commit it.
 npm run build
 npm run audit:contrast
 ```
+
+## Other pillars
+
+Music and audiobooks use Apple's iTunes Search API (no key). Books use Google Books (`GOOGLE_BOOKS_KEY` optional). Games need `RAWG_API_KEY` (free at rawg.io/apidocs). Add keys as Vercel environment variables, then redeploy. Check `/api/meta?pillar=games&title=Hades`.

@@ -15,7 +15,6 @@ export default function SimilarMediaDrawer({ item, onClose }: { item: MockItem; 
   }, [onClose]);
   const results = similarIn(item, tab);
   const meta = useMeta(item.pillar, item.title);
-  const label = pillars.find((p) => p.id === item.pillar)!.label;
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/50" onClick={onClose}>
       <aside
@@ -40,9 +39,16 @@ export default function SimilarMediaDrawer({ item, onClose }: { item: MockItem; 
                 ? "Loading summary."
                 : meta.summary ?? (item.pillar === "movies" || item.pillar === "shows"
                     ? "No summary available. Add a TMDB key to load posters and summaries."
-                    : `Summaries for ${label} are not connected yet.`)}
+                    : item.pillar === "games"
+                      ? "No summary available. Add a RAWG key to load game art and summaries."
+                      : "No summary available for this title.")}
             </p>
-            {meta?.source === "tmdb" && <p className="mt-2 text-xs text-[var(--muted)]">Data: TMDB</p>}
+            {meta && meta.source !== "none" && (
+              <p className="mt-2 text-xs text-[var(--muted)]">
+                Data:{" "}
+                {meta.source === "rawg" ? <a className="underline" href="https://rawg.io" target="_blank" rel="noopener noreferrer">RAWG</a> : { tmdb: "TMDB", itunes: "Apple iTunes Search", googlebooks: "Google Books" }[meta.source]}
+              </p>
+            )}
           </div>
         </div>
         <h3 className="mb-2 text-sm font-medium text-[var(--muted)]">Similar across media</h3>

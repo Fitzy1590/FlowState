@@ -26,7 +26,7 @@ Movies/Shows: watchlist, watched, pass. Music: liked, queue, pass. Games: Alread
 | Sync | Nuvio | OPEN: API contract unknown |
 
 ## 5a. Posters and summaries
-Movies and shows: TMDB via server route `/api/meta` (`lib/media/tmdb.ts`), Bearer read-access token in `TMDB_READ_TOKEN` (server only). Image base URL and sizes come from `/configuration` with a safe fallback. Lookups are cached in memory (24h hits, 10m misses) and de-duplicated; no key or any failure returns "none" and the UI shows a typographic placeholder. Other pillars have no provider yet (OPEN: IGDB/RAWG covers, Google Books/Hardcover covers, Spotify art).
+Movies and shows: TMDB via server route `/api/meta` (`lib/media/tmdb.ts`), Bearer read-access token in `TMDB_READ_TOKEN` (server only). Image base URL and sizes come from `/configuration` with a safe fallback. Lookups are cached in memory (24h hits, 10m misses) and de-duplicated; no key or any failure returns "none" and the UI shows a typographic placeholder. Music and audiobooks: Apple iTunes Search API (no key, ~20 calls/min, artwork on mzstatic.com only). Books: Google Books volumes API (optional `GOOGLE_BOOKS_KEY`; docs say public requests should carry a key). Games: RAWG (`RAWG_API_KEY`; free tier non-commercial, RAWG backlink shown in the drawer). OPEN: iTunes `releaseDate`/`description` and RAWG response field names are not confirmed by docs I could read and the sandbox cannot reach these hosts; verify with live calls. OPEN: Spotify art, IGDB, Hardcover not used.
 Attribution: TMDB notice shown in the sidebar. OPEN: TMDB requires its approved logo in an About/Credits area, and commercial use needs a licence from TMDB.
 
 ## 6. Recommendation engine
