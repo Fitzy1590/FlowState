@@ -1,7 +1,7 @@
 import type { PillarId } from "../pillars";
 
 export type MediaMeta = {
-  source: "tmdb" | "itunes" | "googlebooks" | "rawg" | "none";
+  source: "tmdb" | "spotify" | "itunes" | "googlebooks" | "rawg" | "none";
   poster: string | null; // absolute https URL
   summary: string | null;
   year: number | null;

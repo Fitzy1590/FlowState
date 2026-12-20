@@ -46,7 +46,7 @@ export default function SimilarMediaDrawer({ item, onClose }: { item: MockItem; 
             {meta && meta.source !== "none" && (
               <p className="mt-2 text-xs text-[var(--muted)]">
                 Data:{" "}
-                {meta.source === "rawg" ? <a className="underline" href="https://rawg.io" target="_blank" rel="noopener noreferrer">RAWG</a> : { tmdb: "TMDB", itunes: "Apple iTunes Search", googlebooks: "Google Books" }[meta.source]}
+                {meta.source === "rawg" ? <a className="underline" href="https://rawg.io" target="_blank" rel="noopener noreferrer">RAWG</a> : { tmdb: "TMDB", spotify: "Spotify", itunes: "Apple iTunes Search", googlebooks: "Google Books" }[meta.source]}
               </p>
             )}
           </div>
