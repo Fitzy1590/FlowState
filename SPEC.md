@@ -1,0 +1,45 @@
+# FlowState SPEC (Phase 1)
+
+Status: draft. Items marked OPEN need verification before Phase 2 code.
+
+## 1. Goal
+Unified discovery and companion app across 6 pillars with taste-based 0-100 match scores.
+
+## 2. Stack
+Next.js 15 App Router, TypeScript strict, Tailwind, Framer Motion, Vercel (edge for read-only routes, node runtime for OAuth/sync).
+
+## 3. Onboarding (`components/OnboardingWizard.tsx`, `lib/onboardingEngine.ts`)
+Steps: link accounts (Trakt, Nuvio; Spotify/YouTube optional), pick 10 per pillar, compute taste matrix, redirect. Trigger: first run or empty taste profile.
+Acceptance: resumes after reload; skippable linking; 60 seeds produce non-empty scores for all pillars.
+
+## 4. Pillars and shelves
+Movies/Shows: watchlist, watched, pass. Music: liked, queue, pass. Games: Already Played / Want to Play / Won't Play. Books: Already Read / Want to Read / Won't Read. Audiobooks: Already Listened / Want to Listen / Won't Listen.
+
+## 5. Data sources
+| Pillar | Sources | Notes |
+|---|---|---|
+| Movies/TV | TMDB, Trakt | OPEN: confirm TMDB terms and Trakt OAuth scopes |
+| Music | Spotify Web API, YouTube Music | OPEN: YouTube Music has no official public API |
+| Games | IGDB, RAWG, OpenCritic | OPEN: OpenCritic API access/terms |
+| Books | Google Books, Hardcover, Goodreads | OPEN: Goodreads API is closed to new keys; link-out only |
+| Audiobooks | Audible, Audiobooks.com, Storytel | OPEN: no known open public APIs; may be link-out only |
+| Sync | Nuvio | OPEN: API contract unknown |
+
+## 6. Recommendation engine
+Taste vector per user; item vector from genre/theme/mood tags; match = round(100 * clamp(cosine, 0, 1)) initially. Cross-media matrix (6x6) via shared tag taxonomy. Drawer with 6 tabs on any title. Carousels per section: Trending, Popular, Best.
+
+## 7. Review badges
+Movies/TV: Rotten Tomatoes, IMDb, Letterboxd. Games: OpenCritic, Metacritic, Steam. Books: Goodreads, StoryGraph. Audiobooks: Audible story + narrator, Audiobooks.com.
+OPEN: licensing/API availability per score. Default is link-out badges with cached numeric value only where a licensed source exists.
+
+## 8. Swipe deck, previews, Watch Together, stream badges
+Swipe: right like/queue, left pass, up 30s preview, spring physics. Previews: provider-supplied 30s only. Watch Together: 5-10 title voting card from taste overlap, share-link relay. Stream badges: In Cinema, 4K UHD, 1080p HD, 720p (OPEN: source of quality data, likely via Nuvio).
+
+## 9. Themes (14)
+Named: Art Deco, Space Age, Solarpunk, Her OS1, Isotype, Bento Grid, Dark Industrial, Tokyo Midnight Cyber. OPEN: name remaining 6. Design pipeline: taste -> unslop -> impeccable.
+
+## 10. Security
+Secrets server-side only; `.env*` denied to the agent; OAuth tokens in httpOnly cookies or server store.
+
+## 11. Phase 2 order
+Skeleton + themes -> onboarding + Trakt -> rec engine + carousels -> swipe deck -> cross-media drawer -> hubs -> Nuvio sync -> Watch Together.
