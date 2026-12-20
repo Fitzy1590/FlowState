@@ -8,6 +8,7 @@ import ReviewScoreBar from "./ReviewScoreBar";
 import { useMeta } from "@/lib/media/useMeta";
 import Poster from "./Poster";
 import ReactionButtons from "./ReactionButtons";
+import AddToNuvioButton from "./AddToNuvioButton";
 
 export default function SimilarMediaDrawer({ item, onClose }: { item: MockItem; onClose: () => void }) {
   const [tab, setTab] = useState<PillarId>(pillars[0].id);
@@ -35,6 +36,7 @@ export default function SimilarMediaDrawer({ item, onClose }: { item: MockItem; 
           <Poster item={item} className="w-28 shrink-0" />
           <div className="min-w-0">
             <ReactionButtons item={item} className="mb-2" />
+            <AddToNuvioButton item={item} className="mb-2" />
             <p className="font-metric text-sm text-[var(--muted)]">
               {[meta?.year, meta?.rating ? `${meta.rating}/10` : null].filter(Boolean).join(" · ")}
             </p>

@@ -45,3 +45,4 @@ Legend: [ ] not started, [~] scaffolded only, [x] done
 - Recommended for you is always visible, first on every pillar page, with loading, empty-profile and exhausted states, and an exploration pick every 5th slot.
 - /profile ("Your taste"): top themes, liked and disliked lists with one-press undo.
 - Scores: /api/scores (OMDb for movies/TV: IMDb, Rotten Tomatoes, Metacritic; IGDB critics + OpenCritic via RapidAPI for games). Chips on cards (compact), drawer and preview panel; base source rating (TMDB/IGDB/Google Books) also shown. Letterboxd, Metacritic (games), Goodreads, Audible, StoryGraph stay link-outs: no public rating API. Env: OMDB_API_KEY, OPENCRITIC_RAPIDAPI_KEY. UNVERIFIED: OMDb Ratings shape, RT redistribution terms, OpenCritic RapidAPI paths.
+- [~] One-click "Add to Nuvio library" (movies, shows): Trakt watchlist push, untested with real keys; Nuvio read of watchlist unverified

@@ -5,6 +5,7 @@ import { useMeta } from "@/lib/media/useMeta";
 import type { PreviewSource } from "@/lib/media/preview";
 import ReactionButtons from "./ReactionButtons";
 import ReviewScoreBar from "./ReviewScoreBar";
+import AddToNuvioButton from "./AddToNuvioButton";
 import type { MockItem } from "@/lib/mockCatalog";
 
 const label = { trailer: "Trailer", track: "Track preview", excerpt: "Summary", narration: "Narrator sample" } as const;
@@ -48,6 +49,7 @@ export default function PreviewPlayer({ item, onClose }: { item: MockItem; onClo
         <div className="mb-3"><ReviewScoreBar item={{ ...item, meta: (item.meta ?? meta ?? undefined) as never }} /></div>
         <p className="mb-3 text-sm text-[var(--muted)]">{meta?.summary ?? (meta ? "No summary available." : "Loading summary.")}</p>
         <ReactionButtons item={item} className="mb-3" />
+        <AddToNuvioButton item={item} className="mb-3 mr-2" />
         <button className="min-h-11 rounded-[var(--radius)] border border-[var(--border)] px-4" onClick={onClose}>Close</button>
       </div>
     </div>

@@ -54,3 +54,9 @@ Secrets server-side only; `.env*` denied to the agent; OAuth tokens in httpOnly 
 
 ## 12. Phase 2 order
 DECIDED first: themes + app shell. Then onboarding + Trakt -> rec engine + carousels -> swipe deck -> cross-media drawer -> hubs -> Nuvio sync -> Watch Together.
+
+## Nuvio library button (movies, shows)
+- Nuvio has no public API, deep link or import format that we could verify (2026-12-20). Nuvio documents a Trakt integration (watch progress, scrobbling, custom lists). Source: nuvio-wiki.duckdns.org/integrations.
+- Method: "Add to Nuvio library" pushes the title to the user's Trakt watchlist via Trakt's official API (OAuth code flow, `POST /sync/watchlist`, TMDB id). Tokens in table `trakt_tokens`.
+- OPEN: unverified whether Nuvio's library reads the Trakt watchlist or only custom lists. If lists only, switch the call to `POST /users/me/lists/{id}/items`.
+- Env (server-only): `TRAKT_CLIENT_ID`, `TRAKT_CLIENT_SECRET`, optional `TRAKT_REDIRECT_URI` (default `<origin>/api/trakt/callback`).
