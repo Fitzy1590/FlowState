@@ -7,7 +7,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: https://image.tmdb.org https://images.igdb.com https://*.mzstatic.com https://*.scdn.co https://i.scdn.co https://books.google.com https://books.googleusercontent.com https://media.rawg.io https://i.ytimg.com",
   "media-src 'self' https://*.mzstatic.com https://audio-ssl.itunes.apple.com",
-  "frame-src https://www.youtube-nocookie.com",
+  "frame-src https://www.youtube-nocookie.com https://www.youtube.com",
   "connect-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",

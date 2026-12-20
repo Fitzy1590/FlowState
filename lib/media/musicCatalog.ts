@@ -36,6 +36,13 @@ function toItem(id: string, name: string, artist: string, art: unknown, genre: s
   return { id: `itunes-music-${id}`, pillar: "music", title: `${artist} - ${name}`, tags: tagsFor(genre), meta };
 }
 
+/** Artist card: no artist photo in iTunes/Apple RSS, so the artist's album art stands in. Skips soundtrack albums. */
+function artistOf(artistId: unknown, artist: string, album: MockItem | null, genre: string | null): MockItem | null {
+  if (!album || (typeof artistId !== "number" && typeof artistId !== "string")) return null;
+  const meta: ItemMeta = { source: "itunes", poster: album.meta?.poster ?? null, summary: `${genre && genre !== "Music" ? `${genre} artist` : "Artist"}. Featured release: ${album.title.split(" - ").slice(1).join(" - ")}.`, year: null, rating: null };
+  return { id: `itunes-artist-${artistId}`, pillar: "music", title: artist, tags: album.tags, meta };
+}
+
 async function chart(doFetch: typeof fetch): Promise<MockItem[]> {
   const j = await getJson(doFetch, CHART, 6000);
   const rows = isObj(j) && isObj(j.feed) && Array.isArray(j.feed.results) ? j.feed.results.filter(isObj) : [];
@@ -43,45 +50,36 @@ async function chart(doFetch: typeof fetch): Promise<MockItem[]> {
     const id = str(r.id), name = str(r.name), artist = str(r.artistName);
     if (!id || !name || !artist) return [];
     const genres = Array.isArray(r.genres) ? r.genres.filter(isObj).map((g) => str(g.name)).filter(Boolean) : [];
-    const it = toItem(id, name, artist, r.artworkUrl100, (genres.find((g) => g !== "Music") as string) ?? null, r.releaseDate);
-    return it ? [it] : [];
+    const genre = (genres.find((g) => g !== "Music") as string) ?? null;
+    const it = toItem(id, name, artist, r.artworkUrl100, genre, r.releaseDate);
+    const ar = artistOf(r.artistId, artist, it, genre);
+    return it ? (ar ? [it, ar] : [it]) : [];
   });
 }
 
-async function search(doFetch: typeof fetch, term: string, entity: "album" | "song" = "album"): Promise<MockItem[]> {
-  const q = new URLSearchParams({ term, media: "music", entity, country: "AU", limit: "8" });
+async function search(doFetch: typeof fetch, term: string): Promise<MockItem[]> {
+  const q = new URLSearchParams({ term, media: "music", entity: "album", country: "AU", limit: "8" });
   const j = await getJson(doFetch, `https://itunes.apple.com/search?${q}`, 6000);
   const rows = isObj(j) && Array.isArray(j.results) ? j.results.filter(isObj) : [];
   return rows.flatMap((r) => {
-    const song = entity === "song";
-    const id = song ? r.trackId : r.collectionId, name = str(song ? r.trackName : r.collectionName), artist = str(r.artistName);
+    const id = r.collectionId, name = str(r.collectionName), artist = str(r.artistName);
     if (typeof id !== "number" || !name || !artist) return [];
-    const it = toItem(song ? `s${id}` : String(id), name, artist, r.artworkUrl100, str(r.primaryGenreName), r.releaseDate);
-    if (it?.meta && song) it.meta = { ...it.meta, summary: `Song by ${artist}.` };
-    return it ? [it] : [];
+    const it = toItem(String(id), name, artist, r.artworkUrl100, str(r.primaryGenreName), r.releaseDate);
+    const ar = artistOf(r.artistId, artist, it, str(r.primaryGenreName));
+    return it ? (ar ? [it, ar] : [it]) : [];
   });
 }
 
-/** Artist cards built from albums already fetched (iTunes has no artist images): artist name + their album art. */
-function artistsFrom(albums: MockItem[]): MockItem[] {
-  const seen = new Set<string>();
-  return albums.flatMap((a) => {
-    const name = a.title.split(" - ")[0];
-    if (seen.has(name)) return [];
-    seen.add(name);
-    return [{ ...a, id: `itunes-artist-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`, title: name, meta: a.meta && { ...a.meta, summary: "Artist." } }];
-  });
-}
-
-/** One artist appears at most twice per row; ids are unique. */
+/** One artist has at most two albums per row plus one artist card; ids are unique. */
 function spread(items: MockItem[], max: number): MockItem[] {
   const ids = new Set<string>(), perArtist = new Map<string, number>();
   const out: MockItem[] = [];
   for (const i of items) {
+    const isArtist = i.id.startsWith("itunes-artist-");
     const artist = i.title.split(" - ")[0];
-    if (ids.has(i.id) || (perArtist.get(artist) ?? 0) >= 2) continue;
+    if (ids.has(i.id) || (!isArtist && (perArtist.get(artist) ?? 0) >= 2)) continue;
     ids.add(i.id);
-    perArtist.set(artist, (perArtist.get(artist) ?? 0) + 1);
+    if (!isArtist) perArtist.set(artist, (perArtist.get(artist) ?? 0) + 1);
     out.push(i);
     if (out.length >= max) break;
   }
@@ -89,23 +87,10 @@ function spread(items: MockItem[], max: number): MockItem[] {
 }
 
 export async function musicSection(section: SectionName, page = 1, doFetch: typeof fetch = fetch): Promise<MockItem[]> {
-  const terms = termsFor(section, page);
-  const songs = (await Promise.all(terms.slice(0, 3).map((t) => search(doFetch, t, "song")))).flat();
-  if (section === "Trending" && page === 1) {
-    const albums = spread(await chart(doFetch), 20);
-    return withVariety(albums, songs);
-  }
-  const lists = await Promise.all(terms.map((t) => search(doFetch, t)));
+  if (section === "Trending" && page === 1) return spread(await chart(doFetch), 20);
+  const lists = await Promise.all(termsFor(section, page).map((t) => search(doFetch, t)));
   // Round-robin across genres so no single genre or artist dominates.
   const mixed: MockItem[] = [];
   for (let k = 0; lists.some((l) => k < l.length); k++) for (const l of lists) if (l[k]) mixed.push(l[k]);
-  return withVariety(spread(mixed, 14), songs);
-}
-
-/** Interleave albums with artist cards and songs so rows are not all one kind. */
-function withVariety(albums: MockItem[], songs: MockItem[]): MockItem[] {
-  const artists = artistsFrom(albums).slice(0, 6), out: MockItem[] = [], ids = new Set<string>();
-  const pools = [albums, artists, songs.slice(0, 6)];
-  for (let k = 0; pools.some((l) => k < l.length); k++) for (const l of pools) if (l[k] && !ids.has(l[k].id)) { ids.add(l[k].id); out.push(l[k]); }
-  return out;
+  return spread(mixed, 20);
 }
