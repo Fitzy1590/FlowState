@@ -18,7 +18,7 @@ export function createItunesProvider(opts: { fetch?: typeof fetch; timeoutMs?: n
     async lookup(pillar, title) {
       const e = ENTITY[pillar];
       if (!e) return NO_META;
-      const q = new URLSearchParams({ term: title, media: e.media, entity: e.entity, limit: "5", country: "US" });
+      const q = new URLSearchParams({ term: title, media: e.media, entity: e.entity, limit: "5", country: "AU" });
       const j = await getJson(doFetch, `https://itunes.apple.com/search?${q}`, opts.timeoutMs ?? 5000);
       const rows = isObj(j) && Array.isArray(j.results) ? j.results.filter(isObj) : [];
       const want = norm(title);

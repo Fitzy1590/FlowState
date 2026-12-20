@@ -5,7 +5,7 @@ import { isObj, norm, safeImage, str, yearOf } from "./shared";
 // Spotify Web API, contract checked against developer.spotify.com (search + client-credentials docs):
 // POST https://accounts.spotify.com/api/token (Basic auth, grant_type=client_credentials) -> access_token, expires_in.
 // GET /v1/search?q&type=album|audiobook&market&limit(1-10). Albums: name, images[], release_date. Audiobooks:
-// name, description, authors[], images[]; available only in US, UK, CA, IE, NZ, AU (so market=US).
+// name, description, authors[], images[]; available only in US, UK, CA, IE, NZ, AU (so market=AU (users are in Australia)).
 // Albums carry no description. Spotify terms forbid feeding its content into ML/AI models.
 const HOSTS = /(^|\.)(scdn\.co|spotifycdn\.com)$/;
 const TYPE: Partial<Record<PillarId, { type: "album" | "audiobook"; key: "albums" | "audiobooks" }>> = {
@@ -44,7 +44,7 @@ export function createSpotifyProvider(opts: { clientId: string; clientSecret: st
       const tok = t && (await getToken());
       if (!t || !tok) return NO_META;
       try {
-        const q = new URLSearchParams({ q: title.slice(0, 250), type: t.type, market: "US", limit: "5" });
+        const q = new URLSearchParams({ q: title.slice(0, 250), type: t.type, market: "AU", limit: "5" });
         const res = await doFetch(`https://api.spotify.com/v1/search?${q}`, { headers: { Authorization: `Bearer ${tok}` }, signal: AbortSignal.timeout(timeout) });
         if (!res.ok) return NO_META;
         const j: unknown = await res.json();
