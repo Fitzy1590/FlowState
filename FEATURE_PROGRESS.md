@@ -21,6 +21,6 @@ Legend: [ ] not started, [~] scaffolded only, [x] done
 - [~] Stream badges: UI done, mock quality
 - [~] Nuvio 2-way sync: provider interface + merge logic + mock provider; real API unverified
 - [~] Watch Together voting: engine + /together UI with simulated partner; no relay or share-link intake
-- [ ] 30s previews
+- [~] 30s previews: provider interface + loop timer player; no real media
 - [~] 14 themes: tokens + switcher; WCAG contrast audit passes (npm run audit:contrast); full design-skill pass pending
 - [x] App shell + 6 pillar routes (placeholders)
