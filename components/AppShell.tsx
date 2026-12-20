@@ -24,6 +24,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               </Link>
             );
           })}
+          <Link
+            href="/together"
+            aria-current={path === "/together" ? "page" : undefined}
+            className={`flex min-h-11 items-center whitespace-nowrap rounded-[var(--radius)] px-3 ${path === "/together" ? "bg-[var(--accent)] text-[var(--bg)]" : "text-[var(--text)] hover:bg-[var(--bg)]"}`}
+          >
+            Together
+          </Link>
         </nav>
         <div className="mt-6"><ThemeSwitcher /></div>
       </aside>

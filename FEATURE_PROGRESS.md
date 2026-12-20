@@ -20,7 +20,7 @@ Legend: [ ] not started, [~] scaffolded only, [x] done
 - [~] Book / Audiobook / Game hubs: 3-shelf system on mock data; no API sources or excerpt/narrator previews yet
 - [~] Stream badges: UI done, mock quality
 - [~] Nuvio 2-way sync: provider interface + merge logic + mock provider; real API unverified
-- [ ] Watch Together voting
+- [~] Watch Together voting: engine + /together UI with simulated partner; no relay or share-link intake
 - [ ] 30s previews
 - [~] 14 themes: tokens + switcher; WCAG contrast audit passes (npm run audit:contrast); full design-skill pass pending
 - [x] App shell + 6 pillar routes (placeholders)
