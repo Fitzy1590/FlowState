@@ -10,10 +10,16 @@ import type { SectionName } from "./catalog";
 // read defensively. Soundtracks are excluded everywhere.
 const HOSTS = /(^|\.)mzstatic\.com$/;
 const CHART = "https://rss.marketingtools.apple.com/api/v2/au/music/most-played/50/albums.json";
-const TERMS: Record<"Popular" | "Best", string[]> = {
-  Popular: ["pop hits", "hip hop hits", "rock hits", "dance electronic hits", "r&b hits", "country hits", "indie alternative hits"],
-  Best: ["classic rock greatest", "90s hip hop classics", "80s pop classics", "jazz classics", "soul motown classics", "electronic classics", "folk classics"],
+const GENRES = ["pop", "hip hop", "rock", "dance electronic", "r&b", "country", "indie alternative", "jazz", "soul", "folk", "metal", "reggae", "latin", "blues", "punk", "house", "k-pop", "singer songwriter", "ambient", "funk"];
+const TERMS: Record<"Trending" | "Popular" | "Best", (g: string) => string> = {
+  Trending: (g) => `new ${g} 2026`,
+  Popular: (g) => `${g} hits`,
+  Best: (g) => `${g} classics greatest`,
 };
+const PER_PAGE = 6;
+/** Page p uses a different window of genres (wrapping), so every page brings new albums. */
+const termsFor = (section: "Trending" | "Popular" | "Best", page: number) =>
+  Array.from({ length: PER_PAGE }, (_, k) => TERMS[section](GENRES[((page - 1) * PER_PAGE + k) % GENRES.length]));
 const SOUNDTRACK = /soundtrack|\bost\b|motion picture|original score|original cast|\bscore\b|music from the/i;
 const GENRE_TAGS: [RegExp, string[]][] = [
   [/hip.?hop|rap/i, ["hiphop", "drama"]], [/rock|metal|punk/i, ["rock"]], [/electronic|house|techno/i, ["electronic", "dance"]],
@@ -69,9 +75,9 @@ function spread(items: MockItem[], max: number): MockItem[] {
   return out;
 }
 
-export async function musicSection(section: SectionName, doFetch: typeof fetch = fetch): Promise<MockItem[]> {
-  if (section === "Trending") return spread(await chart(doFetch), 20);
-  const lists = await Promise.all(TERMS[section].map((t) => search(doFetch, t)));
+export async function musicSection(section: SectionName, page = 1, doFetch: typeof fetch = fetch): Promise<MockItem[]> {
+  if (section === "Trending" && page === 1) return spread(await chart(doFetch), 20);
+  const lists = await Promise.all(termsFor(section, page).map((t) => search(doFetch, t)));
   // Round-robin across genres so no single genre or artist dominates.
   const mixed: MockItem[] = [];
   for (let k = 0; lists.some((l) => k < l.length); k++) for (const l of lists) if (l[k]) mixed.push(l[k]);

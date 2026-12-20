@@ -1,7 +1,7 @@
 "use client";
 import { animate, motion, useMotionValue, useTransform } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
-import { useDeckItems } from "@/lib/useCatalog";
+import { useFeed } from "@/lib/useFeed";
 import type { MockItem } from "@/lib/mockCatalog";
 import { STORAGE, matchScore, type TasteVector } from "@/lib/onboardingEngine";
 import { SWIPE_STORAGE, adjustTaste, decide, queue, type SwipeAction, type SwipeEvent } from "@/lib/swipeEngine";
@@ -36,7 +36,7 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
     return () => window.removeEventListener("fs-taste-changed", read);
   }, []);
 
-  const { items, loading } = useDeckItems(pillar);
+  const { pool: items, loading } = useFeed(pillar);
   const seen = useMemo(() => new Set(events.map((e) => e.itemId)), [events]);
   const deck = useMemo(() => (taste ? queue(items, taste, seen) : []), [items, taste, seen]);
   const top = deck[0];

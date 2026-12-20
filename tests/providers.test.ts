@@ -25,7 +25,7 @@ test("music: soundtracks excluded, artist capped, bad art host dropped", async (
         { id: "2", name: "Film (Original Motion Picture Soundtrack)", artistName: "Y" },
         { id: "3", name: "B", artistName: "X" }, { id: "4", name: "C", artistName: "X" }] } })
     : j({ results: [] });
-  const rows = await musicSection("Trending", f);
+  const rows = await musicSection("Trending", 1, f);
   assert.deepEqual(rows.map((r) => r.id), ["itunes-music-1", "itunes-music-3"]);
   assert.equal(rows[0].meta?.poster, "https://is1-ssl.mzstatic.com/a/300x300bb.jpg");
 });
@@ -35,7 +35,7 @@ test("books: needs a cover, de-duplicates titles", async () => {
     { id: "1", volumeInfo: { title: "Dune", authors: ["Frank Herbert"], categories: ["Science Fiction"], imageLinks: { thumbnail: "http://books.google.com/c.jpg" } } },
     { id: "2", volumeInfo: { title: "Dune", imageLinks: { thumbnail: "http://books.google.com/d.jpg" } } },
     { id: "3", volumeInfo: { title: "No cover" } }] });
-  const rows = await bookSection("books", "Best", { fetch: f });
+  const rows = await bookSection("books", "Best", 1, { fetch: f });
   assert.deepEqual(rows.map((r) => r.title), ["Dune"]);
   assert.equal(rows[0].meta?.poster, "https://books.google.com/c.jpg");
 });

@@ -34,6 +34,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0"><circle cx="9" cy="9" r="3.5" /><circle cx="17" cy="10" r="2.5" /><path d="M2.5 20c.6-3.4 3-5 6.5-5s5.9 1.6 6.5 5M16 15c3 0 4.6 1.4 5.5 4" /></svg><span className="ml-2.5">Together</span>
           </Link>
+          <Link
+            href="/profile"
+            aria-current={path === "/profile" ? "page" : undefined}
+            className={`flex min-h-11 items-center whitespace-nowrap rounded-[var(--radius)] px-3 ${path === "/profile" ? "bg-[var(--accent)] text-[var(--bg)]" : "text-[var(--text)] hover:bg-[var(--bg)]"}`}
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0"><circle cx="12" cy="8" r="3.5" /><path d="M4.5 20c.8-4 3.5-6 7.5-6s6.7 2 7.5 6" /></svg><span className="ml-2.5">Your taste</span>
+          </Link>
         </nav>
         <div className="fs-theme mt-6"><ThemeSwitcher /></div>
         <AccountPanel />

@@ -1,20 +1,25 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { useDeckItems, knownItems } from "@/lib/useCatalog";
+import Link from "next/link";
+import { knownItems } from "@/lib/useCatalog";
+import { useFeed } from "@/lib/useFeed";
 import { STORAGE, type TasteVector } from "@/lib/onboardingEngine";
 import { SWIPE_STORAGE, type SwipeEvent } from "@/lib/swipeEngine";
 import { recommend } from "@/lib/recommendations/forYou";
+import { TASTE_EVENT } from "@/lib/reactions";
 import type { PillarId } from "@/lib/pillars";
 import SimilarTrigger from "./SimilarTrigger";
 import ShelfControls from "./ShelfControls";
-import Poster from "./Poster";
 import ReactionButtons from "./ReactionButtons";
-import { TASTE_EVENT } from "@/lib/reactions";
+import Poster from "./Poster";
+
+const box = "mb-8 rounded-[var(--radius)] border border-[var(--accent)] bg-[var(--surface)] p-4";
 
 export default function RecommendedRow({ pillar }: { pillar: PillarId }) {
-  const { items, loading } = useDeckItems(pillar);
+  const { pool, loading } = useFeed(pillar);
   const [taste, setTaste] = useState<TasteVector | null>(null);
   const [events, setEvents] = useState<SwipeEvent[]>([]);
+  const [ready, setReady] = useState(false);
   useEffect(() => {
     const read = () => {
       try {
@@ -22,24 +27,43 @@ export default function RecommendedRow({ pillar }: { pillar: PillarId }) {
         setTaste(t ? JSON.parse(t) : null);
         setEvents(JSON.parse(localStorage.getItem(SWIPE_STORAGE) ?? "[]"));
       } catch {}
+      setReady(true);
     };
     read();
     window.addEventListener(TASTE_EVENT, read);
     return () => window.removeEventListener(TASTE_EVENT, read);
   }, []);
-  const recs = useMemo(() => (taste && !loading ? recommend(items, taste, events, knownItems(pillar)) : []), [items, taste, events, loading, pillar]);
-  if (!taste || recs.length === 0) return null;
+  const recs = useMemo(() => (taste && !loading ? recommend(pool, taste, events, knownItems(pillar), 20) : []), [pool, taste, events, loading, pillar]);
+  const rated = events.filter((e) => e.action !== "preview").length;
+
+  const head = (
+    <>
+      <h2 id={`${pillar}-foryou`} className="mb-1 text-xl font-semibold">Recommended for you</h2>
+      <p className="mb-3 text-xs text-[var(--muted)]">
+        Built from your profile{rated ? ` and ${rated} rating${rated === 1 ? "" : "s"}` : ""}. Like or dislike a title and it is replaced by a fresh pick.
+      </p>
+    </>
+  );
+  if (!ready) return <section className={box} aria-labelledby={`${pillar}-foryou`}>{head}<p className="text-sm text-[var(--muted)]">Loading your picks.</p></section>;
+  if (!taste) return (
+    <section className={box} aria-labelledby={`${pillar}-foryou`}>
+      {head}
+      <p className="mb-3 text-sm">Your profile is empty. Pick a few favourites and we will start recommending.</p>
+      <Link href="/" className="inline-flex min-h-11 items-center rounded-[var(--radius)] bg-[var(--accent)] px-4 font-medium text-[var(--bg)]">Set up my profile</Link>
+    </section>
+  );
+  if (loading) return <section className={box} aria-labelledby={`${pillar}-foryou`}>{head}<p className="text-sm text-[var(--muted)]">Finding titles for you.</p></section>;
+  if (recs.length === 0) return <section className={box} aria-labelledby={`${pillar}-foryou`}>{head}<p className="text-sm text-[var(--muted)]">You have rated everything we could find here. Check back soon for more.</p></section>;
   return (
-    <section className="mb-8" aria-labelledby={`${pillar}-foryou`}>
-      <h2 id={`${pillar}-foryou`} className="mb-1 text-lg font-medium">Recommended for you</h2>
-      <p className="mb-2 text-xs text-[var(--muted)]">Ranked by match with your likes. Updates as you swipe.</p>
+    <section className={box} aria-labelledby={`${pillar}-foryou`}>
+      {head}
       <ul className="flex gap-4 overflow-x-auto pb-3">
         {recs.map(({ item, score, reason }) => (
           <li key={item.id} className="flex w-44 shrink-0 flex-col gap-2">
             <SimilarTrigger item={item} className="group block text-left">
               <span className="relative block">
                 <Poster item={item} className="transition-transform group-hover:-translate-y-0.5" />
-                <span className="font-metric absolute left-2 top-2 rounded-full bg-black/75 px-2 py-0.5 text-xs text-white">{score}% match</span>
+                {score > 0 && <span className="font-metric absolute left-2 top-2 rounded-full bg-black/75 px-2 py-0.5 text-xs text-white">{score}% match</span>}
               </span>
               <span className="mt-2 block text-sm font-medium leading-snug group-hover:text-[var(--accent)]">{item.title}</span>
               <span className="block text-xs text-[var(--muted)]">{reason}</span>

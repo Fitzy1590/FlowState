@@ -41,3 +41,6 @@ Legend: [ ] not started, [~] scaffolded only, [x] done
 - Security: CSP + security headers in next.config.ts (verify on live site that nothing is blocked); in-memory per-IP rate limit on /api/meta, /api/catalog, /api/preview (lib/server/rateLimit.ts). Still open: CSRF token, email verification, password reset (needs an email service).
 - Tests: `npm test` (node:test via tsx) in tests/. 9 tests: engines, preview, music, books. No CI workflow (.github/workflows edits are denied by settings).
 - Books/audiobooks live rows; onboarding picks from live titles (buildTaste takes known items); Similar To searches titles seen on device plus samples.
+- Endless feed (lib/useFeed.ts): /api/catalog takes `page` (TMDB page, IGDB offset, Google Books startIndex, rotating iTunes genre terms). Rated titles are hidden from every row, the swipe deck and Recommended, and replaced by fresh pages (up to 30 per section). Samples are not endless.
+- Recommended for you is always visible, first on every pillar page, with loading, empty-profile and exhausted states, and an exploration pick every 5th slot.
+- /profile ("Your taste"): top themes, liked and disliked lists with one-press undo.
