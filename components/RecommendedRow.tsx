@@ -11,6 +11,7 @@ import type { PillarId } from "@/lib/pillars";
 import SimilarTrigger from "./SimilarTrigger";
 import ShelfControls from "./ShelfControls";
 import ReactionButtons from "./ReactionButtons";
+import ReviewScoreBar from "./ReviewScoreBar";
 import Poster from "./Poster";
 
 const box = "mb-8 rounded-[var(--radius)] border border-[var(--accent)] bg-[var(--surface)] p-4";
@@ -68,6 +69,7 @@ export default function RecommendedRow({ pillar }: { pillar: PillarId }) {
               <span className="mt-2 block text-sm font-medium leading-snug group-hover:text-[var(--accent)]">{item.title}</span>
               <span className="block text-xs text-[var(--muted)]">{reason}</span>
             </SimilarTrigger>
+            <ReviewScoreBar item={item} compact />
             <div className="flex gap-2"><ReactionButtons item={item} /><div className="min-w-0 flex-1"><ShelfControls item={item} /></div></div>
           </li>
         ))}

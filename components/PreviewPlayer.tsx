@@ -4,6 +4,7 @@ import { PREVIEW_SECONDS, previewKind } from "@/lib/preview/previewSource";
 import { useMeta } from "@/lib/media/useMeta";
 import type { PreviewSource } from "@/lib/media/preview";
 import ReactionButtons from "./ReactionButtons";
+import ReviewScoreBar from "./ReviewScoreBar";
 import type { MockItem } from "@/lib/mockCatalog";
 
 const label = { trailer: "Trailer", track: "Track preview", excerpt: "Summary", narration: "Narrator sample" } as const;
@@ -44,6 +45,7 @@ export default function PreviewPlayer({ item, onClose }: { item: MockItem; onClo
           // eslint-disable-next-line jsx-a11y/media-has-caption
           <audio className="mb-3 w-full" controls autoPlay loop src={src.url} />
         )}
+        <div className="mb-3"><ReviewScoreBar item={{ ...item, meta: (item.meta ?? meta ?? undefined) as never }} /></div>
         <p className="mb-3 text-sm text-[var(--muted)]">{meta?.summary ?? (meta ? "No summary available." : "Loading summary.")}</p>
         <ReactionButtons item={item} className="mb-3" />
         <button className="min-h-11 rounded-[var(--radius)] border border-[var(--border)] px-4" onClick={onClose}>Close</button>

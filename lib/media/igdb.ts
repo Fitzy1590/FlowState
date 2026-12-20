@@ -85,6 +85,28 @@ export function createIgdbProvider(opts: IgdbOpts) {
         return [];
       }
     },
+    /** IGDB critic average (`aggregated_rating`, 0-100) for a title, or null. Field name per IGDB docs convention; unverified live. */
+    async criticScore(title: string): Promise<number | null> {
+      const tok = await getToken();
+      if (!tok) return null;
+      try {
+        const safe = title.replace(/["\\;]/g, " ").slice(0, 100);
+        const res = await doFetch("https://api.igdb.com/v4/games", {
+          method: "POST",
+          headers: { "Client-ID": opts.clientId, Authorization: `Bearer ${tok}`, Accept: "application/json", "Content-Type": "text/plain" },
+          body: `search "${safe}"; fields name,aggregated_rating; limit 5;`,
+          signal: AbortSignal.timeout(timeout),
+        });
+        const j: unknown = res.ok ? await res.json() : null;
+        const rows = Array.isArray(j) ? j.filter(isObj) : [];
+        const want = norm(title);
+        const row = rows.find((r) => norm(str(r.name) ?? "") === want) ?? rows[0];
+        const v = row ? num(row.aggregated_rating) : null;
+        return v && v > 0 ? Math.round(v) : null;
+      } catch {
+        return null;
+      }
+    },
     /** YouTube video id of the first game video (IGDB `videos.video_id`), or null. Field names unverified live. */
     async videoId(title: string): Promise<string | null> {
       const tok = await getToken();

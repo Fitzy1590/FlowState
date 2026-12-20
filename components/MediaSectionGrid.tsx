@@ -8,6 +8,7 @@ import SimilarTrigger from "./SimilarTrigger";
 import ShelfControls from "./ShelfControls";
 import Poster from "./Poster";
 import ReactionButtons from "./ReactionButtons";
+import ReviewScoreBar from "./ReviewScoreBar";
 
 function SectionRow({ pillar, s, items, isLive }: { pillar: PillarId; s: Section; items: MockItem[]; isLive: boolean }) {
   return (
@@ -27,6 +28,7 @@ function SectionRow({ pillar, s, items, isLive }: { pillar: PillarId; s: Section
                     <span className="mt-2 block text-sm font-medium leading-snug group-hover:text-[var(--accent)]">{item.title}</span>
                     {item.meta?.year ? <span className="font-metric block text-xs text-[var(--muted)]">{item.meta.year}</span> : null}
                   </SimilarTrigger>
+                  <ReviewScoreBar item={item} compact />
                   <div className="flex gap-2"><ReactionButtons item={item} /><div className="min-w-0 flex-1"><ShelfControls item={item} /></div></div>
                 </li>
               );

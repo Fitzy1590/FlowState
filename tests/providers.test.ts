@@ -39,3 +39,17 @@ test("books: needs a cover, de-duplicates titles", async () => {
   assert.deepEqual(rows.map((r) => r.title), ["Dune"]);
   assert.equal(rows[0].meta?.poster, "https://books.google.com/c.jpg");
 });
+
+import { findScores } from "../lib/media/scores";
+
+test("scores: OMDb ratings parsed, junk values dropped; no key means none; OpenCritic needs exact title", async () => {
+  const f: typeof fetch = async (u) => {
+    const s = String(u);
+    if (s.includes("omdbapi")) return j({ Response: "True", Ratings: [{ Source: "Internet Movie Database", Value: "8.3/10" }, { Source: "Rotten Tomatoes", Value: "93%" }, { Source: "Metacritic", Value: "N/A" }, { Source: "Other", Value: "1%" }] });
+    if (s.includes("/game/search")) return j([{ id: 7, name: "Hades II" }]);
+    return j({});
+  };
+  assert.deepEqual(await findScores("movies", "Heat", 1995, { OMDB_API_KEY: "k" }, f), [{ name: "IMDb", value: "8.3/10" }, { name: "Rotten Tomatoes", value: "93%" }]);
+  assert.deepEqual(await findScores("movies", "Heat", 1995, {}, f), []);
+  assert.deepEqual(await findScores("games", "Hades", null, { OPENCRITIC_RAPIDAPI_KEY: "k" }, f), []);
+});
