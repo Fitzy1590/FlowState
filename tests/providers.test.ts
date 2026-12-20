@@ -21,12 +21,14 @@ test("preview: picks official YouTube trailer, rejects non-allow-listed audio ho
 test("music: soundtracks excluded, artist capped, bad art host dropped", async () => {
   const f: typeof fetch = async (u) => String(u).includes("marketingtools")
     ? j({ feed: { results: [
-        { id: "1", name: "A", artistName: "X", artworkUrl100: "https://is1-ssl.mzstatic.com/a/100x100bb.jpg", genres: [{ name: "Pop" }] },
+        { id: "1", name: "A", artistName: "X", artistId: 9, artworkUrl100: "https://is1-ssl.mzstatic.com/a/100x100bb.jpg", genres: [{ name: "Pop" }] },
         { id: "2", name: "Film (Original Motion Picture Soundtrack)", artistName: "Y" },
-        { id: "3", name: "B", artistName: "X" }, { id: "4", name: "C", artistName: "X" }] } })
+        { id: "3", name: "B", artistName: "X", artistId: 9 }, { id: "4", name: "C", artistName: "X" }] } })
     : j({ results: [] });
   const rows = await musicSection("Trending", 1, f);
-  assert.deepEqual(rows.map((r) => r.id), ["itunes-music-1", "itunes-artist-x", "itunes-music-3"]);
+  assert.deepEqual(rows.map((r) => r.id), ["itunes-music-1", "itunes-artist-9", "itunes-music-3"]);
+  assert.equal(rows[1].title, "X");
+  assert.equal(rows[1].meta?.poster, rows[0].meta?.poster);
   assert.equal(rows[0].meta?.poster, "https://is1-ssl.mzstatic.com/a/300x300bb.jpg");
 });
 

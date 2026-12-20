@@ -16,7 +16,8 @@ async function itunesAudio(pillar: PillarId, title: string, doFetch: typeof fetc
   const j = await getJson(doFetch, `https://itunes.apple.com/search?${q}`, 5000);
   const all = isObj(j) && Array.isArray(j.results) ? j.results.filter(isObj) : [];
   const n = (v: unknown) => (typeof v === "string" ? v.toLowerCase().replace(/[^a-z0-9]+/g, "") : "");
-  const rows = pillar === "music" ? [...all.filter((r) => n(r.collectionName) === n(album)), ...all.filter((r) => n(r.artistName) === n(artist)), ...all] : all;
+  // A bare artist name (no " - ") plays one of that artist's top tracks.
+  const rows = pillar === "music" && !artist ? [...all.filter((r) => n(r.artistName) === n(album)), ...all] : pillar === "music" ? [...all.filter((r) => n(r.collectionName) === n(album)), ...all.filter((r) => n(r.artistName) === n(artist)), ...all] : all;
   for (const r of rows) {
     const url = safeImage(r.previewUrl, AUDIO_HOST);
     if (url) return { kind: "audio", url };
