@@ -3,6 +3,7 @@ import { animate, motion, useMotionValue, useTransform } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
 import { catalogFor, STORAGE, matchScore, type TasteVector } from "@/lib/onboardingEngine";
 import { SWIPE_STORAGE, adjustTaste, decide, queue, type SwipeAction, type SwipeEvent } from "@/lib/swipeEngine";
+import PreviewPlayer from "./PreviewPlayer";
 import type { PillarId } from "@/lib/pillars";
 
 const spring = { type: "spring", stiffness: 400, damping: 30 } as const;
@@ -79,12 +80,7 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
         <button className={btn} onClick={undo} disabled={events.length === 0} aria-label="Undo last swipe">Undo</button>
       </div>
       <p className="mt-2 text-center text-sm text-[var(--muted)]">Drag or use arrow keys: right like, left pass, up preview.</p>
-      {previewing && (
-        <div role="dialog" aria-label="Preview" className="mt-4 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4 text-center">
-          <p className="mb-2">30s preview for {top.title} arrives with the preview pipeline.</p>
-          <button className={btn} onClick={() => setPreviewing(false)}>Close</button>
-        </div>
-      )}
+      {previewing && <PreviewPlayer item={top} onClose={() => setPreviewing(false)} />}
     </div>
   );
 }
