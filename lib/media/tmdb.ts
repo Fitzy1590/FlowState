@@ -83,6 +83,16 @@ export function createTmdbProvider(opts: { token: string; fetch?: typeof fetch; 
       const best = ok.sort((a, b) => rank(b) - rank(a))[0];
       return best ? str(best.key) : null;
     },
+    /** TMDB id plus display meta for a title, for Nuvio `tmdb:{id}` content ids. */
+    async resolve(pillar: PillarId, title: string): Promise<(MediaMeta & { tmdbId: number }) | null> {
+      if (!this.supports(pillar)) return null;
+      const j = await get(pillar === "movies" ? "/search/movie" : "/search/tv", { query: title, include_adult: "false", language: "en-US" });
+      const row = isObj(j) && Array.isArray(j.results) ? pickBest(j.results, title) : null;
+      const id = row ? num(row.id) : null;
+      if (!row || id === null) return null;
+      const img = await imageConfig();
+      return { ...toMeta(row, img.base, img.size), tmdbId: id };
+    },
     async lookup(pillar: PillarId, title: string): Promise<MediaMeta> {
       if (!this.supports(pillar)) return NO_META;
       const j = await get(pillar === "movies" ? "/search/movie" : "/search/tv", { query: title, include_adult: "false", language: "en-US" });

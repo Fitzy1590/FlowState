@@ -10,6 +10,7 @@ import { TASTE_EVENT } from "@/lib/reactions";
 import type { PillarId } from "@/lib/pillars";
 import SimilarTrigger from "./SimilarTrigger";
 import ShelfControls from "./ShelfControls";
+import NuvioButton from "./NuvioButton";
 import ReactionButtons from "./ReactionButtons";
 import ReviewScoreBar from "./ReviewScoreBar";
 import Poster from "./Poster";
@@ -71,6 +72,7 @@ export default function RecommendedRow({ pillar }: { pillar: PillarId }) {
             </SimilarTrigger>
             <ReviewScoreBar item={item} compact />
             <div className="flex gap-2"><ReactionButtons item={item} /><div className="min-w-0 flex-1"><ShelfControls item={item} /></div></div>
+            <NuvioButton item={item} />
           </li>
         ))}
       </ul>
