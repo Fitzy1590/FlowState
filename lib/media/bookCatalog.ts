@@ -43,8 +43,8 @@ function roundRobin(lists: MockItem[][]): MockItem[] {
   return out;
 }
 
-async function bookSearch(doFetch: typeof fetch, key: string | undefined, subject: string, order: string): Promise<MockItem[]> {
-  const q = new URLSearchParams({ q: `subject:${subject}`, orderBy: order, maxResults: "10", printType: "books", langRestrict: "en" });
+async function bookSearch(doFetch: typeof fetch, key: string | undefined, subject: string, order: string, page: number): Promise<MockItem[]> {
+  const q = new URLSearchParams({ q: `subject:${subject}`, orderBy: order, maxResults: "10", startIndex: String((page - 1) * 10), printType: "books", langRestrict: "en" });
   if (key) q.set("key", key);
   const j = await getJson(doFetch, `https://www.googleapis.com/books/v1/volumes?${q}`, 6000);
   const rows = isObj(j) && Array.isArray(j.items) ? j.items.filter(isObj) : [];
@@ -67,11 +67,12 @@ async function bookSearch(doFetch: typeof fetch, key: string | undefined, subjec
   });
 }
 
-async function audioSearch(doFetch: typeof fetch, term: string): Promise<MockItem[]> {
-  const q = new URLSearchParams({ term, media: "audiobook", entity: "audiobook", country: "AU", limit: "10" });
+async function audioSearch(doFetch: typeof fetch, term: string, page: number): Promise<MockItem[]> {
+  // iTunes Search `offset` is not documented, so deeper pages ask for more results and skip the first ones.
+  const q = new URLSearchParams({ term, media: "audiobook", entity: "audiobook", country: "AU", limit: String(Math.min(10 * page, 50)) });
   const j = await getJson(doFetch, `https://itunes.apple.com/search?${q}`, 6000);
   const rows = isObj(j) && Array.isArray(j.results) ? j.results.filter(isObj) : [];
-  return rows.flatMap((r) => {
+  return rows.slice((page - 1) * 10).flatMap((r) => {
     const id = r.collectionId, title = str(r.collectionName), by = str(r.artistName);
     if (typeof id !== "number" || !title) return [];
     const poster = safeImage(r.artworkUrl100, ART_HOSTS)?.replace(/\/\d+x\d+([a-z-]*)\.(jpg|png)$/i, "/300x300$1.$2") ?? null;
@@ -80,10 +81,10 @@ async function audioSearch(doFetch: typeof fetch, term: string): Promise<MockIte
   });
 }
 
-export async function bookSection(pillar: "books" | "audiobooks", section: SectionName, opts: { key?: string; fetch?: typeof fetch } = {}): Promise<MockItem[]> {
+export async function bookSection(pillar: "books" | "audiobooks", section: SectionName, page: number, opts: { key?: string; fetch?: typeof fetch } = {}): Promise<MockItem[]> {
   const doFetch = opts.fetch ?? fetch;
   const lists = pillar === "books"
-    ? await Promise.all(SUBJECTS[section].map((s) => bookSearch(doFetch, opts.key, s.subject, s.order)))
-    : await Promise.all(AUDIO_TERMS[section].map((t) => audioSearch(doFetch, t)));
+    ? await Promise.all(SUBJECTS[section].map((s) => bookSearch(doFetch, opts.key, s.subject, s.order, page)))
+    : await Promise.all(AUDIO_TERMS[section].map((t) => audioSearch(doFetch, t, page)));
   return spread(roundRobin(lists), 20);
 }

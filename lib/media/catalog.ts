@@ -28,8 +28,8 @@ async function tmdbGet(token: string, path: string, params: Record<string, strin
   return getJson(fetch, `${API}${path}?${new URLSearchParams({ language: "en-US", ...params })}`, 6000, { Authorization: `Bearer ${token}` });
 }
 
-export async function tmdbSection(token: string, pillar: "movies" | "shows", section: SectionName): Promise<MockItem[]> {
-  const [list, genres] = await Promise.all([tmdbGet(token, TMDB_PATH[pillar][section]), tmdbGet(token, GENRE_PATH[pillar])]);
+export async function tmdbSection(token: string, pillar: "movies" | "shows", section: SectionName, page = 1): Promise<MockItem[]> {
+  const [list, genres] = await Promise.all([tmdbGet(token, TMDB_PATH[pillar][section], { page: String(page) }), tmdbGet(token, GENRE_PATH[pillar])]);
   const names = new Map<number, string>();
   if (isObj(genres) && Array.isArray(genres.genres)) for (const g of genres.genres) if (isObj(g) && num(g.id) !== null && str(g.name)) names.set(g.id as number, (g.name as string).toLowerCase());
   const rows = isObj(list) && Array.isArray(list.results) ? list.results.filter(isObj) : [];

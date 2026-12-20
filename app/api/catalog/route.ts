@@ -14,10 +14,11 @@ const cache = new Map<string, { exp: number; items: MockItem[] }>();
 const inflight = new Map<string, Promise<MockItem[]>>();
 
 export async function GET(req: Request) {
-  if (!allow(`catalog:${ip(req)}`, 120, 60_000)) return NextResponse.json({ error: "too many requests" }, { status: 429 });
+  if (!allow(`catalog:${ip(req)}`, 240, 60_000)) return NextResponse.json({ error: "too many requests" }, { status: 429 });
   const sp = new URL(req.url).searchParams;
   const pillar = sp.get("pillar") ?? "";
   const section = sp.get("section") as SectionName;
+  const page = Math.max(1, Math.min(30, Math.floor(Number(sp.get("page") ?? "1")) || 1));
   if (!["movies", "shows", "games", "music", "books", "audiobooks"].includes(pillar) || !SECTIONS.includes(section)) return NextResponse.json({ error: "bad request" }, { status: 400 });
 
   const tmdb = process.env.TMDB_READ_TOKEN;
@@ -25,12 +26,12 @@ export async function GET(req: Request) {
   const source = pillar === "music" || pillar === "books" || pillar === "audiobooks" ? true : pillar === "games" ? igdb : tmdb; // music needs no key
   if (!source) return NextResponse.json({ items: [] }, { headers: { "Cache-Control": "no-store" } });
 
-  const key = `${pillar}:${section}`;
+  const key = `${pillar}:${section}:${page}`;
   const hit = cache.get(key);
   if (hit && hit.exp > Date.now()) return NextResponse.json({ items: hit.items }, { headers: { "Cache-Control": "public, max-age=600" } });
   let p = inflight.get(key);
   if (!p) {
-    p = (pillar === "music" ? musicSection(section) : pillar === "books" || pillar === "audiobooks" ? bookSection(pillar, section, { key: process.env.GOOGLE_BOOKS_KEY }) : pillar === "games" ? igdbSection(igdb!, section) : tmdbSection(tmdb!, pillar as "movies" | "shows", section)).finally(() => inflight.delete(key));
+    p = (pillar === "music" ? musicSection(section, page) : pillar === "books" || pillar === "audiobooks" ? bookSection(pillar, section, page, { key: process.env.GOOGLE_BOOKS_KEY }) : pillar === "games" ? igdbSection(igdb!, section, page) : tmdbSection(tmdb!, pillar as "movies" | "shows", section, page)).finally(() => inflight.delete(key));
     inflight.set(key, p);
   }
   const items = await p;

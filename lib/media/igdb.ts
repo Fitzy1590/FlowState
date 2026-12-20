@@ -19,9 +19,9 @@ const IGDB_GENRE_TAGS: Record<string, string[]> = {
   "real time strategy (rts)": ["mind"], arcade: ["action"], music: ["pop"], tactical: ["mind"], "point-and-click": ["quirky"],
 };
 
-export async function igdbSection(opts: IgdbOpts, section: "Trending" | "Popular" | "Best"): Promise<import("../mockCatalog").MockItem[]> {
-  const p = createIgdbProvider(opts) as ReturnType<typeof createIgdbProvider> & { list: (s: "Trending" | "Popular" | "Best") => Promise<import("../mockCatalog").MockItem[]> };
-  return p.list(section);
+export async function igdbSection(opts: IgdbOpts, section: "Trending" | "Popular" | "Best", page = 1): Promise<import("../mockCatalog").MockItem[]> {
+  const p = createIgdbProvider(opts) as ReturnType<typeof createIgdbProvider> & { list: (s: "Trending" | "Popular" | "Best", page?: number) => Promise<import("../mockCatalog").MockItem[]> };
+  return p.list(section, page);
 }
 
 export function createIgdbProvider(opts: IgdbOpts) {
@@ -53,14 +53,14 @@ export function createIgdbProvider(opts: IgdbOpts) {
 
   return {
     supports: (p: PillarId) => p === "games",
-    async list(section: "Trending" | "Popular" | "Best"): Promise<import("../mockCatalog").MockItem[]> {
+    async list(section: "Trending" | "Popular" | "Best", page = 1): Promise<import("../mockCatalog").MockItem[]> {
       const tok = await getToken();
       if (!tok) return [];
       try {
         const res = await doFetch("https://api.igdb.com/v4/games", {
           method: "POST",
           headers: { "Client-ID": opts.clientId, Authorization: `Bearer ${tok}`, Accept: "application/json", "Content-Type": "text/plain" },
-          body: `fields name,summary,first_release_date,total_rating,cover.image_id,genres.name; ${QUERY[section]()} limit 20;`,
+          body: `fields name,summary,first_release_date,total_rating,cover.image_id,genres.name; ${QUERY[section]()} limit 20; offset ${(page - 1) * 20};`,
           signal: AbortSignal.timeout(timeout),
         });
         const j: unknown = res.ok ? await res.json() : null;

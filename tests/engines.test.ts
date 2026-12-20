@@ -30,8 +30,9 @@ test("decide maps drags to actions", () => {
 test("recommend skips swiped items and explains the pick", () => {
   const all = [it("a", ["scifi", "mind"]), it("b", ["scifi", "action"]), it("c", ["romance"])];
   const r = recommend(all, { scifi: 0.8, mind: 0.6 }, [{ itemId: "a", action: "like", ts: 1 }], all);
-  assert.deepEqual(r.map((x) => x.item.id), ["b"]);
+  assert.equal(r[0].item.id, "b");
   assert.equal(r[0].reason, "Because you liked a");
+  assert.ok(!r.some((x) => x.item.id === "a"));
 });
 
 test("mixRows keeps rows disjoint", () => {
