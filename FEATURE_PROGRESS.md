@@ -11,8 +11,8 @@ Legend: [ ] not started, [~] scaffolded only, [x] done
 - [x] `npm run build` passes (Next 15.5)
 
 ## Phase 2: implementation (all [ ])
-- [ ] Onboarding wizard
-- [ ] Rec engine + match scores
+- [~] Onboarding wizard: mock catalog, state machine, taste vector, match scores; account linking stubbed
+- [~] Match scores: tag-cosine on mock data only
 - [~] Carousels: placeholders only
 - [ ] Swipe deck
 - [ ] Cross-media Similar-To drawer
