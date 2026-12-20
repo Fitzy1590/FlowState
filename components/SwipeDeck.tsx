@@ -1,9 +1,12 @@
 "use client";
 import { animate, motion, useMotionValue, useTransform } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
-import { catalogFor, STORAGE, matchScore, type TasteVector } from "@/lib/onboardingEngine";
+import { useDeckItems } from "@/lib/useCatalog";
+import type { MockItem } from "@/lib/mockCatalog";
+import { STORAGE, matchScore, type TasteVector } from "@/lib/onboardingEngine";
 import { SWIPE_STORAGE, adjustTaste, decide, queue, type SwipeAction, type SwipeEvent } from "@/lib/swipeEngine";
 import PreviewPlayer from "./PreviewPlayer";
+import { useMeta } from "@/lib/media/useMeta";
 import type { PillarId } from "@/lib/pillars";
 
 const spring = { type: "spring", stiffness: 400, damping: 30 } as const;
@@ -20,15 +23,20 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
   const [previewing, setPreviewing] = useState(false);
 
   useEffect(() => {
-    try {
-      const t = localStorage.getItem(STORAGE.taste);
-      if (t) setTaste(JSON.parse(t));
-      const e = localStorage.getItem(SWIPE_STORAGE);
-      if (e) setEvents(JSON.parse(e));
-    } catch {}
+    const read = () => {
+      try {
+        const t = localStorage.getItem(STORAGE.taste);
+        if (t) setTaste(JSON.parse(t));
+        const e = localStorage.getItem(SWIPE_STORAGE);
+        if (e) setEvents(JSON.parse(e));
+      } catch {}
+    };
+    read();
+    window.addEventListener("fs-taste-changed", read);
+    return () => window.removeEventListener("fs-taste-changed", read);
   }, []);
 
-  const items = useMemo(() => catalogFor(pillar), [pillar]);
+  const { items, loading } = useDeckItems(pillar);
   const seen = useMemo(() => new Set(events.map((e) => e.itemId)), [events]);
   const deck = useMemo(() => (taste ? queue(items, taste, seen) : []), [items, taste, seen]);
   const top = deck[0];
@@ -44,6 +52,7 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
     setEvents(nextEvents);
     localStorage.setItem(STORAGE.taste, JSON.stringify(nextTaste));
     localStorage.setItem(SWIPE_STORAGE, JSON.stringify(nextEvents));
+    window.dispatchEvent(new Event("fs-taste-changed"));
   }
   function undo() {
     const prev = tasteHistory[tasteHistory.length - 1];
@@ -54,6 +63,7 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
     setEvents(nextEvents);
     localStorage.setItem(STORAGE.taste, JSON.stringify(prev));
     localStorage.setItem(SWIPE_STORAGE, JSON.stringify(nextEvents));
+    window.dispatchEvent(new Event("fs-taste-changed"));
   }
 
   useEffect(() => {
@@ -69,14 +79,15 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
   });
 
   if (!taste) return <p className="text-[var(--muted)]">Finish onboarding on the home page to unlock the deck.</p>;
-  if (!top) return <p className="text-[var(--muted)]">Deck empty. Sample data only has 12 items per pillar.</p>;
+  if (loading) return <p className="text-[var(--muted)]">Loading titles.</p>;
+  if (!top) return <p className="text-[var(--muted)]">You have been through every title in this deck. Check the rows below for more.</p>;
 
   return (
     <div>
-      <div className="relative mx-auto h-80 max-w-sm touch-none select-none">
+      <div className="relative mx-auto h-[26rem] max-w-[17.5rem] touch-none select-none">
         {deck[2] && <div aria-hidden className="absolute inset-0 translate-y-4 scale-90 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] opacity-40" />}
         {deck[1] && <div aria-hidden className="absolute inset-0 translate-y-2 scale-95 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] opacity-70" />}
-        <Card key={top.id} title={top.title} tags={top.tags} score={matchScore(taste, top)} onRelease={commit} />
+        <Card key={top.id} pillar={top.pillar} title={top.title} tags={top.tags} meta={top.meta} score={matchScore(taste, top)} onRelease={commit} />
       </div>
       <div className="mt-5 flex items-center justify-center gap-3">
         <button className={`${round} text-[var(--muted)]`} onClick={() => commit("pass")} aria-label="Pass (left arrow)"><Icon d="M5 5l10 10M15 5L5 15" /></button>
@@ -90,14 +101,16 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
   );
 }
 
-function Card({ title, tags, score, onRelease }: { title: string; tags: string[]; score: number; onRelease: (a: SwipeAction) => void }) {
+function Card({ pillar, title, tags, score, meta, onRelease }: { pillar: PillarId; title: string; tags: string[]; score: number; meta?: MockItem["meta"]; onRelease: (a: SwipeAction) => void }) {
+  const poster = useMeta(pillar, title, true, meta as never)?.poster ?? null;
+  const square = pillar === "music" || pillar === "audiobooks";
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const rotate = useTransform(x, [-200, 200], [-8, 8]);
   const likeOpacity = useTransform(x, [20, 110], [0, 1]);
   const passOpacity = useTransform(x, [-110, -20], [1, 0]);
   const previewOpacity = useTransform(y, [-110, -20], [1, 0]);
-  const stamp = "pointer-events-none absolute rounded-[var(--radius)] border-2 px-3 py-1 text-sm font-semibold tracking-wide";
+  const stamp = "pointer-events-none absolute z-10 bg-black/60 rounded-[var(--radius)] border-2 px-3 py-1 text-sm font-semibold tracking-wide";
   return (
     <motion.div
       drag
@@ -109,15 +122,33 @@ function Card({ title, tags, score, onRelease }: { title: string; tags: string[]
         if (a) onRelease(a);
         else { animate(x, 0, spring); animate(y, 0, spring); }
       }}
-      className="absolute inset-0 flex cursor-grab flex-col justify-between rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[0_12px_24px_-12px_rgba(0,0,0,0.35)] active:cursor-grabbing"
+      className="absolute inset-0 flex cursor-grab flex-col justify-between overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[0_12px_24px_-12px_rgba(0,0,0,0.35)] active:cursor-grabbing"
     >
       <motion.span style={{ opacity: likeOpacity }} className={`${stamp} left-5 top-5 -rotate-6 border-[var(--accent)] text-[var(--accent)]`}>LIKE</motion.span>
       <motion.span style={{ opacity: passOpacity }} className={`${stamp} right-5 top-5 rotate-6 border-[var(--muted)] text-[var(--muted)]`}>PASS</motion.span>
       <motion.span style={{ opacity: previewOpacity }} className={`${stamp} left-1/2 top-5 -translate-x-1/2 border-[var(--text)] text-[var(--text)]`}>PREVIEW</motion.span>
-      <p className="font-metric mt-10 text-6xl font-semibold leading-none tracking-tight text-[var(--accent)]">{score}<span className="text-2xl text-[var(--muted)]">% match</span></p>
-      <div>
-        <h2 className="mb-3 text-3xl font-semibold leading-tight tracking-tight">{title}</h2>
-        <ul className="flex flex-wrap gap-2 text-sm text-[var(--muted)]">{tags.map((t) => <li key={t} className="rounded-full border border-[var(--border)] px-2.5 py-0.5">{t}</li>)}</ul>
+      {poster && (
+        <>
+          {square ? (
+            <>
+              {/* Square cover art: blurred copy fills the card, the sharp cover sits whole in the upper part (no side crop). */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={poster} alt="" draggable={false} className="pointer-events-none absolute inset-0 h-full w-full scale-125 rounded-[inherit] object-cover blur-2xl" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={poster} alt={`Cover for ${title}`} draggable={false} className="pointer-events-none absolute inset-x-5 top-14 aspect-square w-[calc(100%-2.5rem)] rounded-[var(--radius)] object-cover shadow-[0_16px_32px_-12px_rgba(0,0,0,0.6)]" />
+            </>
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={poster} alt={`Poster for ${title}`} draggable={false} className="pointer-events-none absolute inset-0 h-full w-full rounded-[inherit] object-cover" />
+          )}
+          <div aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit] bg-gradient-to-t from-black/90 via-black/25 to-transparent" />
+        </>
+      )}
+      <span className="flex-1" />
+      <div className="relative">
+        <p className={`font-metric mb-2 inline-flex items-baseline gap-1 rounded-full px-2.5 py-0.5 text-sm font-medium ${poster ? "bg-black/70 text-white" : "border border-[var(--accent)] text-[var(--accent)]"}`}>{score}% match</p>
+        <h2 className={`mb-2 text-2xl font-semibold leading-tight tracking-tight ${poster ? "text-white" : ""}`}>{title}</h2>
+        <ul className={`flex flex-wrap gap-1.5 text-xs ${poster ? "text-white/85" : "text-[var(--muted)]"}`}>{tags.slice(0, 4).map((t) => <li key={t} className={`rounded-full border px-2 py-0.5 ${poster ? "border-white/40" : "border-[var(--border)]"}`}>{t}</li>)}</ul>
       </div>
     </motion.div>
   );

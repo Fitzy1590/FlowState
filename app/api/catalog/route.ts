@@ -1,0 +1,40 @@
+import { NextResponse } from "next/server";
+import { allow, ip } from "@/lib/server/rateLimit";
+import type { MockItem } from "@/lib/mockCatalog";
+import { tmdbSection, type SectionName } from "@/lib/media/catalog";
+import { igdbSection } from "@/lib/media/igdb";
+import { bookSection } from "@/lib/media/bookCatalog";
+import { musicSection } from "@/lib/media/musicCatalog";
+
+export const runtime = "nodejs";
+
+const SECTIONS: SectionName[] = ["Trending", "Popular", "Best"];
+const TTL = 3600_000;
+const cache = new Map<string, { exp: number; items: MockItem[] }>();
+const inflight = new Map<string, Promise<MockItem[]>>();
+
+export async function GET(req: Request) {
+  if (!allow(`catalog:${ip(req)}`, 120, 60_000)) return NextResponse.json({ error: "too many requests" }, { status: 429 });
+  const sp = new URL(req.url).searchParams;
+  const pillar = sp.get("pillar") ?? "";
+  const section = sp.get("section") as SectionName;
+  if (!["movies", "shows", "games", "music", "books", "audiobooks"].includes(pillar) || !SECTIONS.includes(section)) return NextResponse.json({ error: "bad request" }, { status: 400 });
+
+  const tmdb = process.env.TMDB_READ_TOKEN;
+  const igdb = process.env.IGDB_CLIENT_ID && process.env.IGDB_CLIENT_SECRET ? { clientId: process.env.IGDB_CLIENT_ID, clientSecret: process.env.IGDB_CLIENT_SECRET } : null;
+  const source = pillar === "music" || pillar === "books" || pillar === "audiobooks" ? true : pillar === "games" ? igdb : tmdb; // music needs no key
+  if (!source) return NextResponse.json({ items: [] }, { headers: { "Cache-Control": "no-store" } });
+
+  const key = `${pillar}:${section}`;
+  const hit = cache.get(key);
+  if (hit && hit.exp > Date.now()) return NextResponse.json({ items: hit.items }, { headers: { "Cache-Control": "public, max-age=600" } });
+  let p = inflight.get(key);
+  if (!p) {
+    p = (pillar === "music" ? musicSection(section) : pillar === "books" || pillar === "audiobooks" ? bookSection(pillar, section, { key: process.env.GOOGLE_BOOKS_KEY }) : pillar === "games" ? igdbSection(igdb!, section) : tmdbSection(tmdb!, pillar as "movies" | "shows", section)).finally(() => inflight.delete(key));
+    inflight.set(key, p);
+  }
+  const items = await p;
+  // Failures (empty) are cached briefly so a bad upstream is not hammered.
+  cache.set(key, { exp: Date.now() + (items.length ? TTL : 60_000), items });
+  return NextResponse.json({ items }, { headers: { "Cache-Control": items.length ? "public, max-age=600" : "no-store" } });
+}

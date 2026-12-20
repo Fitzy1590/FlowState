@@ -3,14 +3,17 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { pillars } from "@/lib/pillars";
 import ThemeSwitcher from "./ThemeSwitcher";
+import AccountPanel from "./AccountPanel";
+import Logo from "./Logo";
+import PillarIcon from "./PillarIcon";
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   return (
-    <div className="min-h-screen md:grid md:grid-cols-[240px_1fr]">
-      <aside className="border-b border-[var(--border)] bg-[var(--surface)] p-4 md:border-b-0 md:border-r">
-        <Link href="/" className="mb-4 block text-xl font-semibold tracking-tight">FlowState</Link>
-        <nav aria-label="Pillars" className="flex gap-2 overflow-x-auto md:flex-col">
+    <div className="fs-shell min-h-screen md:grid md:grid-cols-[240px_1fr]">
+      <aside className="fs-side border-b border-[var(--border)] bg-[var(--surface)] p-4 md:border-b-0 md:border-r">
+        <Link href="/" aria-label="FlowState home" className="fs-logo mb-5 block"><Logo /></Link>
+        <nav aria-label="Pillars" className="fs-nav flex gap-2 overflow-x-auto md:flex-col">
           {pillars.map((p) => {
             const active = path === `/${p.id}`;
             return (
@@ -20,7 +23,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 aria-current={active ? "page" : undefined}
                 className={`flex min-h-11 items-center whitespace-nowrap rounded-[var(--radius)] px-3 ${active ? "bg-[var(--accent)] text-[var(--bg)]" : "text-[var(--text)] hover:bg-[var(--bg)]"}`}
               >
-                {p.label}
+                <PillarIcon id={p.id} /><span className="ml-2.5">{p.label}</span>
               </Link>
             );
           })}
@@ -29,12 +32,20 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             aria-current={path === "/together" ? "page" : undefined}
             className={`flex min-h-11 items-center whitespace-nowrap rounded-[var(--radius)] px-3 ${path === "/together" ? "bg-[var(--accent)] text-[var(--bg)]" : "text-[var(--text)] hover:bg-[var(--bg)]"}`}
           >
-            Together
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0"><circle cx="9" cy="9" r="3.5" /><circle cx="17" cy="10" r="2.5" /><path d="M2.5 20c.6-3.4 3-5 6.5-5s5.9 1.6 6.5 5M16 15c3 0 4.6 1.4 5.5 4" /></svg><span className="ml-2.5">Together</span>
           </Link>
         </nav>
-        <div className="mt-6"><ThemeSwitcher /></div>
+        <div className="fs-theme mt-6"><ThemeSwitcher /></div>
+        <AccountPanel />
       </aside>
-      <main className="min-w-0 p-6">{children}</main>
+      <div className="fs-main min-w-0">
+        <main className="p-6">{children}</main>
+        <footer className="mx-6 mt-4 border-t border-[var(--border)] py-6 text-xs leading-relaxed text-[var(--muted)]">
+          <p className="mb-1 font-medium text-[var(--text)]">FlowState</p>
+          <p>Recommendations for movies, shows, music, games, books and audiobooks in one place. Catalogue ranking is sample data for now.</p>
+          <p className="mt-2">Art and summaries: TMDB (this product uses the TMDB API but is not endorsed or certified by TMDB), IGDB, Spotify, Apple iTunes Search and Google Books.</p>
+        </footer>
+      </div>
     </div>
   );
 }

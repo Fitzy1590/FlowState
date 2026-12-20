@@ -1,8 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
 import { pillars, type PillarId } from "@/lib/pillars";
+import { knownItems } from "@/lib/useCatalog";
 import { similarIn } from "@/lib/recommendations/crossMediaEngine";
 import type { MockItem } from "@/lib/mockCatalog";
+import ReviewScoreBar from "./ReviewScoreBar";
+import { useMeta } from "@/lib/media/useMeta";
+import Poster from "./Poster";
+import ReactionButtons from "./ReactionButtons";
 
 export default function SimilarMediaDrawer({ item, onClose }: { item: MockItem; onClose: () => void }) {
   const [tab, setTab] = useState<PillarId>(pillars[0].id);
@@ -11,7 +16,8 @@ export default function SimilarMediaDrawer({ item, onClose }: { item: MockItem; 
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   }, [onClose]);
-  const results = similarIn(item, tab);
+  const results = similarIn(item, tab, 5, knownItems(tab));
+  const meta = useMeta(item.pillar, item.title, true, item.meta as never);
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/50" onClick={onClose}>
       <aside
@@ -25,6 +31,33 @@ export default function SimilarMediaDrawer({ item, onClose }: { item: MockItem; 
           <h2 className="text-lg font-semibold">Similar to {item.title}</h2>
           <button className="min-h-11 min-w-11 rounded-[var(--radius)] border border-[var(--border)]" onClick={onClose} aria-label="Close">Close</button>
         </div>
+        <div className="mb-5 flex gap-4">
+          <Poster item={item} className="w-28 shrink-0" />
+          <div className="min-w-0">
+            <ReactionButtons item={item} className="mb-2" />
+            <p className="font-metric text-sm text-[var(--muted)]">
+              {[meta?.year, meta?.rating ? `${meta.rating}/10` : null].filter(Boolean).join(" · ")}
+            </p>
+            <p className="mt-1 text-sm leading-relaxed">
+              {meta === null
+                ? "Loading summary."
+                : meta.summary ?? (item.pillar === "movies" || item.pillar === "shows"
+                    ? "No summary available. Add a TMDB key to load posters and summaries."
+                    : item.pillar === "games"
+                      ? "No summary available. Add IGDB or RAWG keys to load game art and summaries."
+                      : "No summary available for this title.")}
+            </p>
+            {meta && meta.source !== "none" && (
+              <p className="mt-2 text-xs text-[var(--muted)]">
+                Data:{" "}
+                {meta.source === "rawg" ? <a className="underline" href="https://rawg.io" target="_blank" rel="noopener noreferrer">RAWG</a> : { tmdb: "TMDB", igdb: "IGDB", spotify: "Spotify", itunes: "Apple iTunes Search", googlebooks: "Google Books" }[meta.source]}
+              </p>
+            )}
+          </div>
+        </div>
+        <div className="mb-5"><ReviewScoreBar item={item} /></div>
+        <h3 className="mb-1 text-sm font-medium text-[var(--muted)]">Similar across media</h3>
+        <p className="mb-2 text-xs text-[var(--muted)]">Matched by shared themes against titles you have seen on this device plus our samples.</p>
         <div role="tablist" className="mb-3 flex flex-wrap gap-1">
           {pillars.map((p) => (
             <button

@@ -1,7 +1,9 @@
 // MOCK DATA ONLY. Replaced by TMDB/IGDB/etc. in later phases.
 import type { PillarId } from "./pillars";
 
-export type MockItem = { id: string; pillar: PillarId; title: string; tags: string[] };
+/** Art/summary already known for live items, so no per-title lookup is needed. */
+export type ItemMeta = { source: string; poster: string | null; summary: string | null; year: number | null; rating: number | null };
+export type MockItem = { id: string; pillar: PillarId; title: string; tags: string[]; meta?: ItemMeta };
 
 export const mockCatalog: MockItem[] = [
   { id: "movies-0", pillar: "movies", title: "The Matrix", tags: ["scifi", "action", "cyber"] },
@@ -39,7 +41,6 @@ export const mockCatalog: MockItem[] = [
   { id: "music-8", pillar: "music", title: "Nirvana - Nevermind", tags: ["rock", "classic"] },
   { id: "music-9", pillar: "music", title: "Kavinsky - OutRun", tags: ["electronic", "cyber", "dance"] },
   { id: "music-10", pillar: "music", title: "Bon Iver - For Emma", tags: ["folk", "drama"] },
-  { id: "music-11", pillar: "music", title: "Hans Zimmer - Interstellar OST", tags: ["score", "space", "drama"] },
   { id: "games-0", pillar: "games", title: "Hades", tags: ["action", "fantasy", "quirky"] },
   { id: "games-1", pillar: "games", title: "Disco Elysium", tags: ["drama", "mind", "quirky"] },
   { id: "games-2", pillar: "games", title: "Cyberpunk 2077", tags: ["cyber", "scifi", "action"] },

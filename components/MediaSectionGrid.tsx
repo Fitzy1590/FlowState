@@ -1,34 +1,55 @@
-import { mockQuality, ranked, sections } from "@/lib/mockRank";
+"use client";
+import { mockQuality, sections, type Section } from "@/lib/mockRank";
+import { useSection } from "@/lib/useCatalog";
+import { mixRows } from "@/lib/rowMix";
+import { mockCatalog, type MockItem } from "@/lib/mockCatalog";
+import { useMemo, useState } from "react";
 import type { PillarId } from "@/lib/pillars";
-import ReviewScoreBar from "./ReviewScoreBar";
 import StreamBadge from "./StreamBadge";
 import SimilarTrigger from "./SimilarTrigger";
 import ShelfControls from "./ShelfControls";
+import Poster from "./Poster";
+import ReactionButtons from "./ReactionButtons";
 
-export default function MediaSectionGrid({ pillar }: { pillar: PillarId }) {
+function SectionRow({ pillar, s, items, isLive }: { pillar: PillarId; s: Section; items: MockItem[]; isLive: boolean }) {
   return (
-    <div>
-      {sections.map((s) => (
-        <section key={s} className="mb-8" aria-labelledby={`${pillar}-${s}`}>
-          <h2 id={`${pillar}-${s}`} className="mb-2 text-lg font-medium">{s}</h2>
-          <ul className="flex gap-3 overflow-x-auto pb-2">
-            {ranked(pillar, s).map((item) => {
-              const q = mockQuality(item);
+        <section className="mb-8" aria-labelledby={`${pillar}-${s}`}>
+          <h2 id={`${pillar}-${s}`} className="mb-2 text-lg font-medium">{s}{!isLive && <span className="ml-2 text-xs font-normal text-[var(--muted)]">sample</span>}</h2>
+          <ul className="flex gap-4 overflow-x-auto pb-3">
+            {items.map((item) => {
+              const q = isLive ? null : mockQuality(item);
               return (
-                <li key={item.id} className="flex w-52 shrink-0 flex-col justify-between gap-2 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-3">
-                  <div>
-                    <h3><SimilarTrigger item={item} /></h3>
-                    {q && <div className="mt-1"><StreamBadge quality={q} /></div>}
-                  </div>
-                  <ReviewScoreBar item={item} />
-                  <ShelfControls item={item} />
+                <li key={item.id} className="flex w-44 shrink-0 flex-col gap-2">
+                  <SimilarTrigger item={item} className="group block text-left">
+                    <span className="relative block">
+                      <Poster item={item} className="transition-transform group-hover:-translate-y-0.5" />
+                      {q && <span className="absolute left-2 top-2"><StreamBadge quality={q} /></span>}
+                      {item.meta?.rating ? <span className="font-metric absolute bottom-2 left-2 rounded bg-black/75 px-1.5 py-0.5 text-xs text-white">{item.meta.rating.toFixed(1)}</span> : null}
+                    </span>
+                    <span className="mt-2 block text-sm font-medium leading-snug group-hover:text-[var(--accent)]">{item.title}</span>
+                    {item.meta?.year ? <span className="font-metric block text-xs text-[var(--muted)]">{item.meta.year}</span> : null}
+                  </SimilarTrigger>
+                  <div className="flex gap-2"><ReactionButtons item={item} /><div className="min-w-0 flex-1"><ShelfControls item={item} /></div></div>
                 </li>
               );
             })}
           </ul>
         </section>
-      ))}
-      <p className="text-xs text-[var(--muted)]">Sample data. Ranking and stream quality are placeholders until real sources are connected.</p>
+  );
+}
+
+export default function MediaSectionGrid({ pillar }: { pillar: PillarId }) {
+  const [seed] = useState(() => Math.floor(Math.random() * 2 ** 31));
+  const a = useSection(pillar, sections[0]), b = useSection(pillar, sections[1]), c = useSection(pillar, sections[2]);
+  const rows = useMemo(
+    () => mixRows([a, b, c], mockCatalog.filter((i) => i.pillar === pillar), seed),
+    [a, b, c, pillar, seed],
+  );
+  const lives = [a.isLive, b.isLive, c.isLive];
+  return (
+    <div>
+      {sections.map((s, k) => <SectionRow key={s} pillar={pillar} s={s} items={rows[k]} isLive={lives[k]} />)}
+      <p className="text-xs text-[var(--muted)]">Rows marked sample use placeholder data. Live rows come from TMDB (movies and shows) and IGDB (games). Stream quality is not shown until a real source is connected.</p>
     </div>
   );
 }

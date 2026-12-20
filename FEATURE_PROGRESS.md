@@ -24,3 +24,20 @@ Legend: [ ] not started, [~] scaffolded only, [x] done
 - [~] 30s previews: provider interface + loop timer player; no real media
 - [~] 14 themes: tokens + switcher; WCAG contrast audit passes (npm run audit:contrast); visually reviewed in headless Chrome (14 themes, onboarding steps); themes are still palette + radius variants only
 - [x] App shell + 6 pillar routes (placeholders)
+- [~] Posters + summaries: TMDB provider, /api/meta route, Poster + drawer details; TMDB confirmed live; Spotify, iTunes (music/audiobooks), Google Books, IGDB (confirmed live), RAWG providers added, unit-tested with fake fetch only, not yet verified against live APIs
+
+- [x] Per-theme design: each of 14 themes sets type stack, heading case/tracking/weight, edge width, depth (flat, soft, hard offset) and nav placement (side or top). Fonts are system stacks only (no webfont loading yet).
+- [~] Accounts + cloud state: email/password auth, sessions and whole-state sync on Prisma Postgres; unit-tested helpers only, not yet exercised against the live database
+- [x] Brand: FlowState logo mark + lockup, favicon (`app/icon.svg`), pillar icons, home hero, footer with data credits, page metadata
+- [x] Login and sign-up rate limiting
+- [~] Live catalogue for movies, shows, games (TMDB, IGDB lists) with sample fallback; music, books, audiobooks still sample; unit-tested with fake fetch, not yet checked live
+- [x] Poster-led UI: poster-first carousel cards (review links moved to the title drawer), poster tiles in onboarding, poster rows on Discover, swipe card shows square cover art whole with a blurred backdrop and a small match chip
+- Music: soundtracks removed (sample 'Interstellar OST' dropped). Music has no live list, so no live filter needed.
+- Trailers/previews: /api/preview. Movies/shows TMDB videos (YouTube embed, 30s), games IGDB videos, music/audiobooks iTunes previewUrl. Up-swipe/arrow-up/touch drag opens summary+year+rating with media when found. UNVERIFIED live: TMDB videos fields, IGDB videos.video_id, iTunes previewUrl (sandbox blocks hosts). Spotify preview_url not used.
+- Recommended for you row on each pillar page (lib/recommendations/forYou.ts, components/RecommendedRow.tsx): unswiped deck items by match score, reason 'Because you liked X'. Similar drawer still sample catalogue, now labelled.
+- Music live rows (AU): Trending = Apple RSS most-played albums chart, Popular/Best = iTunes Search over several genre terms, soundtracks excluded, max 2 per artist. UNVERIFIED live: RSS path/fields, iTunes album fields. Sample fallback kept.
+- All pillars: Trending/Popular/Best rows are disjoint and shuffled per page load (lib/rowMix.ts).
+- Like/dislike icon buttons (components/ReactionButtons.tsx, lib/reactions.ts) in drawer, preview panel, carousel and recommended cards. Same taste update as a swipe; second press undoes (approximate inverse, vector is re-normalised).
+- Security: CSP + security headers in next.config.ts (verify on live site that nothing is blocked); in-memory per-IP rate limit on /api/meta, /api/catalog, /api/preview (lib/server/rateLimit.ts). Still open: CSRF token, email verification, password reset (needs an email service).
+- Tests: `npm test` (node:test via tsx) in tests/. 9 tests: engines, preview, music, books. No CI workflow (.github/workflows edits are denied by settings).
+- Books/audiobooks live rows; onboarding picks from live titles (buildTaste takes known items); Similar To searches titles seen on device plus samples.

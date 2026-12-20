@@ -1,0 +1,58 @@
+import type { PillarId } from "../pillars";
+import type { ItemMeta, MockItem } from "../mockCatalog";
+import { getJson, isObj, num, str, yearOf } from "./shared";
+
+export type SectionName = "Trending" | "Popular" | "Best";
+
+// TMDB list endpoints. The reference pages for these exist (trending movies page read in full; the others only
+// as sidebar entries), so paths follow the documented /3/{trending|movie|tv}/... scheme and results are parsed
+// defensively. genre_ids on list results is assumed, and tags are empty when it is absent.
+const API = "https://api.themoviedb.org/3";
+const TMDB_PATH: Record<"movies" | "shows", Record<SectionName, string>> = {
+  movies: { Trending: "/trending/movie/week", Popular: "/movie/popular", Best: "/movie/top_rated" },
+  shows: { Trending: "/trending/tv/week", Popular: "/tv/popular", Best: "/tv/top_rated" },
+};
+const GENRE_PATH = { movies: "/genre/movie/list", shows: "/genre/tv/list" } as const;
+const POSTER = /^\/[\w.-]+\.(jpg|jpeg|png|webp)$/i;
+
+/** TMDB genre names to the shared tag vocabulary the taste engine already uses. */
+const GENRE_TAGS: Record<string, string[]> = {
+  action: ["action"], adventure: ["action"], animation: ["animation"], comedy: ["comedy"], crime: ["crime"],
+  documentary: ["history"], drama: ["drama"], family: ["family"], fantasy: ["fantasy"], history: ["history"],
+  horror: ["horror"], mystery: ["thriller"], romance: ["romance"], "science fiction": ["scifi"], thriller: ["thriller"],
+  war: ["history"], western: ["classic"], kids: ["family"], "action & adventure": ["action"], "sci-fi & fantasy": ["scifi", "fantasy"],
+  "war & politics": ["history", "drama"], soap: ["drama"],
+};
+
+async function tmdbGet(token: string, path: string, params: Record<string, string> = {}) {
+  return getJson(fetch, `${API}${path}?${new URLSearchParams({ language: "en-US", ...params })}`, 6000, { Authorization: `Bearer ${token}` });
+}
+
+export async function tmdbSection(token: string, pillar: "movies" | "shows", section: SectionName): Promise<MockItem[]> {
+  const [list, genres] = await Promise.all([tmdbGet(token, TMDB_PATH[pillar][section]), tmdbGet(token, GENRE_PATH[pillar])]);
+  const names = new Map<number, string>();
+  if (isObj(genres) && Array.isArray(genres.genres)) for (const g of genres.genres) if (isObj(g) && num(g.id) !== null && str(g.name)) names.set(g.id as number, (g.name as string).toLowerCase());
+  const rows = isObj(list) && Array.isArray(list.results) ? list.results.filter(isObj) : [];
+  const out: MockItem[] = [];
+  for (const r of rows) {
+    const id = num(r.id), title = str(r.title) ?? str(r.name);
+    if (id === null || !title) continue;
+    const tags = new Set<string>();
+    if (Array.isArray(r.genre_ids)) for (const gid of r.genre_ids) for (const t of GENRE_TAGS[names.get(gid as number) ?? ""] ?? []) tags.add(t);
+    const path = str(r.poster_path);
+    const rating = num(r.vote_average);
+    const meta: ItemMeta = {
+      source: "tmdb",
+      poster: path && POSTER.test(path) ? `https://image.tmdb.org/t/p/w342${path}` : null,
+      summary: str(r.overview),
+      year: yearOf(r.release_date) ?? yearOf(r.first_air_date),
+      rating: rating && rating > 0 ? Math.round(rating * 10) / 10 : null,
+    };
+    out.push({ id: `tmdb-${pillar}-${id}`, pillar, title, tags: [...tags], meta });
+  }
+  return out.slice(0, 20);
+}
+
+export function supportsLive(pillar: PillarId): pillar is "movies" | "shows" | "games" {
+  return pillar === "movies" || pillar === "shows" || pillar === "games";
+}
