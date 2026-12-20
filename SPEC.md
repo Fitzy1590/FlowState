@@ -54,3 +54,8 @@ Secrets server-side only; `.env*` denied to the agent; OAuth tokens in httpOnly 
 
 ## 12. Phase 2 order
 DECIDED first: themes + app shell. Then onboarding + Trakt -> rec engine + carousels -> swipe deck -> cross-media drawer -> hubs -> Nuvio sync -> Watch Together.
+
+## Open items: Spotify connect
+- Dev mode (Feb 2026): app owner needs Premium, limited allow-listed users. Unverified: GET /me/tracks still exists; artist `genres` field (code falls back to iTunes genre lookup).
+- Spotify developer terms restrict using Spotify content to train ML models. Taste seeding is plain tag counting; verify this reading before extended-quota application.
+- Nuvio: no verified public login API. FlowState never collects Nuvio credentials.

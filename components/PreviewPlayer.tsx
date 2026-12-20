@@ -6,6 +6,7 @@ import type { PreviewSource } from "@/lib/media/preview";
 import YouTubePlayer from "./YouTubePlayer";
 import Credits from "./Credits";
 import ReactionButtons from "./ReactionButtons";
+import SaveToSpotify from "./SaveToSpotify";
 import ReviewScoreBar from "./ReviewScoreBar";
 import type { MockItem } from "@/lib/mockCatalog";
 
@@ -33,6 +34,7 @@ export default function PreviewPlayer({ item, onClose }: { item: MockItem; onClo
       )}
       <div className="p-4">
         <h3 className="mb-1 text-lg font-semibold">{item.title}</h3>
+        {item.pillar === "music" && <SaveToSpotify title={item.title} />}
         {facts && <p className="font-metric mb-2 text-sm text-[var(--muted)]">{facts}</p>}
         {src?.kind === "audio" && (
           // eslint-disable-next-line jsx-a11y/media-has-caption

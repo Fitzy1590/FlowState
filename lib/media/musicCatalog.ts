@@ -27,7 +27,7 @@ const GENRE_TAGS: [RegExp, string[]][] = [
   [/country|folk|singer/i, ["folk", "drama"]], [/alternative|indie/i, ["art", "mind"]], [/classical|opera/i, ["classic", "mind"]],
   [/reggae|latin|world/i, ["feelgood"]], [/ambient|new age/i, ["ambient"]],
 ];
-const tagsFor = (genre: string | null) => GENRE_TAGS.find(([re]) => genre && re.test(genre))?.[1] ?? ["pop"];
+export const tagsFor = (genre: string | null) => GENRE_TAGS.find(([re]) => genre && re.test(genre))?.[1] ?? ["pop"];
 
 function toItem(id: string, name: string, artist: string, art: unknown, genre: string | null, date: unknown): MockItem | null {
   if (SOUNDTRACK.test(name) || (genre && /soundtrack/i.test(genre))) return null;
