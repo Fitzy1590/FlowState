@@ -13,7 +13,7 @@ Legend: [ ] not started, [~] scaffolded only, [x] done
 ## Phase 2: implementation (all [ ])
 - [ ] Onboarding wizard
 - [ ] Rec engine + match scores
-- [ ] Carousels (Trending / Popular / Best)
+- [~] Carousels: placeholders only
 - [ ] Swipe deck
 - [ ] Cross-media Similar-To drawer
 - [ ] Review score badges
@@ -22,4 +22,5 @@ Legend: [ ] not started, [~] scaffolded only, [x] done
 - [ ] Nuvio 2-way sync
 - [ ] Watch Together voting
 - [ ] 30s previews
-- [ ] 14 themes (first)
+- [~] 14 themes: tokens + switcher done, design-skill pass pending
+- [x] App shell + 6 pillar routes (placeholders)

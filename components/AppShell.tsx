@@ -1,0 +1,33 @@
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { pillars } from "@/lib/pillars";
+import ThemeSwitcher from "./ThemeSwitcher";
+
+export default function AppShell({ children }: { children: React.ReactNode }) {
+  const path = usePathname();
+  return (
+    <div className="min-h-screen md:grid md:grid-cols-[240px_1fr]">
+      <aside className="border-b border-[var(--border)] bg-[var(--surface)] p-4 md:border-b-0 md:border-r">
+        <Link href="/" className="mb-4 block text-xl font-semibold tracking-tight">FlowState</Link>
+        <nav aria-label="Pillars" className="flex gap-2 overflow-x-auto md:flex-col">
+          {pillars.map((p) => {
+            const active = path === `/${p.id}`;
+            return (
+              <Link
+                key={p.id}
+                href={`/${p.id}`}
+                aria-current={active ? "page" : undefined}
+                className={`flex min-h-11 items-center whitespace-nowrap rounded-[var(--radius)] px-3 ${active ? "bg-[var(--accent)] text-[var(--bg)]" : "text-[var(--text)] hover:bg-[var(--bg)]"}`}
+              >
+                {p.label}
+              </Link>
+            );
+          })}
+        </nav>
+        <div className="mt-6"><ThemeSwitcher /></div>
+      </aside>
+      <main className="p-6">{children}</main>
+    </div>
+  );
+}
