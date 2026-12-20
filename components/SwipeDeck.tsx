@@ -7,7 +7,11 @@ import PreviewPlayer from "./PreviewPlayer";
 import type { PillarId } from "@/lib/pillars";
 
 const spring = { type: "spring", stiffness: 400, damping: 30 } as const;
-const btn = "min-h-11 min-w-11 rounded-[var(--radius)] border border-[var(--border)] px-4 text-[var(--text)] disabled:opacity-40";
+const round = "flex h-12 w-12 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] transition-transform active:scale-95 disabled:opacity-40";
+
+function Icon({ d }: { d: string }) {
+  return (<svg aria-hidden="true" viewBox="0 0 20 20" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>);
+}
 
 export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
   const [taste, setTaste] = useState<TasteVector | null>(null);
@@ -69,17 +73,18 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
 
   return (
     <div>
-      <div className="relative mx-auto h-64 max-w-sm touch-none select-none">
-        {deck[1] && <div aria-hidden className="absolute inset-0 scale-95 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] opacity-60" />}
+      <div className="relative mx-auto h-80 max-w-sm touch-none select-none">
+        {deck[2] && <div aria-hidden className="absolute inset-0 translate-y-4 scale-90 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] opacity-40" />}
+        {deck[1] && <div aria-hidden className="absolute inset-0 translate-y-2 scale-95 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] opacity-70" />}
         <Card key={top.id} title={top.title} tags={top.tags} score={matchScore(taste, top)} onRelease={commit} />
       </div>
-      <div className="mt-4 flex justify-center gap-2">
-        <button className={btn} onClick={() => commit("pass")} aria-label="Pass (left arrow)">Pass</button>
-        <button className={btn} onClick={() => commit("preview")} aria-label="Preview (up arrow)">Preview</button>
-        <button className={btn} onClick={() => commit("like")} aria-label="Like (right arrow)">Like</button>
-        <button className={btn} onClick={undo} disabled={events.length === 0} aria-label="Undo last swipe">Undo</button>
+      <div className="mt-5 flex items-center justify-center gap-3">
+        <button className={`${round} text-[var(--muted)]`} onClick={() => commit("pass")} aria-label="Pass (left arrow)"><Icon d="M5 5l10 10M15 5L5 15" /></button>
+        <button className={`${round} text-[var(--text)]`} onClick={() => commit("preview")} aria-label="Preview 30 seconds (up arrow)"><Icon d="M7 4.5v11l9-5.5z" /></button>
+        <button className={`${round} border-[var(--accent)] text-[var(--accent)]`} onClick={() => commit("like")} aria-label="Like (right arrow)"><Icon d="M4 10.5l4 4 8-9" /></button>
+        <button className={`${round} text-[var(--muted)]`} onClick={undo} disabled={events.length === 0} aria-label="Undo last swipe"><Icon d="M8 5L4 9l4 4M4 9h8a4 4 0 010 8h-2" /></button>
       </div>
-      <p className="mt-2 text-center text-sm text-[var(--muted)]">Drag or use arrow keys: right like, left pass, up preview.</p>
+      <p className="mt-3 text-center text-sm text-[var(--muted)]">Drag the card, or use the arrow keys: right to like, left to pass, up for a preview.</p>
       {previewing && <PreviewPlayer item={top} onClose={() => setPreviewing(false)} />}
     </div>
   );
@@ -88,7 +93,11 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
 function Card({ title, tags, score, onRelease }: { title: string; tags: string[]; score: number; onRelease: (a: SwipeAction) => void }) {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
-  const rotate = useTransform(x, [-200, 200], [-12, 12]);
+  const rotate = useTransform(x, [-200, 200], [-8, 8]);
+  const likeOpacity = useTransform(x, [20, 110], [0, 1]);
+  const passOpacity = useTransform(x, [-110, -20], [1, 0]);
+  const previewOpacity = useTransform(y, [-110, -20], [1, 0]);
+  const stamp = "pointer-events-none absolute rounded-[var(--radius)] border-2 px-3 py-1 text-sm font-semibold tracking-wide";
   return (
     <motion.div
       drag
@@ -100,11 +109,16 @@ function Card({ title, tags, score, onRelease }: { title: string; tags: string[]
         if (a) onRelease(a);
         else { animate(x, 0, spring); animate(y, 0, spring); }
       }}
-      className="absolute inset-0 flex cursor-grab flex-col justify-between rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-5 active:cursor-grabbing"
+      className="absolute inset-0 flex cursor-grab flex-col justify-between rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[0_12px_24px_-12px_rgba(0,0,0,0.35)] active:cursor-grabbing"
     >
-      <div className="font-metric text-sm text-[var(--accent)]">{score}% match</div>
-      <h2 className="text-2xl font-semibold">{title}</h2>
-      <ul className="flex flex-wrap gap-2 text-sm text-[var(--muted)]">{tags.map((t) => <li key={t} className="rounded-full border border-[var(--border)] px-2">{t}</li>)}</ul>
+      <motion.span style={{ opacity: likeOpacity }} className={`${stamp} left-5 top-5 -rotate-6 border-[var(--accent)] text-[var(--accent)]`}>LIKE</motion.span>
+      <motion.span style={{ opacity: passOpacity }} className={`${stamp} right-5 top-5 rotate-6 border-[var(--muted)] text-[var(--muted)]`}>PASS</motion.span>
+      <motion.span style={{ opacity: previewOpacity }} className={`${stamp} left-1/2 top-5 -translate-x-1/2 border-[var(--text)] text-[var(--text)]`}>PREVIEW</motion.span>
+      <p className="font-metric mt-10 text-6xl font-semibold leading-none tracking-tight text-[var(--accent)]">{score}<span className="text-2xl text-[var(--muted)]">% match</span></p>
+      <div>
+        <h2 className="mb-3 text-3xl font-semibold leading-tight tracking-tight">{title}</h2>
+        <ul className="flex flex-wrap gap-2 text-sm text-[var(--muted)]">{tags.map((t) => <li key={t} className="rounded-full border border-[var(--border)] px-2.5 py-0.5">{t}</li>)}</ul>
+      </div>
     </motion.div>
   );
 }
