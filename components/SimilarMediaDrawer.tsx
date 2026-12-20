@@ -7,6 +7,7 @@ import type { MockItem } from "@/lib/mockCatalog";
 import ReviewScoreBar from "./ReviewScoreBar";
 import { useMeta } from "@/lib/media/useMeta";
 import Poster from "./Poster";
+import Credits from "./Credits";
 import ReactionButtons from "./ReactionButtons";
 
 export default function SimilarMediaDrawer({ item, onClose }: { item: MockItem; onClose: () => void }) {
@@ -47,6 +48,7 @@ export default function SimilarMediaDrawer({ item, onClose }: { item: MockItem; 
                       ? "No summary available. Add IGDB or RAWG keys to load game art and summaries."
                       : "No summary available for this title.")}
             </p>
+            <Credits pillar={item.pillar} title={item.title} />
             {meta && meta.source !== "none" && (
               <p className="mt-2 text-xs text-[var(--muted)]">
                 Data:{" "}

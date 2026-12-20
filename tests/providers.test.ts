@@ -53,3 +53,16 @@ test("scores: OMDb ratings parsed, junk values dropped; no key means none; OpenC
   assert.deepEqual(await findScores("movies", "Heat", 1995, {}, f), []);
   assert.deepEqual(await findScores("games", "Hades", null, { OPENCRITIC_RAPIDAPI_KEY: "k" }, f), []);
 });
+
+test("tmdb credits: movie director + cast, show creators", async () => {
+  const { createTmdbProvider } = await import("../lib/media/tmdb");
+  const f: typeof fetch = async (u) => {
+    const s = String(u);
+    if (s.includes("/search/")) return j({ results: [{ id: 7, title: "Heat", name: "Heat" }] });
+    if (s.includes("/credits")) return j({ cast: [{ name: "A" }, { name: "B" }], crew: [{ job: "Director", name: "M" }, { job: "Editor", name: "E" }] });
+    return j({ created_by: [{ name: "C" }] });
+  };
+  const t = createTmdbProvider({ token: "x", fetch: f });
+  assert.deepEqual(await t.credits("movies", "Heat"), { directors: ["M"], creators: [], cast: ["A", "B"] });
+  assert.deepEqual((await t.credits("shows", "Heat"))?.creators, ["C"]);
+});
