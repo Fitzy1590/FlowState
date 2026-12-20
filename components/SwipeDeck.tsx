@@ -23,12 +23,17 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
   const [previewing, setPreviewing] = useState(false);
 
   useEffect(() => {
-    try {
-      const t = localStorage.getItem(STORAGE.taste);
-      if (t) setTaste(JSON.parse(t));
-      const e = localStorage.getItem(SWIPE_STORAGE);
-      if (e) setEvents(JSON.parse(e));
-    } catch {}
+    const read = () => {
+      try {
+        const t = localStorage.getItem(STORAGE.taste);
+        if (t) setTaste(JSON.parse(t));
+        const e = localStorage.getItem(SWIPE_STORAGE);
+        if (e) setEvents(JSON.parse(e));
+      } catch {}
+    };
+    read();
+    window.addEventListener("fs-taste-changed", read);
+    return () => window.removeEventListener("fs-taste-changed", read);
   }, []);
 
   const { items, loading } = useDeckItems(pillar);

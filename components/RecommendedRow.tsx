@@ -8,8 +8,8 @@ import type { PillarId } from "@/lib/pillars";
 import SimilarTrigger from "./SimilarTrigger";
 import ShelfControls from "./ShelfControls";
 import Poster from "./Poster";
-
-export const TASTE_EVENT = "fs-taste-changed";
+import ReactionButtons from "./ReactionButtons";
+import { TASTE_EVENT } from "@/lib/reactions";
 
 export default function RecommendedRow({ pillar }: { pillar: PillarId }) {
   const { items, loading } = useDeckItems(pillar);
@@ -44,7 +44,7 @@ export default function RecommendedRow({ pillar }: { pillar: PillarId }) {
               <span className="mt-2 block text-sm font-medium leading-snug group-hover:text-[var(--accent)]">{item.title}</span>
               <span className="block text-xs text-[var(--muted)]">{reason}</span>
             </SimilarTrigger>
-            <ShelfControls item={item} />
+            <div className="flex gap-2"><ReactionButtons item={item} /><div className="min-w-0 flex-1"><ShelfControls item={item} /></div></div>
           </li>
         ))}
       </ul>

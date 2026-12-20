@@ -6,6 +6,7 @@ import type { MockItem } from "@/lib/mockCatalog";
 import ReviewScoreBar from "./ReviewScoreBar";
 import { useMeta } from "@/lib/media/useMeta";
 import Poster from "./Poster";
+import ReactionButtons from "./ReactionButtons";
 
 export default function SimilarMediaDrawer({ item, onClose }: { item: MockItem; onClose: () => void }) {
   const [tab, setTab] = useState<PillarId>(pillars[0].id);
@@ -32,6 +33,7 @@ export default function SimilarMediaDrawer({ item, onClose }: { item: MockItem; 
         <div className="mb-5 flex gap-4">
           <Poster item={item} className="w-28 shrink-0" />
           <div className="min-w-0">
+            <ReactionButtons item={item} className="mb-2" />
             <p className="font-metric text-sm text-[var(--muted)]">
               {[meta?.year, meta?.rating ? `${meta.rating}/10` : null].filter(Boolean).join(" · ")}
             </p>
