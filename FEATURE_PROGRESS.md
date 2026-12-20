@@ -53,3 +53,4 @@ Legend: [ ] not started, [~] scaffolded only, [x] done
 
 
 - Spotify account connect (draft PR): Authorization Code + PKCE, scopes user-top-read, user-library-read, user-library-modify. Refresh token AES-256-GCM encrypted in `spotify_links`. Import taste (top artists, saved albums/tracks), Save to Spotify on music, Disconnect. UNVERIFIED live: needs Spotify redirect URI + Premium owner/allow-list (dev mode). Nuvio: no official login API; stays on Trakt route (PR 19).
+- Credit links: director, creator and cast names link to Rotten Tomatoes search (`/search?search=<name>`); music artist and album link to Spotify via `/api/links` (client-credentials search, market AU, 24h cache, falls back to Spotify search URL). No per-song cards exist, so the album link is the nearest. Untested live.

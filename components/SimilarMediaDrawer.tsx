@@ -48,7 +48,7 @@ export default function SimilarMediaDrawer({ item, onClose }: { item: MockItem; 
                       ? "No summary available. Add IGDB or RAWG keys to load game art and summaries."
                       : "No summary available for this title.")}
             </p>
-            <Credits pillar={item.pillar} title={item.title} />
+            <Credits pillar={item.pillar} title={item.title} id={item.id} />
             {meta && meta.source !== "none" && (
               <p className="mt-2 text-xs text-[var(--muted)]">
                 Data:{" "}

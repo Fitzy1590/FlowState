@@ -41,7 +41,7 @@ export default function PreviewPlayer({ item, onClose }: { item: MockItem; onClo
           <audio className="mb-3 w-full" controls autoPlay loop src={src.url} />
         )}
         <div className="mb-3"><ReviewScoreBar item={{ ...item, meta: (item.meta ?? meta ?? undefined) as never }} /></div>
-        <Credits pillar={item.pillar} title={item.title} />
+        <Credits pillar={item.pillar} title={item.title} id={item.id} />
         <p className="mb-3 mt-2 text-sm text-[var(--muted)]">{meta?.summary ?? (meta ? "No summary available." : "Loading summary.")}</p>
         <ReactionButtons item={item} className="mb-3" />
         <button className="min-h-11 rounded-[var(--radius)] border border-[var(--border)] px-4" onClick={onClose}>Close</button>

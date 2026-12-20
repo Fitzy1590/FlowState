@@ -80,3 +80,7 @@ Fallback: PR 19 Trakt watchlist route.
 - Dev mode (Feb 2026): app owner needs Premium, limited allow-listed users. Unverified: GET /me/tracks still exists; artist `genres` field (code falls back to iTunes genre lookup).
 - Spotify developer terms restrict using Spotify content to train ML models. Taste seeding is plain tag counting; verify this reading before extended-quota application.
 - Nuvio: no verified public login API. FlowState never collects Nuvio credentials.
+
+## Open items: credit links
+- Rotten Tomatoes has no open API and scraping is barred, so names link to RT's search page, not a celebrity slug (slugs collide and differ on diacritics). Search lands on the right person only when the top hit matches.
+- Spotify exact URLs come from search with a name match; otherwise a Spotify search URL. Song links not built: Music rows hold albums and artists only.
