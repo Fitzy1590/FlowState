@@ -33,6 +33,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           </Link>
         </nav>
         <div className="mt-6"><ThemeSwitcher /></div>
+        <p className="mt-6 text-xs leading-relaxed text-[var(--muted)]">This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
       </aside>
       <main className="min-w-0 p-6">{children}</main>
     </div>

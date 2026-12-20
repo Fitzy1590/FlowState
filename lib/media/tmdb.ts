@@ -1,0 +1,80 @@
+import type { PillarId } from "../pillars";
+import { NO_META, type MediaMeta, type MetadataProvider } from "./metadata";
+
+// Contract checked against developer.themoviedb.org: Bearer read-access token, base https://api.themoviedb.org/3,
+// image base URL and sizes come from GET /configuration, 429 on rate limit. Result field names
+// (title/name, overview, poster_path, release_date/first_air_date, vote_average) are read defensively.
+const API = "https://api.themoviedb.org/3";
+const FALLBACK_IMAGES = { base: "https://image.tmdb.org/t/p/", sizes: ["w342"] };
+const POSTER_SIZE = "w342";
+const POSTER_PATH = /^\/[\w.-]+\.(jpg|jpeg|png|webp)$/i;
+
+type Json = Record<string, unknown>;
+const isObj = (v: unknown): v is Json => typeof v === "object" && v !== null && !Array.isArray(v);
+const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
+const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
+export const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "");
+
+export function pickBest(results: unknown[], title: string): Json | null {
+  const rows = results.filter(isObj);
+  const want = norm(title);
+  return rows.find((r) => norm(str(r.title) ?? str(r.name) ?? "") === want) ?? rows[0] ?? null;
+}
+
+export function toMeta(row: Json, imageBase: string, size: string): MediaMeta {
+  const path = str(row.poster_path);
+  const date = str(row.release_date) ?? str(row.first_air_date);
+  const year = date && /^\d{4}/.test(date) ? Number(date.slice(0, 4)) : null;
+  const rating = num(row.vote_average);
+  return {
+    source: "tmdb",
+    poster: path && POSTER_PATH.test(path) ? `${imageBase}${size}${path}` : null,
+    summary: str(row.overview),
+    year,
+    rating: rating && rating > 0 ? Math.round(rating * 10) / 10 : null,
+  };
+}
+
+export function createTmdbProvider(opts: { token: string; fetch?: typeof fetch; timeoutMs?: number }): MetadataProvider {
+  const doFetch = opts.fetch ?? fetch;
+  const timeout = opts.timeoutMs ?? 5000;
+
+  async function get(path: string, params: Record<string, string> = {}, retried = false): Promise<unknown | null> {
+    const url = `${API}${path}?${new URLSearchParams(params)}`;
+    try {
+      const res = await doFetch(url, {
+        headers: { Authorization: `Bearer ${opts.token}`, Accept: "application/json" },
+        signal: AbortSignal.timeout(timeout),
+      });
+      if (res.status === 429 && !retried) {
+        const wait = Math.min(Number(res.headers.get("retry-after")) * 1000 || 1000, 2000);
+        await new Promise((r) => setTimeout(r, wait));
+        return get(path, params, true);
+      }
+      return res.ok ? await res.json() : null;
+    } catch {
+      return null;
+    }
+  }
+
+  let images: Promise<{ base: string; size: string }> | null = null;
+  const imageConfig = () => (images ??= get("/configuration").then((j) => {
+    const i = isObj(j) && isObj(j.images) ? j.images : null;
+    const base = i ? str(i.secure_base_url) : null;
+    const sizes = i && Array.isArray(i.poster_sizes) ? i.poster_sizes.filter((s): s is string => typeof s === "string") : [];
+    if (!base || !base.startsWith("https://")) return { base: FALLBACK_IMAGES.base, size: POSTER_SIZE };
+    return { base, size: sizes.includes(POSTER_SIZE) ? POSTER_SIZE : sizes.find((s) => s.startsWith("w")) ?? POSTER_SIZE };
+  }));
+
+  return {
+    supports: (p: PillarId) => p === "movies" || p === "shows",
+    async lookup(pillar, title) {
+      if (!this.supports(pillar)) return NO_META;
+      const j = await get(pillar === "movies" ? "/search/movie" : "/search/tv", { query: title, include_adult: "false", language: "en-US" });
+      const row = isObj(j) && Array.isArray(j.results) ? pickBest(j.results, title) : null;
+      if (!row) return NO_META;
+      const img = await imageConfig();
+      return toMeta(row, img.base, img.size);
+    },
+  };
+}

@@ -1,0 +1,30 @@
+"use client";
+import { useEffect, useState } from "react";
+import type { PillarId } from "../pillars";
+import { NO_META, type MediaMeta } from "./metadata";
+
+const cache = new Map<string, Promise<MediaMeta>>();
+
+export function fetchMeta(pillar: PillarId, title: string): Promise<MediaMeta> {
+  const key = `${pillar}:${title}`;
+  let p = cache.get(key);
+  if (!p) {
+    p = fetch(`/api/meta?${new URLSearchParams({ pillar, title })}`)
+      .then((r) => (r.ok ? (r.json() as Promise<MediaMeta>) : NO_META))
+      .catch(() => NO_META);
+    cache.set(key, p);
+  }
+  return p;
+}
+
+/** `meta` is null while loading. Pass `enabled=false` to defer the request (e.g. until visible). */
+export function useMeta(pillar: PillarId, title: string, enabled = true): MediaMeta | null {
+  const [meta, setMeta] = useState<MediaMeta | null>(null);
+  useEffect(() => {
+    if (!enabled) return;
+    let live = true;
+    fetchMeta(pillar, title).then((m) => live && setMeta(m));
+    return () => { live = false; };
+  }, [pillar, title, enabled]);
+  return meta;
+}

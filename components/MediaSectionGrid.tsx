@@ -4,6 +4,7 @@ import ReviewScoreBar from "./ReviewScoreBar";
 import StreamBadge from "./StreamBadge";
 import SimilarTrigger from "./SimilarTrigger";
 import ShelfControls from "./ShelfControls";
+import Poster from "./Poster";
 
 export default function MediaSectionGrid({ pillar }: { pillar: PillarId }) {
   return (
@@ -16,6 +17,7 @@ export default function MediaSectionGrid({ pillar }: { pillar: PillarId }) {
               const q = mockQuality(item);
               return (
                 <li key={item.id} className="flex w-52 shrink-0 flex-col justify-between gap-2 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-3">
+                  <Poster item={item} />
                   <div>
                     <h3><SimilarTrigger item={item} /></h3>
                     {q && <div className="mt-1"><StreamBadge quality={q} /></div>}

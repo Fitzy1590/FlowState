@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { pillars, type PillarId } from "@/lib/pillars";
 import { similarIn } from "@/lib/recommendations/crossMediaEngine";
 import type { MockItem } from "@/lib/mockCatalog";
+import { useMeta } from "@/lib/media/useMeta";
+import Poster from "./Poster";
 
 export default function SimilarMediaDrawer({ item, onClose }: { item: MockItem; onClose: () => void }) {
   const [tab, setTab] = useState<PillarId>(pillars[0].id);
@@ -12,6 +14,8 @@ export default function SimilarMediaDrawer({ item, onClose }: { item: MockItem; 
     return () => window.removeEventListener("keydown", k);
   }, [onClose]);
   const results = similarIn(item, tab);
+  const meta = useMeta(item.pillar, item.title);
+  const label = pillars.find((p) => p.id === item.pillar)!.label;
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/50" onClick={onClose}>
       <aside
@@ -25,6 +29,23 @@ export default function SimilarMediaDrawer({ item, onClose }: { item: MockItem; 
           <h2 className="text-lg font-semibold">Similar to {item.title}</h2>
           <button className="min-h-11 min-w-11 rounded-[var(--radius)] border border-[var(--border)]" onClick={onClose} aria-label="Close">Close</button>
         </div>
+        <div className="mb-5 flex gap-4">
+          <Poster item={item} className="w-28 shrink-0" />
+          <div className="min-w-0">
+            <p className="font-metric text-sm text-[var(--muted)]">
+              {[meta?.year, meta?.rating ? `${meta.rating}/10` : null].filter(Boolean).join(" · ")}
+            </p>
+            <p className="mt-1 text-sm leading-relaxed">
+              {meta === null
+                ? "Loading summary."
+                : meta.summary ?? (item.pillar === "movies" || item.pillar === "shows"
+                    ? "No summary available. Add a TMDB key to load posters and summaries."
+                    : `Summaries for ${label} are not connected yet.`)}
+            </p>
+            {meta?.source === "tmdb" && <p className="mt-2 text-xs text-[var(--muted)]">Data: TMDB</p>}
+          </div>
+        </div>
+        <h3 className="mb-2 text-sm font-medium text-[var(--muted)]">Similar across media</h3>
         <div role="tablist" className="mb-3 flex flex-wrap gap-1">
           {pillars.map((p) => (
             <button

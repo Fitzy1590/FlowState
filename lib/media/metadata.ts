@@ -1,0 +1,17 @@
+import type { PillarId } from "../pillars";
+
+export type MediaMeta = {
+  source: "tmdb" | "none";
+  poster: string | null; // absolute https URL
+  summary: string | null;
+  year: number | null;
+  rating: number | null; // 0-10 as reported by the source
+};
+
+export const NO_META: MediaMeta = { source: "none", poster: null, summary: null, year: null, rating: null };
+
+/** Pillars a given provider can describe. TMDB covers movies and shows only. */
+export interface MetadataProvider {
+  supports(pillar: PillarId): boolean;
+  lookup(pillar: PillarId, title: string): Promise<MediaMeta>;
+}

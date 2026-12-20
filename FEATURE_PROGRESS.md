@@ -24,3 +24,4 @@ Legend: [ ] not started, [~] scaffolded only, [x] done
 - [~] 30s previews: provider interface + loop timer player; no real media
 - [~] 14 themes: tokens + switcher; WCAG contrast audit passes (npm run audit:contrast); visually reviewed in headless Chrome (14 themes, onboarding steps); themes are still palette + radius variants only
 - [x] App shell + 6 pillar routes (placeholders)
+- [~] Posters + summaries: TMDB provider, /api/meta route, Poster + drawer details; untested against live TMDB (no key); movies/shows only

@@ -25,6 +25,10 @@ Movies/Shows: watchlist, watched, pass. Music: liked, queue, pass. Games: Alread
 | Audiobooks | Audible, Audiobooks.com, Storytel | OPEN: no known open public APIs; may be link-out only |
 | Sync | Nuvio | OPEN: API contract unknown |
 
+## 5a. Posters and summaries
+Movies and shows: TMDB via server route `/api/meta` (`lib/media/tmdb.ts`), Bearer read-access token in `TMDB_READ_TOKEN` (server only). Image base URL and sizes come from `/configuration` with a safe fallback. Lookups are cached in memory (24h hits, 10m misses) and de-duplicated; no key or any failure returns "none" and the UI shows a typographic placeholder. Other pillars have no provider yet (OPEN: IGDB/RAWG covers, Google Books/Hardcover covers, Spotify art).
+Attribution: TMDB notice shown in the sidebar. OPEN: TMDB requires its approved logo in an About/Credits area, and commercial use needs a licence from TMDB.
+
 ## 6. Recommendation engine
 Taste vector per user; item vector from genre/theme/mood tags; match = round(100 * clamp(cosine, 0, 1)) initially. Cross-media matrix (6x6) via shared tag taxonomy. Drawer with 6 tabs on any title. Carousels per section: Trending, Popular, Best.
 
