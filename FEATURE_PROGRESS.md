@@ -50,3 +50,6 @@ Legend: [ ] not started, [~] scaffolded only, [x] done
 - Trailer regression fix: YouTube IFrame API failure/timeout falls back to plain embed + "Open on YouTube"; CSP adds s.ytimg.com, i.ytimg.com. Music rows now mix albums, artist cards and songs. Unverified live.
 - Music artist cards (iTunes AU): artist items mixed into rows, Recommended and deck; artist art is the featured album art (no artist photo source). Artist preview plays a top track. Trailer player falls back to the plain YouTube embed if the IFrame API fails; CSP widened for YouTube. Both unverified live.
 - Native Nuvio sync: Phase 2 built (option A, pasted session): connect/disconnect, add to library, delta pull endpoint, encrypted vault, 9 tests. Untested live. Needs NUVIO_TOKEN_KEY. Shelf merge from pull and progress push not built.
+
+
+- Spotify account connect (draft PR): Authorization Code + PKCE, scopes user-top-read, user-library-read, user-library-modify. Refresh token AES-256-GCM encrypted in `spotify_links`. Import taste (top artists, saved albums/tracks), Save to Spotify on music, Disconnect. UNVERIFIED live: needs Spotify redirect URI + Premium owner/allow-list (dev mode). Nuvio: no official login API; stays on Trakt route (PR 19).
