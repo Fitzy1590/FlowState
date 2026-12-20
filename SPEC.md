@@ -44,6 +44,7 @@ Named: Art Deco, Space Age, Solarpunk, Her OS1, Isotype, Bento Grid, Dark Indust
 
 ## 10. Persistence
 DECIDED: Vercel Postgres/KV with own auth (sessions in httpOnly cookies). Schema design is a Phase 2 item.
+Plan (not built): a `Store` interface (`getProfile`, `putProfile`, `getShelves`, `putShelves`, `getSync`, `putSync`) with two implementations: browser `localStorage` (today) and a server store behind `/api/state`. Auth: email + password hashed with scrypt, opaque random session id in an httpOnly, Secure, SameSite=Lax cookie, sessions in KV with expiry. Tables: users(id, email, pw_hash, created_at), profiles(user_id, taste jsonb, updated_at), shelves(user_id, pillar, shelf, item_id, updated_at, deleted), sessions(id, user_id, exp). Merge rule for sync is the existing latest-`updatedAt`-wins with tombstones. OPEN: which Vercel storage product (Marketplace Postgres or KV) the account offers; needs Luke to add it in the Vercel dashboard (Storage tab) so env vars appear in the project.
 
 ## 11. Security
 Secrets server-side only; `.env*` denied to the agent; OAuth tokens in httpOnly cookies or server store.
