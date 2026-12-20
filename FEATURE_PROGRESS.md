@@ -15,7 +15,7 @@ Legend: [ ] not started, [~] scaffolded only, [x] done
 - [~] Match scores: tag-cosine on mock data only
 - [~] Carousels + review link-out badges + stream badges on mock data
 - [~] Swipe deck: drag + keys + undo on mock data; real preview pending
-- [ ] Cross-media Similar-To drawer
+- [~] Cross-media Similar-To drawer: tag-Jaccard on mock data, opened from carousel cards
 - [~] Review badges: link-out only (per SPEC)
 - [ ] Book / Audiobook / Game hubs
 - [~] Stream badges: UI done, mock quality
