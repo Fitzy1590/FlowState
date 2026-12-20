@@ -36,6 +36,13 @@ function toItem(id: string, name: string, artist: string, art: unknown, genre: s
   return { id: `itunes-music-${id}`, pillar: "music", title: `${artist} - ${name}`, tags: tagsFor(genre), meta };
 }
 
+/** Artist card: no artist photo in iTunes/Apple RSS, so the artist's album art stands in. Skips soundtrack albums. */
+function artistOf(artistId: unknown, artist: string, album: MockItem | null, genre: string | null): MockItem | null {
+  if (!album || (typeof artistId !== "number" && typeof artistId !== "string")) return null;
+  const meta: ItemMeta = { source: "itunes", poster: album.meta?.poster ?? null, summary: `${genre && genre !== "Music" ? `${genre} artist` : "Artist"}. Featured release: ${album.title.split(" - ").slice(1).join(" - ")}.`, year: null, rating: null };
+  return { id: `itunes-artist-${artistId}`, pillar: "music", title: artist, tags: album.tags, meta };
+}
+
 async function chart(doFetch: typeof fetch): Promise<MockItem[]> {
   const j = await getJson(doFetch, CHART, 6000);
   const rows = isObj(j) && isObj(j.feed) && Array.isArray(j.feed.results) ? j.feed.results.filter(isObj) : [];
@@ -43,8 +50,10 @@ async function chart(doFetch: typeof fetch): Promise<MockItem[]> {
     const id = str(r.id), name = str(r.name), artist = str(r.artistName);
     if (!id || !name || !artist) return [];
     const genres = Array.isArray(r.genres) ? r.genres.filter(isObj).map((g) => str(g.name)).filter(Boolean) : [];
-    const it = toItem(id, name, artist, r.artworkUrl100, (genres.find((g) => g !== "Music") as string) ?? null, r.releaseDate);
-    return it ? [it] : [];
+    const genre = (genres.find((g) => g !== "Music") as string) ?? null;
+    const it = toItem(id, name, artist, r.artworkUrl100, genre, r.releaseDate);
+    const ar = artistOf(r.artistId, artist, it, genre);
+    return it ? (ar ? [it, ar] : [it]) : [];
   });
 }
 
@@ -56,19 +65,21 @@ async function search(doFetch: typeof fetch, term: string): Promise<MockItem[]> 
     const id = r.collectionId, name = str(r.collectionName), artist = str(r.artistName);
     if (typeof id !== "number" || !name || !artist) return [];
     const it = toItem(String(id), name, artist, r.artworkUrl100, str(r.primaryGenreName), r.releaseDate);
-    return it ? [it] : [];
+    const ar = artistOf(r.artistId, artist, it, str(r.primaryGenreName));
+    return it ? (ar ? [it, ar] : [it]) : [];
   });
 }
 
-/** One artist appears at most twice per row; ids are unique. */
+/** One artist has at most two albums per row plus one artist card; ids are unique. */
 function spread(items: MockItem[], max: number): MockItem[] {
   const ids = new Set<string>(), perArtist = new Map<string, number>();
   const out: MockItem[] = [];
   for (const i of items) {
+    const isArtist = i.id.startsWith("itunes-artist-");
     const artist = i.title.split(" - ")[0];
-    if (ids.has(i.id) || (perArtist.get(artist) ?? 0) >= 2) continue;
+    if (ids.has(i.id) || (!isArtist && (perArtist.get(artist) ?? 0) >= 2)) continue;
     ids.add(i.id);
-    perArtist.set(artist, (perArtist.get(artist) ?? 0) + 1);
+    if (!isArtist) perArtist.set(artist, (perArtist.get(artist) ?? 0) + 1);
     out.push(i);
     if (out.length >= max) break;
   }

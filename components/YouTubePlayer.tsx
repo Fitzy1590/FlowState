@@ -14,11 +14,12 @@ const DOUBLE_TAP_MS = 280;
 let apiReady: Promise<YTApi> | null = null;
 function loadApi(): Promise<YTApi> {
   if (window.YT?.Player) return Promise.resolve(window.YT);
-  return (apiReady ??= new Promise((res) => {
+  return (apiReady ??= new Promise((res, rej) => {
     const prev = window.onYouTubeIframeAPIReady;
     window.onYouTubeIframeAPIReady = () => { prev?.(); res(window.YT as YTApi); };
     const s = document.createElement("script");
     s.src = "https://www.youtube.com/iframe_api";
+    s.onerror = () => { apiReady = null; rej(new Error("yt api")); };
     document.head.appendChild(s);
   }));
 }
@@ -37,10 +38,13 @@ export default function YouTubePlayer({ id, title }: { id: string; title: string
   const [pos, setPos] = useState(0);
   const [dur, setDur] = useState(0);
   const [flash, setFlash] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let dead = false;
-    setReady(false); setPos(0); setDur(0);
+    setReady(false); setFailed(false); setPos(0); setDur(0);
+    // If the IFrame API never loads or the player never becomes ready (blocked script, CSP, ad blocker), fall back to the plain embed.
+    const wd = setTimeout(() => { if (!dead && !player.current?.getDuration) setFailed(true); }, 8000);
     loadApi().then((YT) => {
       if (dead || !host.current) return;
       const el = document.createElement("div");
@@ -52,17 +56,18 @@ export default function YouTubePlayer({ id, title }: { id: string; title: string
         height: "100%",
         playerVars: { autoplay: 1, controls: 0, disablekb: 1, playsinline: 1, rel: 0, modestbranding: 1 },
         events: {
-          onReady: () => !dead && setReady(true),
+          onReady: () => { if (!dead) { clearTimeout(wd); setReady(true); } },
+          onError: () => !dead && setFailed(true),
           onStateChange: (e: { data: number }) => !dead && setPlaying(e.data === 1 || e.data === 3),
         },
       });
-    });
+    }).catch(() => !dead && setFailed(true));
     const iv = setInterval(() => {
       const p = player.current;
       if (!p || typeof p.getCurrentTime !== "function") return;
       setPos(p.getCurrentTime()); setDur(p.getDuration());
     }, 500);
-    return () => { dead = true; clearInterval(iv); clearTimeout(tap.current.timer); player.current?.destroy(); player.current = null; };
+    return () => { dead = true; clearTimeout(wd); clearInterval(iv); clearTimeout(tap.current.timer); player.current?.destroy(); player.current = null; };
   }, [id]);
 
   const seekBy = (d: number) => {
@@ -85,6 +90,19 @@ export default function YouTubePlayer({ id, title }: { id: string; title: string
     }
   };
 
+  if (failed) {
+    return (
+      <div>
+        <iframe
+          className="aspect-video w-full bg-black" title={title} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen
+          src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0&playsinline=1`}
+        />
+        <p className="px-3 py-1 text-xs text-[var(--muted)]">
+          Trouble playing? <a className="underline" href={`https://www.youtube.com/watch?v=${encodeURIComponent(id)}`} target="_blank" rel="noopener noreferrer">Watch on YouTube</a>
+        </p>
+      </div>
+    );
+  }
   return (
     <div>
       <div className="relative aspect-video w-full bg-black" title={title}>
