@@ -13,12 +13,12 @@ Legend: [ ] not started, [~] scaffolded only, [x] done
 ## Phase 2: implementation (all [ ])
 - [~] Onboarding wizard: mock catalog, state machine, taste vector, match scores; account linking stubbed
 - [~] Match scores: tag-cosine on mock data only
-- [~] Carousels: placeholders only
+- [~] Carousels + review link-out badges + stream badges on mock data
 - [~] Swipe deck: drag + keys + undo on mock data; real preview pending
 - [ ] Cross-media Similar-To drawer
-- [ ] Review score badges
+- [~] Review badges: link-out only (per SPEC)
 - [ ] Book / Audiobook / Game hubs
-- [ ] Stream quality badges
+- [~] Stream badges: UI done, mock quality
 - [ ] Nuvio 2-way sync
 - [ ] Watch Together voting
 - [ ] 30s previews
