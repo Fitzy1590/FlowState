@@ -2,6 +2,7 @@ import { mockQuality, ranked, sections } from "@/lib/mockRank";
 import type { PillarId } from "@/lib/pillars";
 import ReviewScoreBar from "./ReviewScoreBar";
 import StreamBadge from "./StreamBadge";
+import SimilarTrigger from "./SimilarTrigger";
 
 export default function MediaSectionGrid({ pillar }: { pillar: PillarId }) {
   return (
@@ -15,7 +16,7 @@ export default function MediaSectionGrid({ pillar }: { pillar: PillarId }) {
               return (
                 <li key={item.id} className="flex w-48 shrink-0 flex-col justify-between gap-2 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-3">
                   <div>
-                    <h3 className="font-medium">{item.title}</h3>
+                    <h3><SimilarTrigger item={item} /></h3>
                     {q && <div className="mt-1"><StreamBadge quality={q} /></div>}
                   </div>
                   <ReviewScoreBar item={item} />
