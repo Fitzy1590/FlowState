@@ -36,7 +36,7 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
     return () => window.removeEventListener("fs-taste-changed", read);
   }, []);
 
-  const { pool: items, loading } = useFeed(pillar);
+  const { pool: items, loading, busy } = useFeed(pillar);
   const seen = useMemo(() => new Set(events.map((e) => e.itemId)), [events]);
   const deck = useMemo(() => (taste ? queue(items, taste, seen) : []), [items, taste, seen]);
   const top = deck[0];
@@ -80,7 +80,7 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
 
   if (!taste) return <p className="text-[var(--muted)]">Finish onboarding on the home page to unlock the deck.</p>;
   if (loading) return <p className="text-[var(--muted)]">Loading titles.</p>;
-  if (!top) return <p className="text-[var(--muted)]">You have been through every title in this deck. Check the rows below for more.</p>;
+  if (!top) return <p className="text-[var(--muted)]">{busy ? "Loading a fresh series of titles." : "You have been through every title we could find here. New ones will appear as sources update."}</p>;
 
   return (
     <div>

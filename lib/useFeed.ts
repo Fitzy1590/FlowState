@@ -81,7 +81,8 @@ export function useFeed(pillar: PillarId) {
     const pool = sections.flatMap((s) => (st[s].pages.length ? st[s].pages.flat() : st[s].done ? ranked(pillar, s) : []))
       .filter((i) => !rated.has(i.id) && !seen.has(i.id) && seen.add(i.id));
     const loading = sections.some((s) => !st[s].started || (st[s].busy && st[s].pages.length === 0));
-    return { rows, avail, live, pool, loading };
+    const busy = sections.some((s) => st[s].busy || (st[s].pages.length > 0 && !st[s].done));
+    return { rows, avail, live, pool, loading, busy };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pillar, rated, st[sections[0]].pages.length, st[sections[1]].pages.length, st[sections[2]].pages.length, st.Trending.done, st.Popular.done, st.Best.done, st.Trending.busy, st.Popular.busy, st.Best.busy]);
 
