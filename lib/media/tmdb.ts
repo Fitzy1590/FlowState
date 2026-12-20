@@ -35,7 +35,7 @@ export function toMeta(row: Json, imageBase: string, size: string): MediaMeta {
   };
 }
 
-export function createTmdbProvider(opts: { token: string; fetch?: typeof fetch; timeoutMs?: number }): MetadataProvider {
+export function createTmdbProvider(opts: { token: string; fetch?: typeof fetch; timeoutMs?: number }) {
   const doFetch = opts.fetch ?? fetch;
   const timeout = opts.timeoutMs ?? 5000;
 
@@ -68,7 +68,22 @@ export function createTmdbProvider(opts: { token: string; fetch?: typeof fetch; 
 
   return {
     supports: (p: PillarId) => p === "movies" || p === "shows",
-    async lookup(pillar, title) {
+    /** YouTube key of the best trailer, or null. Videos fields (key, site, type, official) unconfirmed by docs; verify live. */
+    async trailerKey(pillar: PillarId, title: string): Promise<string | null> {
+      if (!this.supports(pillar)) return null;
+      const kind = pillar === "movies" ? "movie" : "tv";
+      const j = await get(`/search/${kind}`, { query: title, include_adult: "false", language: "en-US" });
+      const row = isObj(j) && Array.isArray(j.results) ? pickBest(j.results, title) : null;
+      const id = row ? num(row.id) : null;
+      if (id === null) return null;
+      const v = await get(`/${kind}/${id}/videos`, { language: "en-US" });
+      const vids = isObj(v) && Array.isArray(v.results) ? v.results.filter(isObj) : [];
+      const ok = vids.filter((x) => str(x.site) === "YouTube" && /^[\w-]{11}$/.test(str(x.key) ?? ""));
+      const rank = (x: Json) => (str(x.type) === "Trailer" ? 2 : str(x.type) === "Teaser" ? 1 : 0) * 2 + (x.official === true ? 1 : 0);
+      const best = ok.sort((a, b) => rank(b) - rank(a))[0];
+      return best ? str(best.key) : null;
+    },
+    async lookup(pillar: PillarId, title: string): Promise<MediaMeta> {
       if (!this.supports(pillar)) return NO_META;
       const j = await get(pillar === "movies" ? "/search/movie" : "/search/tv", { query: title, include_adult: "false", language: "en-US" });
       const row = isObj(j) && Array.isArray(j.results) ? pickBest(j.results, title) : null;

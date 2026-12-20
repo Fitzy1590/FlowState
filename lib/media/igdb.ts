@@ -85,6 +85,29 @@ export function createIgdbProvider(opts: IgdbOpts) {
         return [];
       }
     },
+    /** YouTube video id of the first game video (IGDB `videos.video_id`), or null. Field names unverified live. */
+    async videoId(title: string): Promise<string | null> {
+      const tok = await getToken();
+      if (!tok) return null;
+      try {
+        const safe = title.replace(/["\\;]/g, " ").slice(0, 100);
+        const res = await doFetch("https://api.igdb.com/v4/games", {
+          method: "POST",
+          headers: { "Client-ID": opts.clientId, Authorization: `Bearer ${tok}`, Accept: "application/json", "Content-Type": "text/plain" },
+          body: `search "${safe}"; fields name,videos.video_id; limit 5;`,
+          signal: AbortSignal.timeout(timeout),
+        });
+        const j: unknown = res.ok ? await res.json() : null;
+        const rows = Array.isArray(j) ? j.filter(isObj) : [];
+        const want = norm(title);
+        const row = rows.find((r) => norm(str(r.name) ?? "") === want) ?? rows[0];
+        const vids = row && Array.isArray(row.videos) ? row.videos.filter(isObj) : [];
+        const id = vids.map((v) => str(v.video_id)).find((v) => v && /^[\w-]{11}$/.test(v));
+        return id ?? null;
+      } catch {
+        return null;
+      }
+    },
     async lookup(pillar: PillarId, title: string): Promise<MediaMeta> {
       const tok = pillar === "games" ? await getToken() : null;
       if (!tok) return NO_META;
