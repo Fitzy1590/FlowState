@@ -14,6 +14,8 @@ const TMDB_PATH: Record<"movies" | "shows", Record<SectionName, string>> = {
 };
 const GENRE_PATH = { movies: "/genre/movie/list", shows: "/genre/tv/list" } as const;
 const POSTER = /^\/[\w.-]+\.(jpg|jpeg|png|webp)$/i;
+const MIN_VOTES = 100;
+const ASIAN_ORIGIN = new Set(["JP", "KR", "CN", "TW", "HK", "TH", "PH", "VN", "ID", "MY", "SG"]);
 
 /** TMDB genre names to the shared tag vocabulary the taste engine already uses. */
 const GENRE_TAGS: Record<string, string[]> = {
@@ -37,6 +39,11 @@ export async function tmdbSection(token: string, pillar: "movies" | "shows", sec
   for (const r of rows) {
     const id = num(r.id), title = str(r.title) ?? str(r.name);
     if (id === null || !title) continue;
+    // Popular titles only: niche entries with few votes produce the 0% matches.
+    const votes = num(r.vote_count);
+    if (votes !== null && votes < MIN_VOTES) continue;
+    // TV: East and Southeast Asian productions (anime, K-drama, etc.) are kept out of TV Shows.
+    if (pillar === "shows" && Array.isArray(r.origin_country) && r.origin_country.some((c) => typeof c === "string" && ASIAN_ORIGIN.has(c))) continue;
     const tags = new Set<string>();
     if (Array.isArray(r.genre_ids)) for (const gid of r.genre_ids) for (const t of GENRE_TAGS[names.get(gid as number) ?? ""] ?? []) tags.add(t);
     const path = str(r.poster_path);
@@ -59,6 +66,7 @@ export async function tmdbItem(token: string, pillar: "movies" | "shows", tmdbId
   if (!isObj(r)) return null;
   const title = str(r.title) ?? str(r.name);
   if (!title) return null;
+  if (pillar === "shows" && Array.isArray(r.origin_country) && r.origin_country.some((c) => typeof c === "string" && ASIAN_ORIGIN.has(c))) return null;
   const tags = new Set<string>();
   if (Array.isArray(r.genres)) for (const g of r.genres) if (isObj(g)) for (const t of GENRE_TAGS[(str(g.name) ?? "").toLowerCase()] ?? []) tags.add(t);
   const path = str(r.poster_path), rating = num(r.vote_average);
