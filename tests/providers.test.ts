@@ -89,10 +89,10 @@ test("scores: MDBList maps Tomatometer, Popcornmeter and IMDb; falls back to OMD
   const j = (o: unknown) => new Response(JSON.stringify(o), { status: 200, headers: { "content-type": "application/json" } });
   const mdb = async (u: string | URL | Request) => (String(u).includes("api.mdblist.com") ? j({ ratings: [
     { source: "imdb", value: 9.3, votes: 1 }, { source: "tomatoes", value: 89, votes: 147 }, { source: "popcorn", value: 98, votes: 250000 }, { source: "metacritic", value: 82, votes: 22 }] }) : j({}));
-  assert.deepEqual(await findScores("movies", "Shawshank", 1994, { MDBLIST_API_KEY: "k" }, mdb as typeof fetch, 278), [
+  assert.deepEqual(await findScores("movies", "Shawshank", 1994, { MDBLIST_API_KEY: "k" }, mdb as typeof fetch, { kind: "movie", id: 278 }), [
     { name: "IMDb", value: "9.3/10" }, { name: "Rotten Tomatoes", value: "89%" }, { name: "Critic reviews", value: "147" }, { name: "Popcornmeter", value: "98%" }, { name: "Audience ratings", value: "250000" }]);
   const omdb = async (u: string | URL | Request) => (String(u).includes("omdbapi") ? j({ Response: "True", Ratings: [{ Source: "Rotten Tomatoes", Value: "93%" }] }) : j({ ratings: [] }));
-  assert.deepEqual(await findScores("movies", "Heat", 1995, { MDBLIST_API_KEY: "k", OMDB_API_KEY: "o" }, omdb as typeof fetch, 949), [{ name: "Rotten Tomatoes", value: "93%" }]);
+  assert.deepEqual(await findScores("movies", "Heat", 1995, { MDBLIST_API_KEY: "k", OMDB_API_KEY: "o" }, omdb as typeof fetch, { kind: "movie", id: 949 }), [{ name: "Rotten Tomatoes", value: "93%" }]);
 });
 
 test("English-only: non-Latin script music is dropped; anime keeps Japanese original", async () => {
