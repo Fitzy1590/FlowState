@@ -66,3 +66,4 @@ Legend: [ ] not started, [~] scaffolded only, [x] done
 - Deck gate bug: profile migration parsed fs-items (an object) as an array, threw, and left the deck on 'Finish onboarding'. Fixed by reading it with Object.values. Rebuilds profile from ratings when fs-taste is missing.
 - Music: artists only (no album cards); Various Artists and playlist/compilation entries dropped. Music preview for an artist card uses Spotify search (popularity) to pick the top track, then the iTunes 30 s clip for that track. The clip is not guaranteed to be the chorus. Spotify env vars required.
 - TV Shows and Nuvio import skip East/Southeast Asian origin (JP, KR, CN, TW, HK, TH, PH, VN, ID, MY, SG). TMDB Movies/TV feeds skip titles under 100 votes. Anime pillar not built yet.
+- Movies/TV score column has a Rotten Tomatoes card: Tomatometer from OMDb; audience score and review counts shown as unavailable with RT link-out (no scraping).
