@@ -6,6 +6,7 @@ import type { PreviewSource } from "@/lib/media/preview";
 import YouTubePlayer from "./YouTubePlayer";
 import Credits from "./Credits";
 import ReactionButtons from "./ReactionButtons";
+import NuvioButton from "./NuvioButton";
 import SaveToSpotify from "./SaveToSpotify";
 import ReviewScoreBar from "./ReviewScoreBar";
 import type { MockItem } from "@/lib/mockCatalog";
@@ -44,6 +45,7 @@ export default function PreviewPlayer({ item, onClose }: { item: MockItem; onClo
         <Credits pillar={item.pillar} title={item.title} id={item.id} />
         <p className="mb-3 mt-2 text-sm text-[var(--muted)]">{meta?.summary ?? (meta ? "No summary available." : "Loading summary.")}</p>
         <ReactionButtons item={item} className="mb-3" />
+        <div className="mb-3 max-w-48"><NuvioButton item={item} /></div>
         <button className="min-h-11 rounded-[var(--radius)] border border-[var(--border)] px-4" onClick={onClose}>Close</button>
       </div>
     </div>
