@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useState } from "react";
 import { mockQuality, sections, type Section } from "@/lib/mockRank";
 import { useFeed } from "@/lib/useFeed";
 import type { MockItem } from "@/lib/mockCatalog";
@@ -11,7 +12,7 @@ import Poster from "./Poster";
 import ReactionButtons from "./ReactionButtons";
 import ReviewScoreBar from "./ReviewScoreBar";
 
-function SectionRow({ pillar, s, items, isLive }: { pillar: PillarId; s: Section; items: MockItem[]; isLive: boolean }) {
+function SectionRow({ pillar, s, items, isLive }: { pillar: PillarId; s: Section | string; items: MockItem[]; isLive: boolean }) {
   return (
         <section className="mb-8" aria-labelledby={`${pillar}-${s}`}>
           <h2 id={`${pillar}-${s}`} className="mb-2 text-lg font-medium">{s}{!isLive && <span className="ml-2 text-xs font-normal text-[var(--muted)]">sample</span>}</h2>
@@ -40,11 +41,34 @@ function SectionRow({ pillar, s, items, isLive }: { pillar: PillarId; s: Section
   );
 }
 
+const SUBJECTS = ["True Crime", "Sports", "Nature & Science", "Pop Culture & Music"];
+
+/** Documentary subject rows: each subject is a TMDB keyword search, loaded from /api/catalog?subject=. */
+function SubjectRows({ pillar }: { pillar: PillarId }) {
+  const [rowsBySubject, setRows] = useState<Record<string, MockItem[]>>({});
+  useEffect(() => {
+    let on = true;
+    for (const subject of SUBJECTS) {
+      fetch(`/api/catalog?${new URLSearchParams({ pillar, subject })}`)
+        .then((r) => (r.ok ? (r.json() as Promise<{ items: MockItem[] }>) : { items: [] }))
+        .then((j) => on && setRows((prev) => ({ ...prev, [subject]: j.items })))
+        .catch(() => {});
+    }
+    return () => { on = false; };
+  }, [pillar]);
+  return (
+    <>
+      {SUBJECTS.map((subject) => (rowsBySubject[subject]?.length ? <SectionRow key={subject} pillar={pillar} s={subject} items={rowsBySubject[subject]} isLive /> : null))}
+    </>
+  );
+}
+
 export default function MediaSectionGrid({ pillar }: { pillar: PillarId }) {
   const { rows, live, loading } = useFeed(pillar);
   return (
     <div>
       {sections.map((s) => (rows[s].length ? <SectionRow key={s} pillar={pillar} s={s} items={rows[s]} isLive={live[s]} /> : null))}
+      {pillar === "documentaries" && <SubjectRows pillar={pillar} />}
       {loading && <p className="mb-4 text-sm text-[var(--muted)]">Loading titles.</p>}
       <p className="text-xs text-[var(--muted)]">Rows refill with fresh titles as you like or dislike. Rows marked sample use placeholder data. Stream quality is not shown until a real source is connected.</p>
     </div>

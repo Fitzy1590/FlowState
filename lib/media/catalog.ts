@@ -126,3 +126,35 @@ export async function tmdbItem(token: string, pillar: "movies" | "shows", tmdbId
 export function supportsLive(pillar: PillarId): pillar is "movies" | "shows" | "games" {
   return pillar === "movies" || pillar === "shows" || pillar === "games";
 }
+
+/** Documentary subject rows: TMDB keyword search, kept to documentary genre (99), English, with the same vote floor. Search terms are UNVERIFIED live. */
+export const DOC_SUBJECTS = ["True Crime", "Sports", "Nature & Science", "Pop Culture & Music"] as const;
+export type DocSubject = (typeof DOC_SUBJECTS)[number];
+const DOC_SUBJECT_TERMS: Record<DocSubject, string> = {
+  "True Crime": "true crime", Sports: "sports", "Nature & Science": "nature", "Pop Culture & Music": "music",
+};
+
+export async function docSubjectSection(token: string, subject: DocSubject): Promise<MockItem[]> {
+  const today = new Date().toISOString().slice(0, 10);
+  const lists = await Promise.all((["movie", "tv"] as const).map((kind) =>
+    tmdbGet(token, `/search/${kind}`, { query: DOC_SUBJECT_TERMS[subject], include_adult: "false" }).then((j) => ({ kind, rows: isObj(j) && Array.isArray(j.results) ? j.results.filter(isObj) : [] }))));
+  const out: { item: MockItem; kind: "movies" | "shows"; date: string | null }[] = [];
+  for (const { kind, rows } of lists) for (const r of rows) {
+    const id = num(r.id), title = str(r.title) ?? str(r.name);
+    if (id === null || !title) continue;
+    if (!Array.isArray(r.genre_ids) || !r.genre_ids.includes(99)) continue; // documentaries only
+    const votes = num(r.vote_count);
+    if (votes !== null && votes < MIN_VOTES) continue;
+    if (!englishOriginal("documentaries", r.original_language)) continue;
+    const path = str(r.poster_path), rating = num(r.vote_average);
+    const meta: ItemMeta = {
+      source: "tmdb", poster: path && POSTER.test(path) ? `https://image.tmdb.org/t/p/w342${path}` : null, summary: str(r.overview),
+      year: yearOf(r.release_date) ?? yearOf(r.first_air_date), rating: rating && rating > 0 ? Math.round(rating * 10) / 10 : null,
+      lang: str(r.original_language) ?? undefined,
+    };
+    out.push({ item: { id: `tmdb-documentaries-${kind === "tv" ? "tv-" : ""}${id}`, pillar: "documentaries", title, tags: [], meta }, kind: kind === "movie" ? "movies" : "shows", date: str(r.release_date) ?? str(r.first_air_date) });
+  }
+  const candidates = out.slice(0, 24);
+  const checks = await Promise.all(candidates.map((c) => (c.date && c.date > today ? true : hasRtScore(c.kind, Number(c.item.id.split("-").pop())))));
+  return candidates.filter((_, i) => checks[i] === true).map((c) => c.item).slice(0, 16);
+}

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { allow, ip } from "@/lib/server/rateLimit";
 import type { MockItem } from "@/lib/mockCatalog";
-import { tmdbSection, type SectionName } from "@/lib/media/catalog";
+import { tmdbSection, docSubjectSection, DOC_SUBJECTS, type DocSubject, type SectionName } from "@/lib/media/catalog";
 import { igdbSection } from "@/lib/media/igdb";
 import { bookSection } from "@/lib/media/bookCatalog";
 import { musicSection } from "@/lib/media/musicCatalog";
@@ -20,19 +20,21 @@ export async function GET(req: Request) {
   const pillar = sp.get("pillar") ?? "";
   const section = sp.get("section") as SectionName;
   const page = Math.max(1, Math.min(30, Math.floor(Number(sp.get("page") ?? "1")) || 1));
-  if (!["movies", "shows", "anime", "documentaries", "games", "music", "books", "audiobooks"].includes(pillar) || !SECTIONS.includes(section)) return NextResponse.json({ error: "bad request" }, { status: 400 });
+  const subject = sp.get("subject") ?? "";
+  const isSubject = pillar === "documentaries" && (DOC_SUBJECTS as readonly string[]).includes(subject);
+  if (!["movies", "shows", "anime", "documentaries", "games", "music", "books", "audiobooks"].includes(pillar) || (!isSubject && !SECTIONS.includes(section))) return NextResponse.json({ error: "bad request" }, { status: 400 });
 
   const tmdb = process.env.TMDB_READ_TOKEN;
   const igdb = process.env.IGDB_CLIENT_ID && process.env.IGDB_CLIENT_SECRET ? { clientId: process.env.IGDB_CLIENT_ID, clientSecret: process.env.IGDB_CLIENT_SECRET } : null;
   const source = pillar === "music" || pillar === "books" || pillar === "audiobooks" ? true : pillar === "games" ? igdb : tmdb; // music needs no key
   if (!source) return NextResponse.json({ items: [] }, { headers: { "Cache-Control": "no-store" } });
 
-  const key = `${pillar}:${section}:${page}`;
+  const key = isSubject ? `documentaries:subject:${subject}` : `${pillar}:${section}:${page}`;
   const hit = cache.get(key);
   if (hit && hit.exp > Date.now()) return NextResponse.json({ items: hit.items }, { headers: { "Cache-Control": "public, max-age=600" } });
   let p = inflight.get(key);
   if (!p) {
-    p = (pillar === "music" ? musicSection(section, page) : pillar === "books" || pillar === "audiobooks" ? bookSection(pillar, section, page, { key: process.env.GOOGLE_BOOKS_KEY }) : pillar === "games" ? igdbSection(igdb!, section, page) : tmdbSection(tmdb!, pillar as "movies" | "shows" | "anime" | "documentaries", section, page)).finally(() => inflight.delete(key));
+    p = (isSubject ? docSubjectSection(tmdb!, subject as DocSubject) : pillar === "music" ? musicSection(section, page) : pillar === "books" || pillar === "audiobooks" ? bookSection(pillar, section, page, { key: process.env.GOOGLE_BOOKS_KEY }) : pillar === "games" ? igdbSection(igdb!, section, page) : tmdbSection(tmdb!, pillar as "movies" | "shows" | "anime" | "documentaries", section, page)).finally(() => inflight.delete(key));
     inflight.set(key, p);
   }
   const items = (await p).filter(keepItem); // English-only rule

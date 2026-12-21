@@ -108,3 +108,4 @@ Non-English titles are removed from every section: movies, TV, music, books, aud
 - OPEN: subject rows (True Crime, Sports, Nature and Science, Pop Culture and Music) and a Documentaries hero carousel are not built. Current rows are the standard Trending, Popular and Best.
 - OPEN: Nuvio mapping for documentaries is unknown, so Add to Nuvio is hidden.
 - OPEN: `documentaryAffinity` profile weight not added. Documentaries feed the shared taste profile through tags only.
+- OPEN (Documentaries subject rows): search terms ("true crime", "sports", "nature", "music") and TMDB `/search` results are UNVERIFIED live. Results depend on keyword matches and may be thin for some subjects.
