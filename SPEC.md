@@ -93,3 +93,4 @@ Fallback: PR 19 Trakt watchlist route.
 ## Open items (Anime, 2026-12-21)
 - OPEN: Nuvio mapping for anime is unknown. `nuvioType` returns null for anime, so Add to Nuvio is hidden there. Verify Nuvio's content type for anime before enabling.
 - OPEN: TMDB `/discover/tv` params (`with_genres=16`, `with_origin_country=JP`, `vote_count.gte`, `popularity.gte`) are UNVERIFIED live.
+- OPEN: RT gate cache is in memory (resets on cold start) and capped at 800 MDBList checks a day. Move to a persistent store (Prisma table) if daily checks hit the cap.
