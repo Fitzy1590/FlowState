@@ -40,12 +40,12 @@ export async function openCriticScore(key: string, title: string, doFetch: typeo
   return v && v > 0 ? { name: "OpenCritic", value: `${v}/100` } : null;
 }
 
-export async function findScores(pillar: PillarId, title: string, year: number | null, env: Record<string, string | undefined> = process.env, doFetch: typeof fetch = fetch, tmdbId: number | null = null): Promise<Score[]> {
+export async function findScores(pillar: PillarId, title: string, year: number | null, env: Record<string, string | undefined> = process.env, doFetch: typeof fetch = fetch, tmdb: { kind: "movie" | "tv"; id: number } | null = null): Promise<Score[]> {
   try {
-    // Anime is TV (TMDB tv endpoints), so it uses the shows path.
-    const sp = pillar === "anime" ? "shows" : pillar === "documentaries" ? "movies" : pillar;
-    if ((sp === "movies" || sp === "shows") && env.MDBLIST_API_KEY && tmdbId) {
-      const m = await mdblistScores(env.MDBLIST_API_KEY, sp, tmdbId, doFetch);
+    // TMDB kind decides the path: anime and TV series use the shows path, films the movies path.
+    const sp = tmdb ? (tmdb.kind === "tv" ? "shows" : "movies") : pillar === "anime" ? "shows" : pillar === "documentaries" ? "movies" : pillar;
+    if ((sp === "movies" || sp === "shows") && env.MDBLIST_API_KEY && tmdb) {
+      const m = await mdblistScores(env.MDBLIST_API_KEY, sp, tmdb.id, doFetch);
       if (m.length) return m;
     }
     if ((sp === "movies" || sp === "shows") && env.OMDB_API_KEY) return await omdbScores(env.OMDB_API_KEY, sp, title, year, doFetch);

@@ -103,6 +103,7 @@ Non-English titles are removed from every section: movies, TV, music, books, aud
 - Shelves and the local cache are filtered by the same rule when titles are shown: OPEN (not yet done).
 
 ## Open items (Documentaries, 2026-12-21)
+- DONE: documentary TV series (discover/tv, genre 99) included. MDBList show endpoint for series UNVERIFIED.
 - OPEN: documentary TV series (discover/tv, genre 99) not included. Films only.
 - OPEN: subject rows (True Crime, Sports, Nature and Science, Pop Culture and Music) and a Documentaries hero carousel are not built. Current rows are the standard Trending, Popular and Best.
 - OPEN: Nuvio mapping for documentaries is unknown, so Add to Nuvio is hidden.

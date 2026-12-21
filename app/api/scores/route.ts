@@ -19,9 +19,9 @@ export async function GET(req: Request) {
   const y = Number(sp.get("year"));
   const year = Number.isInteger(y) && y > 1800 && y < 2200 ? y : null;
   if (!pillars.some((p) => p.id === pillar) || title.length === 0 || title.length > 200) return NextResponse.json({ error: "bad request" }, { status: 400 });
-  const t = Number(sp.get("tmdb"));
-  const tmdb = Number.isInteger(t) && t > 0 ? t : null;
-  const key = `${pillar}:${title.toLowerCase()}:${year ?? ""}:${tmdb ?? ""}`;
+  const ref = /^(movie|tv):(\d+)$/.exec(sp.get("tmdb") ?? "");
+  const tmdb = ref && Number(ref[2]) > 0 ? { kind: ref[1] as "movie" | "tv", id: Number(ref[2]) } : null;
+  const key = `${pillar}:${title.toLowerCase()}:${year ?? ""}:${ref?.[0] ?? ""}`;
   const hit = cache.get(key);
   if (hit && hit.exp > Date.now()) return NextResponse.json({ scores: hit.v }, { headers: { "Cache-Control": "public, max-age=3600" } });
   let p = inflight.get(key);

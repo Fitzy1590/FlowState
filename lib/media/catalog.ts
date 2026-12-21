@@ -46,48 +46,65 @@ async function tmdbGet(token: string, path: string, params: Record<string, strin
   return getJson(fetch, `${API}${path}?${new URLSearchParams({ language: "en-US", ...params })}`, 6000, { Authorization: `Bearer ${token}` });
 }
 
+type Source = { path: string; tv: boolean; genrePath: string };
+
+/** Documentaries come from two discover lists: films and series, both with genre 99. Other pillars use one list. */
+function sourcesFor(pillar: "movies" | "shows" | "anime" | "documentaries", section: SectionName): Source[] {
+  if (pillar === "documentaries") return [
+    { path: "/discover/movie", tv: false, genrePath: GENRE_PATH.movies },
+    { path: "/discover/tv", tv: true, genrePath: GENRE_PATH.shows },
+  ];
+  return [{ path: TMDB_PATH[pillar][section], tv: pillar !== "movies", genrePath: GENRE_PATH[pillar] }];
+}
+
 export async function tmdbSection(token: string, pillar: "movies" | "shows" | "anime" | "documentaries", section: SectionName, page = 1): Promise<MockItem[]> {
   const extra = pillar === "anime" ? ANIME_PARAMS[section] : pillar === "documentaries" ? DOC_PARAMS[section] : {};
-  const [list, genres] = await Promise.all([tmdbGet(token, TMDB_PATH[pillar][section], { ...extra, page: String(page) }), tmdbGet(token, GENRE_PATH[pillar])]);
-  const names = new Map<number, string>();
-  if (isObj(genres) && Array.isArray(genres.genres)) for (const g of genres.genres) if (isObj(g) && num(g.id) !== null && str(g.name)) names.set(g.id as number, (g.name as string).toLowerCase());
-  const rows = isObj(list) && Array.isArray(list.results) ? list.results.filter(isObj) : [];
-  const out: MockItem[] = [];
-  for (const r of rows) {
-    const id = num(r.id), title = str(r.title) ?? str(r.name);
-    if (id === null || !title) continue;
-    // Popular titles only: niche entries with few votes produce the 0% matches.
-    const votes = num(r.vote_count);
-    if (votes !== null && votes < MIN_VOTES) continue;
-    if (!englishOriginal(pillar, r.original_language)) continue; // English-only rule
-    // Anime films live in the Anime tab only (animation genre plus Japanese original language).
-    if (pillar === "movies" && r.original_language === "ja" && Array.isArray(r.genre_ids) && r.genre_ids.includes(16)) continue;
-    // TV: East and Southeast Asian productions (anime, K-drama, etc.) are kept out of TV Shows.
-    if (pillar === "shows" && Array.isArray(r.origin_country) && r.origin_country.some((c) => typeof c === "string" && ASIAN_ORIGIN.has(c))) continue;
-    const tags = new Set<string>();
-    if (Array.isArray(r.genre_ids)) for (const gid of r.genre_ids) for (const t of GENRE_TAGS[names.get(gid as number) ?? ""] ?? []) tags.add(t);
-    const path = str(r.poster_path);
-    const rating = num(r.vote_average);
-    const meta: ItemMeta = {
-      source: "tmdb",
-      poster: path && POSTER.test(path) ? `https://image.tmdb.org/t/p/w342${path}` : null,
-      summary: str(r.overview),
-      year: yearOf(r.release_date) ?? yearOf(r.first_air_date),
-      rating: rating && rating > 0 ? Math.round(rating * 10) / 10 : null,
-      lang: str(r.original_language) ?? undefined,
-    };
-    out.push({ id: `tmdb-${pillar}-${id}`, pillar, title, tags: [...tags], meta });
-  }
-  const candidates = out.slice(0, 20);
-  // Rotten Tomatoes gate: released titles with no Tomatometer are hidden. Upcoming titles (no release yet) pass.
   const today = new Date().toISOString().slice(0, 10);
-  const dates = new Map(rows.map((r) => [num(r.id), str(r.release_date) ?? str(r.first_air_date)]));
-  const checks = await Promise.all(candidates.map((c) => {
-    const date = dates.get(Number(c.id.split("-").pop()));
-    if (date && date > today) return true;
-    return hasRtScore(pillar === "movies" || pillar === "documentaries" ? "movies" : "shows", Number(c.id.split("-").pop()));
+  const perSource = await Promise.all(sourcesFor(pillar, section).map(async (src) => {
+    const [list, genres] = await Promise.all([tmdbGet(token, src.path, { ...extra, page: String(page) }), tmdbGet(token, src.genrePath)]);
+    const names = new Map<number, string>();
+    if (isObj(genres) && Array.isArray(genres.genres)) for (const g of genres.genres) if (isObj(g) && num(g.id) !== null && str(g.name)) names.set(g.id as number, (g.name as string).toLowerCase());
+    const rows = isObj(list) && Array.isArray(list.results) ? list.results.filter(isObj) : [];
+    const out: { item: MockItem; kind: "movies" | "shows"; date: string | null }[] = [];
+    for (const r of rows) {
+      const id = num(r.id), title = str(r.title) ?? str(r.name);
+      if (id === null || !title) continue;
+      // Popular titles only: niche entries with few votes produce the 0% matches.
+      const votes = num(r.vote_count);
+      if (votes !== null && votes < MIN_VOTES) continue;
+      if (!englishOriginal(pillar, r.original_language)) continue; // English-only rule
+      // Anime films live in the Anime tab only (animation genre plus Japanese original language).
+      if (pillar === "movies" && r.original_language === "ja" && Array.isArray(r.genre_ids) && r.genre_ids.includes(16)) continue;
+      // TV: East and Southeast Asian productions (anime, K-drama, etc.) are kept out of TV Shows.
+      if (pillar === "shows" && Array.isArray(r.origin_country) && r.origin_country.some((c) => typeof c === "string" && ASIAN_ORIGIN.has(c))) continue;
+      const tags = new Set<string>();
+      if (Array.isArray(r.genre_ids)) for (const gid of r.genre_ids) for (const t of GENRE_TAGS[names.get(gid as number) ?? ""] ?? []) tags.add(t);
+      const path = str(r.poster_path);
+      const rating = num(r.vote_average);
+      const meta: ItemMeta = {
+        source: "tmdb",
+        poster: path && POSTER.test(path) ? `https://image.tmdb.org/t/p/w342${path}` : null,
+        summary: str(r.overview),
+        year: yearOf(r.release_date) ?? yearOf(r.first_air_date),
+        rating: rating && rating > 0 ? Math.round(rating * 10) / 10 : null,
+        lang: str(r.original_language) ?? undefined,
+      };
+      const docSeries = pillar === "documentaries" && src.tv;
+      out.push({
+        item: { id: `tmdb-${pillar}-${docSeries ? "tv-" : ""}${id}`, pillar, title, tags: [...tags], meta },
+        kind: pillar === "movies" || (pillar === "documentaries" && !src.tv) ? "movies" : "shows",
+        date: str(r.release_date) ?? str(r.first_air_date),
+      });
+    }
+    return out.slice(0, 20);
   }));
-  return candidates.filter((_, i) => checks[i] === true);
+  const candidates = perSource.flat();
+  // Rotten Tomatoes gate: released titles with no Tomatometer are hidden. Upcoming titles (no release yet) pass.
+  const checks = await Promise.all(candidates.map((c) => {
+    if (c.date && c.date > today) return true;
+    return hasRtScore(c.kind, Number(c.item.id.split("-").pop()));
+  }));
+  return candidates.filter((_, i) => checks[i] === true).map((c) => c.item);
 }
 
 /** One title by TMDB id (`/movie/{id}` or `/tv/{id}`, detail responses carry `genres: [{id,name}]`), as a catalogue item. Null on any failure. */
