@@ -7,6 +7,8 @@ import { STORAGE, matchScore, type TasteVector } from "@/lib/onboardingEngine";
 import { SWIPE_STORAGE, adjustTaste, decide, queue, type SwipeAction, type SwipeEvent } from "@/lib/swipeEngine";
 import PreviewPlayer from "./PreviewPlayer";
 import NuvioButton from "./NuvioButton";
+import Credits from "./Credits";
+import ReviewScoreBar from "./ReviewScoreBar";
 import { useMeta } from "@/lib/media/useMeta";
 import type { PillarId } from "@/lib/pillars";
 
@@ -83,7 +85,8 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
   if (loading) return <p className="text-[var(--muted)]">Loading titles.</p>;
   if (!top) return <p className="text-[var(--muted)]">{busy ? "Loading a fresh series of titles." : "You have been through every title we could find here. New ones will appear as sources update."}</p>;
 
-  return (
+  const wide = pillar === "movies" || pillar === "shows";
+  const deckEl = (
     <div>
       <div className="relative mx-auto h-[26rem] max-w-[17.5rem] touch-none select-none">
         {deck[2] && <div aria-hidden className="absolute inset-0 translate-y-4 scale-90 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] opacity-40" />}
@@ -100,6 +103,35 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
       <p className="mt-3 text-center text-sm text-[var(--muted)]">Drag the card, or use the arrow keys: right to like, left to pass, up for a preview.</p>
       {previewing && <PreviewPlayer item={top} onClose={() => setPreviewing(false)} />}
     </div>
+  );
+  if (!wide) return deckEl;
+  return (
+    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_17.5rem_minmax(0,1fr)] lg:items-start lg:gap-8">
+      <SidePanel key={`s${top.id}`} side="summary" item={top} />
+      {deckEl}
+      <SidePanel key={`c${top.id}`} side="credits" item={top} />
+    </div>
+  );
+}
+
+/** Wide screens only: summary left of the poster; credits and review scores right. */
+function SidePanel({ side, item }: { side: "summary" | "credits"; item: MockItem }) {
+  const meta = useMeta(item.pillar, item.title, true, item.meta as never);
+  if (side === "summary") {
+    return (
+      <aside className="hidden lg:block lg:pt-2" aria-label={`Summary of ${item.title}`}>
+        <h3 className="mb-2 text-sm font-medium text-[var(--muted)]">Summary{meta?.year ? ` · ${meta.year}` : ""}</h3>
+        <p className="text-base leading-relaxed">{meta === null ? "Loading." : meta.summary ?? "No summary available for this title."}</p>
+      </aside>
+    );
+  }
+  return (
+    <aside className="hidden lg:block lg:pt-2" aria-label={`Credits and scores for ${item.title}`}>
+      <h3 className="mb-2 text-sm font-medium text-[var(--muted)]">Scores</h3>
+      <ReviewScoreBar item={{ ...item, meta: (item.meta ?? meta ?? undefined) as never }} />
+      <h3 className="mb-1 mt-5 text-sm font-medium text-[var(--muted)]">Cast and crew</h3>
+      <Credits pillar={item.pillar} title={item.title} id={item.id} />
+    </aside>
   );
 }
 
