@@ -13,6 +13,7 @@ export function recommend(items: MockItem[], taste: TasteVector, events: SwipeEv
   const scored = items
     .filter((i) => !seen.has(i.id))
     .map((item) => ({ item, score: matchScore(taste, item) }))
+    .filter((x) => x.score > 0) // recommended titles must share a liked tag: never 0%
     .sort((a, b) => b.score - a.score || a.item.title.localeCompare(b.item.title));
   const top = scored.slice(0, n);
   // Every 5th slot is an exploration pick from further down the ranking, so the row does not collapse onto one taste.

@@ -70,13 +70,13 @@ export function buildTaste(picks: Record<PillarId, string[]>, extra: MockItem[] 
   return v;
 }
 
-/** Integer 0-100 match: the average of how much you like each of the item's tags, relative to your strongest tag. Pure. */
+/** Integer 0-100 match. Denominator: your strongest liked tags (top 5 by score). Numerator: the liked weight of the item's tags, so a title sharing most of your strongest tags scores high. Zero only when it shares no liked tag; any overlap shows at least 1. Pure. */
 export function matchScore(taste: TasteVector, item: Pick<MockItem, "tags">): number {
-  const tags = [...new Set(item.tags)];
-  const top = Math.max(0, ...Object.values(taste));
-  if (tags.length === 0 || top <= 0) return 0;
-  const avg = tags.reduce((s, t) => s + (taste[t] ?? 0), 0) / tags.length;
-  return Math.max(0, Math.min(100, Math.round((100 * avg) / top)));
+  const liked = Object.entries(taste).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+  const top5 = liked.slice(0, 5).reduce((n, [, v]) => n + v, 0);
+  const shared = [...new Set(item.tags)].reduce((n, t) => n + Math.max(0, taste[t] ?? 0), 0);
+  if (shared <= 0 || top5 <= 0) return 0;
+  return Math.max(1, Math.min(100, Math.round((100 * shared) / top5)));
 }
 
 export const STORAGE = { state: "fs-onboarding", taste: "fs-taste" } as const;
