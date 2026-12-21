@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { previewKind } from "@/lib/preview/previewSource";
 import { useMeta } from "@/lib/media/useMeta";
 import type { PreviewSource } from "@/lib/media/preview";
@@ -16,6 +16,9 @@ const label = { trailer: "Trailer", track: "Track preview", excerpt: "Summary", 
 export default function PreviewPlayer({ item, onClose }: { item: MockItem; onClose: () => void }) {
   const meta = useMeta(item.pillar, item.title, true, item.meta as never);
   const [src, setSrc] = useState<PreviewSource | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+  // The panel opens under the deck, often below the visible screen: bring it into view.
+  useEffect(() => { root.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }, [item.id]);
   useEffect(() => {
     let live = true;
     setSrc(null);
@@ -29,7 +32,7 @@ export default function PreviewPlayer({ item, onClose }: { item: MockItem; onClo
   const kind = src?.kind === "none" ? "excerpt" : previewKind[item.pillar];
   const facts = [meta?.year, meta?.rating ? `${meta.rating}/10` : null].filter(Boolean).join("  ·  ");
   return (
-    <div role="dialog" aria-label={`${label[kind]} for ${item.title}`} className="mt-4 overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)]">
+    <div ref={root} role="dialog" aria-label={`${label[kind]} for ${item.title}`} className="mt-4 overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)]">
       {src?.kind === "youtube" && (
         <YouTubePlayer id={src.id} title={`Trailer for ${item.title}`} />
       )}
