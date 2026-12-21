@@ -9,6 +9,12 @@ const key = (raw = process.env.NUVIO_TOKEN_KEY): Buffer => {
   return b;
 };
 export const vaultConfigured = () => { try { key(); return true; } catch { return false; } };
+/** Why the vault is unusable, for the UI. Never includes the key itself. Null when fine. */
+export function vaultProblem(): string | null {
+  if (!process.env.NUVIO_TOKEN_KEY) return "NUVIO_TOKEN_KEY is not set for this deployment. Add it in Vercel for Production, then redeploy.";
+  if (!vaultConfigured()) return "NUVIO_TOKEN_KEY is set but is not 64 hex characters (32 bytes). Replace it with the output of openssl rand -hex 32, then redeploy.";
+  return null;
+}
 
 export function seal(t: Tokens, k = key()): { enc: string; iv: string; tag: string } {
   const iv = randomBytes(12);

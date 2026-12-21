@@ -4,7 +4,7 @@ import { currentUser } from "@/lib/server/auth";
 import { allow, ip } from "@/lib/server/rateLimit";
 import { NUVIO_BASE, headers, parseSession } from "@/lib/sync/nuvio/contract";
 import { deleteLink, loadLink, saveLink } from "@/lib/sync/nuvio/client";
-import { vaultConfigured } from "@/lib/sync/nuvio/vault";
+import { vaultConfigured, vaultProblem } from "@/lib/sync/nuvio/vault";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -16,11 +16,15 @@ async function who() {
   return u ? { u } : { err: no("sign in required", 401) };
 }
 
-/** Status only. Never returns tokens. */
+/** Status only. Never returns tokens. Always 200 so the panel can show why it is not ready. */
 export async function GET() {
-  const w = await who(); if (w.err) return w.err;
-  const link = vaultConfigured() ? await loadLink(w.u!.id).catch(() => null) : null;
-  return NextResponse.json({ available: vaultConfigured(), connected: Boolean(link) }, { headers: { "Cache-Control": "no-store" } });
+  const json = (body: object) => NextResponse.json(body, { headers: { "Cache-Control": "no-store" } });
+  if (!dbConfigured()) return json({ available: false, connected: false, reason: "Accounts are not set up on this site (database missing)." });
+  const u = await currentUser().catch(() => null);
+  const problem = vaultProblem();
+  if (!u) return json({ available: !problem, connected: false, reason: problem ?? "Sign in to FlowState first, then connect Nuvio." });
+  const link = vaultConfigured() ? await loadLink(u.id).catch(() => null) : null;
+  return json({ available: !problem, connected: Boolean(link), reason: problem });
 }
 
 /** Test connection, then store encrypted. Body: { session } (pasted JSON) or { access, refresh }. */
