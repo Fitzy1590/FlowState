@@ -48,17 +48,21 @@ function artistOf(artistId: unknown, artist: string, album: MockItem | null, gen
   return { id: `itunes-artist-${artistId}`, pillar: "music", title: artist, tags: album.tags, meta };
 }
 
+/** Compilations and playlist-style entries are not artists, so they never reach the Music list. */
+const NOT_AN_ARTIST = /^various artists$|playlist|compilation|^various$/i;
+
 async function chart(doFetch: typeof fetch): Promise<MockItem[]> {
   const j = await getJson(doFetch, CHART, 6000);
   const rows = isObj(j) && isObj(j.feed) && Array.isArray(j.feed.results) ? j.feed.results.filter(isObj) : [];
   return rows.flatMap((r) => {
     const id = str(r.id), name = str(r.name), artist = str(r.artistName);
-    if (!id || !name || !artist) return [];
+    if (!id || !name || !artist || NOT_AN_ARTIST.test(artist)) return [];
     const genres = Array.isArray(r.genres) ? r.genres.filter(isObj).map((g) => str(g.name)).filter(Boolean) : [];
     const genre = (genres.find((g) => g !== "Music") as string) ?? null;
     const it = toItem(id, name, artist, r.artworkUrl100, genre, r.releaseDate);
+    // Music lists show artists only: the album is used for the artist's art and tags, not as its own card.
     const ar = artistOf(r.artistId, artist, it, genre);
-    return it ? (ar ? [it, ar] : [it]) : [];
+    return ar ? [ar] : [];
   });
 }
 
@@ -69,6 +73,7 @@ async function search(doFetch: typeof fetch, term: string): Promise<MockItem[]> 
   return rows.flatMap((r) => {
     const id = r.collectionId, name = str(r.collectionName), artist = str(r.artistName);
     if (typeof id !== "number" || !name || !artist) return [];
+    if (NOT_AN_ARTIST.test(artist)) return [];
     const it = toItem(String(id), name, artist, r.artworkUrl100, str(r.primaryGenreName), r.releaseDate);
     const ar = artistOf(r.artistId, artist, it, str(r.primaryGenreName));
     return it ? (ar ? [it, ar] : [it]) : [];
