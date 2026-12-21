@@ -5,7 +5,11 @@ import { db } from "./db";
 // Least scope: top artists/tracks (read), library read (saved albums/tracks), library modify (Save to Spotify).
 export const SCOPES = "user-top-read user-library-read user-library-modify";
 export const spotifyConfigured = () => Boolean(process.env.SPOTIFY_CLIENT_ID);
-export const redirectUri = (req: Request) => process.env.SPOTIFY_REDIRECT_URI ?? `${new URL(req.url).origin}/api/spotify/callback`;
+/** Fixed SPOTIFY_REDIRECT_URI wins; on Vercel production the stable production host is used; otherwise the request origin. Must match the Spotify dashboard exactly. */
+export const redirectUri = (req: Request) => {
+  const prod = process.env.VERCEL_ENV === "production" ? process.env.VERCEL_PROJECT_PRODUCTION_URL : "";
+  return process.env.SPOTIFY_REDIRECT_URI ?? `${prod ? `https://${prod}` : new URL(req.url).origin}/api/spotify/callback`;
+};
 
 export const pkceChallenge = (verifier: string) => createHash("sha256").update(verifier).digest("base64url");
 export const newVerifier = () => randomBytes(48).toString("base64url");

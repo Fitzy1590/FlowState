@@ -4,7 +4,7 @@ import { STORAGE, type TasteVector } from "@/lib/onboardingEngine";
 import { seedTaste } from "@/lib/spotifyTaste";
 import { TASTE_EVENT } from "@/lib/reactions";
 
-type Status = { enabled: boolean; signedIn: boolean; connected: boolean };
+type Status = { enabled: boolean; signedIn: boolean; connected: boolean; redirectUri?: string };
 const NOTE: Record<string, string> = {
   connected: "Spotify connected.", denied: "Spotify access was declined.", error: "Spotify connection failed. Try again.",
   signin: "Sign in to FlowState first, then connect Spotify.", unconfigured: "Spotify is not set up on this site yet.",
@@ -57,6 +57,7 @@ export default function SpotifyPanel() {
           <button disabled={busy} onClick={disconnect} className={btn}>Disconnect</button>
         </>}
       </div>
+      {s.signedIn && !s.connected && s.redirectUri && <p className="mt-3 text-xs text-[var(--muted)]">If Spotify says &quot;redirect_uri: Not matching configuration&quot;, add exactly this Redirect URI in your Spotify app settings: <code className="font-metric break-all text-[var(--text)]">{s.redirectUri}</code></p>}
       {msg && <p role="status" className="mt-3 text-sm">{msg}</p>}
     </div>
   );

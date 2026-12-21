@@ -60,3 +60,4 @@ Legend: [ ] not started, [~] scaffolded only, [x] done
 - Match score: profile now accumulates per-tag scores (no per-swipe renormalise, dislikes can go negative) and is rebuilt once from full history (`fs-taste-v2`). Score = average of the item's tag scores relative to your strongest tag. Trailer panel now spans the full width (capped at max-w-4xl) on wide screens.
 - Preview panel only auto-scrolls on narrow screens when off-screen. Music tags now include the raw iTunes genre so scores vary.
 - Add to Nuvio button is always visible on Movies/TV; when not connected it explains what is missing (sign-in, NUVIO_TOKEN_KEY, or connect).
+- Spotify redirect URI is deterministic (SPOTIFY_REDIRECT_URI, else Vercel production host, else request origin) and shown in the Spotify panel.
