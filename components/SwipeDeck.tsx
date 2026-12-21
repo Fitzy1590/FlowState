@@ -9,6 +9,7 @@ import PreviewPlayer from "./PreviewPlayer";
 import NuvioButton from "./NuvioButton";
 import Credits from "./Credits";
 import ReviewScoreBar from "./ReviewScoreBar";
+import RtCard from "./RtCard";
 import { useMeta } from "@/lib/media/useMeta";
 import type { PillarId } from "@/lib/pillars";
 
@@ -147,6 +148,7 @@ function SidePanel({ side, item }: { side: "summary" | "credits"; item: MockItem
   return (
     <aside className="hidden lg:block lg:pt-2" aria-label={`Credits and scores for ${item.title}`}>
       <h3 className="mb-2 text-sm font-medium text-[var(--muted)]">Scores</h3>
+      <RtCard item={{ ...item, meta: (item.meta ?? meta ?? undefined) as never }} />
       <ReviewScoreBar item={{ ...item, meta: (item.meta ?? meta ?? undefined) as never }} />
       <h3 className="mb-1 mt-5 text-sm font-medium text-[var(--muted)]">Cast and crew</h3>
       <Credits pillar={item.pillar} title={item.title} id={item.id} />
