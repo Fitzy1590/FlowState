@@ -12,7 +12,10 @@ export const dynamic = "force-dynamic";
 const no = (error: string, status: number) => NextResponse.json({ error }, { status, headers: { "Cache-Control": "no-store" } });
 
 /** Reads the whole Nuvio library (from event 0, the stored cursor is not touched) and resolves up to 40 TMDB titles with genres, so the client can seed taste. */
-export async function POST() {
+export async function POST(req: Request) {
+  // Client sends ids it already has a reaction for, so the 40-title cap goes to titles that are new to the profile.
+  const body = (await req.json().catch(() => null)) as { exclude?: unknown } | null;
+  const exclude = new Set(Array.isArray(body?.exclude) ? body!.exclude.filter((x): x is string => typeof x === "string").slice(0, 5000) : []);
   if (!dbConfigured()) return no("accounts not configured", 503);
   const token = process.env.TMDB_READ_TOKEN;
   if (!token) return no("TMDB not configured", 503);
@@ -32,13 +35,14 @@ export async function POST() {
     const wanted = [...state.values()]
       .map((i) => ({ m: /^tmdb:(\d{1,9})$/.exec(i.content_id), t: i.content_type }))
       .flatMap((x) => (x.m ? [{ id: Number(x.m[1]), pillar: x.t === "movie" ? ("movies" as const) : ("shows" as const) }] : []))
-      .slice(0, 40);
+      .filter((w) => !exclude.has(`tmdb-${w.pillar}-${w.id}`))
+      .slice(0, 60);
     const items: MockItem[] = [];
     for (let i = 0; i < wanted.length; i += 8) {
       const got = await Promise.all(wanted.slice(i, i + 8).map((w) => tmdbItem(token, w.pillar, w.id)));
       items.push(...got.filter((x): x is MockItem => !!x));
     }
-    return NextResponse.json({ items, total: state.size }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ items, total: state.size, pending: wanted.length }, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     if (e instanceof NuvioError) return no(e.message, e.status === 401 ? 401 : e.status === 429 ? 429 : 502);
     return no("Nuvio import failed", 502);

@@ -40,7 +40,8 @@ export default function NuvioPanel() {
   }
   async function importLibrary() {
     setBusy(true); setMsg("");
-    const r = await fetch("/api/nuvio/import", { method: "POST" });
+    const seen = (JSON.parse(localStorage.getItem("fs-swipes") ?? "[]") as { itemId: string }[]).map((e) => e.itemId);
+    const r = await fetch("/api/nuvio/import", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ exclude: seen }) });
     const j = (await r.json().catch(() => ({}))) as { error?: string; items?: MockItem[]; total?: number };
     setBusy(false);
     if (!r.ok || !j.items) { setMsg(j.error ?? "Import failed."); return; }
