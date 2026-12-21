@@ -42,11 +42,13 @@ export async function openCriticScore(key: string, title: string, doFetch: typeo
 
 export async function findScores(pillar: PillarId, title: string, year: number | null, env: Record<string, string | undefined> = process.env, doFetch: typeof fetch = fetch, tmdbId: number | null = null): Promise<Score[]> {
   try {
-    if ((pillar === "movies" || pillar === "shows") && env.MDBLIST_API_KEY && tmdbId) {
-      const m = await mdblistScores(env.MDBLIST_API_KEY, pillar, tmdbId, doFetch);
+    // Anime is TV (TMDB tv endpoints), so it uses the shows path.
+    const sp = pillar === "anime" ? "shows" : pillar;
+    if ((sp === "movies" || sp === "shows") && env.MDBLIST_API_KEY && tmdbId) {
+      const m = await mdblistScores(env.MDBLIST_API_KEY, sp, tmdbId, doFetch);
       if (m.length) return m;
     }
-    if ((pillar === "movies" || pillar === "shows") && env.OMDB_API_KEY) return await omdbScores(env.OMDB_API_KEY, pillar, title, year, doFetch);
+    if ((sp === "movies" || sp === "shows") && env.OMDB_API_KEY) return await omdbScores(env.OMDB_API_KEY, sp, title, year, doFetch);
     if (pillar === "games") {
       const out: Score[] = [];
       const [igdb, oc] = await Promise.all([

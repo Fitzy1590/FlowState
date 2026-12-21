@@ -18,6 +18,7 @@ const ABC: Src = { name: "Audiobooks.com", url: (t) => `https://www.audiobooks.c
 export const reviewSources: Record<PillarId, Src[]> = {
   movies: [RT, IMDB, LB],
   shows: [RT, IMDB, LB],
+  anime: [RT, IMDB],
   music: [],
   games: [OC, MC, STEAM],
   books: [GR, SG],

@@ -8,11 +8,18 @@ export type SectionName = "Trending" | "Popular" | "Best";
 // as sidebar entries), so paths follow the documented /3/{trending|movie|tv}/... scheme and results are parsed
 // defensively. genre_ids on list results is assumed, and tags are empty when it is absent.
 const API = "https://api.themoviedb.org/3";
-const TMDB_PATH: Record<"movies" | "shows", Record<SectionName, string>> = {
+// Anime: TV discover, animation genre (16), Japanese origin. Vote and popularity floors keep niche titles out.
+const TMDB_PATH: Record<"movies" | "shows" | "anime", Record<SectionName, string>> = {
   movies: { Trending: "/trending/movie/week", Popular: "/movie/popular", Best: "/movie/top_rated" },
   shows: { Trending: "/trending/tv/week", Popular: "/tv/popular", Best: "/tv/top_rated" },
+  anime: { Trending: "/discover/tv", Popular: "/discover/tv", Best: "/discover/tv" },
 };
-const GENRE_PATH = { movies: "/genre/movie/list", shows: "/genre/tv/list" } as const;
+const ANIME_PARAMS: Record<SectionName, Record<string, string>> = {
+  Trending: { with_genres: "16", with_origin_country: "JP", "vote_count.gte": "100", "popularity.gte": "15", sort_by: "popularity.desc" },
+  Popular: { with_genres: "16", with_origin_country: "JP", "vote_count.gte": "100", sort_by: "vote_count.desc" },
+  Best: { with_genres: "16", with_origin_country: "JP", "vote_count.gte": "300", sort_by: "vote_average.desc" },
+};
+const GENRE_PATH = { movies: "/genre/movie/list", shows: "/genre/tv/list", anime: "/genre/tv/list" } as const;
 const POSTER = /^\/[\w.-]+\.(jpg|jpeg|png|webp)$/i;
 const MIN_VOTES = 100;
 const ASIAN_ORIGIN = new Set(["JP", "KR", "CN", "TW", "HK", "TH", "PH", "VN", "ID", "MY", "SG"]);
@@ -30,8 +37,9 @@ async function tmdbGet(token: string, path: string, params: Record<string, strin
   return getJson(fetch, `${API}${path}?${new URLSearchParams({ language: "en-US", ...params })}`, 6000, { Authorization: `Bearer ${token}` });
 }
 
-export async function tmdbSection(token: string, pillar: "movies" | "shows", section: SectionName, page = 1): Promise<MockItem[]> {
-  const [list, genres] = await Promise.all([tmdbGet(token, TMDB_PATH[pillar][section], { page: String(page) }), tmdbGet(token, GENRE_PATH[pillar])]);
+export async function tmdbSection(token: string, pillar: "movies" | "shows" | "anime", section: SectionName, page = 1): Promise<MockItem[]> {
+  const extra = pillar === "anime" ? ANIME_PARAMS[section] : {};
+  const [list, genres] = await Promise.all([tmdbGet(token, TMDB_PATH[pillar][section], { ...extra, page: String(page) }), tmdbGet(token, GENRE_PATH[pillar])]);
   const names = new Map<number, string>();
   if (isObj(genres) && Array.isArray(genres.genres)) for (const g of genres.genres) if (isObj(g) && num(g.id) !== null && str(g.name)) names.set(g.id as number, (g.name as string).toLowerCase());
   const rows = isObj(list) && Array.isArray(list.results) ? list.results.filter(isObj) : [];
