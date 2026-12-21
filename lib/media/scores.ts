@@ -1,6 +1,7 @@
 import type { PillarId } from "../pillars";
 import { createIgdbProvider } from "./igdb";
 import { getJson, isObj, norm, str } from "./shared";
+import { mdblistScores } from "./mdblist";
 
 export type Score = { name: string; value: string };
 
@@ -39,8 +40,12 @@ export async function openCriticScore(key: string, title: string, doFetch: typeo
   return v && v > 0 ? { name: "OpenCritic", value: `${v}/100` } : null;
 }
 
-export async function findScores(pillar: PillarId, title: string, year: number | null, env: Record<string, string | undefined> = process.env, doFetch: typeof fetch = fetch): Promise<Score[]> {
+export async function findScores(pillar: PillarId, title: string, year: number | null, env: Record<string, string | undefined> = process.env, doFetch: typeof fetch = fetch, tmdbId: number | null = null): Promise<Score[]> {
   try {
+    if ((pillar === "movies" || pillar === "shows") && env.MDBLIST_API_KEY && tmdbId) {
+      const m = await mdblistScores(env.MDBLIST_API_KEY, pillar, tmdbId, doFetch);
+      if (m.length) return m;
+    }
     if ((pillar === "movies" || pillar === "shows") && env.OMDB_API_KEY) return await omdbScores(env.OMDB_API_KEY, pillar, title, year, doFetch);
     if (pillar === "games") {
       const out: Score[] = [];
