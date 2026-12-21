@@ -5,7 +5,7 @@ import { likeMany } from "@/lib/reactions";
 import type { MockItem } from "@/lib/mockCatalog";
 
 export const NUVIO_EVENT = "fs-nuvio-change";
-type Status = { available: boolean; connected: boolean } | null;
+type Status = { available: boolean; connected: boolean; reason?: string | null } | null;
 let cached: Promise<Status> | null = null;
 export const nuvioStatus = (force = false): Promise<Status> => {
   if (force || !cached) cached = fetch("/api/nuvio/connect").then((r) => (r.ok ? (r.json() as Promise<Status>) : null)).catch(() => null);
@@ -28,7 +28,7 @@ export default function NuvioPanel() {
   const [text, setText] = useState("");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
-  if (!st?.available) return null;
+  if (!st) return <details className="mt-6 text-xs"><summary className="min-h-11 cursor-pointer py-3 text-[var(--text)]">Nuvio</summary><p className="text-[var(--muted)]">Could not check Nuvio status. Reload the page.</p></details>;
   const change = () => window.dispatchEvent(new Event(NUVIO_EVENT));
   async function connect(e: React.FormEvent) {
     e.preventDefault(); setBusy(true); setMsg("");
@@ -50,9 +50,11 @@ export default function NuvioPanel() {
   }
   async function disconnect() { await fetch("/api/nuvio/connect", { method: "DELETE" }); change(); }
   const box = "min-h-11 w-full rounded-[var(--radius)] border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--text)]";
+  if (!st.available) return <details className="mt-6 text-xs"><summary className="min-h-11 cursor-pointer py-3 text-[var(--text)]">Nuvio (not ready)</summary><p className="text-[var(--muted)]">{st.reason ?? "Nuvio is not set up on this site."}</p></details>;
   return (
     <details className="mt-6 text-xs">
-      <summary className="min-h-11 cursor-pointer py-3 text-[var(--text)]">Nuvio {st.connected ? "(connected)" : ""}</summary>
+      <summary className="min-h-11 cursor-pointer py-3 text-[var(--text)]">Nuvio {st.connected ? "(connected)" : st.reason ? "(sign in to connect)" : ""}</summary>
+      {!st.connected && st.reason && <p className="mb-2 text-[var(--muted)]">{st.reason}</p>}
       {st.connected ? (
         <div className="space-y-2">
           <p className="text-[var(--muted)]">Connected. Use “Add to Nuvio” on any movie or show.</p>

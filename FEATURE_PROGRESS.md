@@ -61,3 +61,4 @@ Legend: [ ] not started, [~] scaffolded only, [x] done
 - Preview panel only auto-scrolls on narrow screens when off-screen. Music tags now include the raw iTunes genre so scores vary.
 - Add to Nuvio button is always visible on Movies/TV; when not connected it explains what is missing (sign-in, NUVIO_TOKEN_KEY, or connect).
 - Spotify redirect URI is deterministic (SPOTIFY_REDIRECT_URI, else Vercel production host, else request origin) and shown in the Spotify panel.
+- Nuvio panel always shows in sidebar. When not ready it states why (key missing, key not 64 hex, DB missing, or sign in). Status route always returns 200.
