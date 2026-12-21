@@ -14,7 +14,7 @@ import { useMeta } from "@/lib/media/useMeta";
 import type { PillarId } from "@/lib/pillars";
 
 const spring = { type: "spring", stiffness: 400, damping: 30 } as const;
-const round = "flex h-12 w-12 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] transition-transform active:scale-95 disabled:opacity-40";
+const round = "flex h-12 w-12 items-center justify-center rounded-full border border-[var(--muted)] bg-[var(--surface)] transition-transform active:scale-95 disabled:opacity-40";
 
 function Icon({ d }: { d: string }) {
   return (<svg aria-hidden="true" viewBox="0 0 20 20" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>);
@@ -89,6 +89,7 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.target instanceof HTMLElement && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+      if (previewing && e.key !== "Escape") return;
       if (e.key === "ArrowRight") commit("like");
       else if (e.key === "ArrowLeft") commit("pass");
       else if (e.key === "ArrowUp") commit("preview");
@@ -105,7 +106,7 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
   const wide = pillar === "movies" || pillar === "shows";
   const deckEl = (
     <div>
-      <div className="relative mx-auto h-[26rem] max-w-[17.5rem] touch-none select-none">
+      <div className="relative mx-auto h-[26rem] max-w-[17.5rem] touch-pan-y select-none">
         {deck[2] && <div aria-hidden className="absolute inset-0 translate-y-4 scale-90 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] opacity-40" />}
         {deck[1] && <div aria-hidden className="absolute inset-0 translate-y-2 scale-95 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] opacity-70" />}
         <Card key={top.id} pillar={top.pillar} title={top.title} tags={top.tags} meta={top.meta} score={matchScore(taste, top)} onRelease={commit} />

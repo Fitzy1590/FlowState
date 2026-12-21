@@ -48,10 +48,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <NuvioPanel />
       </aside>
       <div className="fs-main min-w-0">
-        <main className="p-6">{children}</main>
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-[var(--radius)] focus:bg-[var(--accent)] focus:px-3 focus:py-2 focus:text-[var(--bg)]">Skip to content</a>
+        <main id="main" className="p-6">{children}</main>
         <footer className="mx-6 mt-4 border-t border-[var(--border)] py-6 text-xs leading-relaxed text-[var(--muted)]">
           <p className="mb-1 font-medium text-[var(--text)]">FlowState</p>
-          <p>Recommendations for movies, shows, music, games, books and audiobooks in one place. Catalogue ranking is sample data for now.</p>
+          <p>Recommendations for movies, shows, music, games, books and audiobooks in one place.</p>
           <p className="mt-2">Art and summaries: TMDB (this product uses the TMDB API but is not endorsed or certified by TMDB), IGDB, Spotify, Apple iTunes Search and Google Books.</p>
         </footer>
       </div>
