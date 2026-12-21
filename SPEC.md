@@ -94,3 +94,10 @@ Fallback: PR 19 Trakt watchlist route.
 - OPEN: Nuvio mapping for anime is unknown. `nuvioType` returns null for anime, so Add to Nuvio is hidden there. Verify Nuvio's content type for anime before enabling.
 - OPEN: TMDB `/discover/tv` params (`with_genres=16`, `with_origin_country=JP`, `vote_count.gte`, `popularity.gte`) are UNVERIFIED live.
 - OPEN: RT gate cache is in memory (resets on cold start) and capped at 800 MDBList checks a day. Move to a persistent store (Prisma table) if daily checks hit the cap.
+
+## Rule: English-only (hard, from Luke 2026-12-21)
+Non-English titles are removed from every section: movies, TV, music, books, audiobooks, games.
+- Exception: the Anime tab keeps Japanese-original titles (original_language `ja`). Luke has not decided whether dubbed English is needed here.
+- TMDB: `original_language` must be `en` (`lib/media/catalog.ts`). Google Books: `langRestrict=en`. iTunes music and audiobooks: non-Latin script titles dropped (`lib/media/language.ts`). No documented language field exists there, so Latin-script foreign titles can still appear: OPEN.
+- Games (IGDB): no language filter yet. OPEN.
+- Shelves and the local cache are filtered by the same rule when titles are shown: OPEN (not yet done).

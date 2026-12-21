@@ -94,3 +94,14 @@ test("scores: MDBList maps Tomatometer, Popcornmeter and IMDb; falls back to OMD
   const omdb = async (u: string | URL | Request) => (String(u).includes("omdbapi") ? j({ Response: "True", Ratings: [{ Source: "Rotten Tomatoes", Value: "93%" }] }) : j({ ratings: [] }));
   assert.deepEqual(await findScores("movies", "Heat", 1995, { MDBLIST_API_KEY: "k", OMDB_API_KEY: "o" }, omdb as typeof fetch, 949), [{ name: "Rotten Tomatoes", value: "93%" }]);
 });
+
+test("English-only: non-Latin script music is dropped; anime keeps Japanese original", async () => {
+  const { isLatinScript, englishOriginal } = await import("../lib/media/language");
+  assert.equal(isLatinScript("Beyoncé - Halo"), true);
+  assert.equal(isLatinScript("米津玄師 - Lemon"), false);
+  assert.equal(isLatinScript("Кино - Группа крови"), false);
+  assert.equal(englishOriginal("movies", "en"), true);
+  assert.equal(englishOriginal("movies", "fr"), false);
+  assert.equal(englishOriginal("anime", "ja"), true);
+  assert.equal(englishOriginal("anime", "en"), false);
+});
