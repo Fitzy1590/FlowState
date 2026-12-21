@@ -89,3 +89,7 @@ Fallback: PR 19 Trakt watchlist route.
 - OPEN: MDBList `/tmdb/show/{id}` response not verified live (movies verified). Rotten Tomatoes Tomatometer and Popcornmeter values come from MDBList's `tomatoes` and `popcorn` ratings.
 - OPEN: whether Rotten Tomatoes numbers relayed through MDBList or OMDb may be shown in a commercial product is UNVERIFIED. OMDb content is CC BY-NC 4.0. Check MDBList and Rotten Tomatoes terms before launch.
 - OPEN: MDBList free-tier limit: response header showed `X-RateLimit-Limit: 1000`. Daily cap applies per key; 24h cache keeps calls low.
+
+## Open items (Anime, 2026-12-21)
+- OPEN: Nuvio mapping for anime is unknown. `nuvioType` returns null for anime, so Add to Nuvio is hidden there. Verify Nuvio's content type for anime before enabling.
+- OPEN: TMDB `/discover/tv` params (`with_genres=16`, `with_origin_country=JP`, `vote_count.gte`, `popularity.gte`) are UNVERIFIED live.

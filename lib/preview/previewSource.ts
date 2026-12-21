@@ -6,7 +6,7 @@ export type PreviewKind = "trailer" | "track" | "excerpt" | "narration";
 export type Preview = { kind: PreviewKind; url: string | null; seconds: number };
 
 export const previewKind: Record<PillarId, PreviewKind> = {
-  movies: "trailer", shows: "trailer", music: "track", games: "trailer", books: "excerpt", audiobooks: "narration",
+  movies: "trailer", shows: "trailer", anime: "trailer", music: "track", games: "trailer", books: "excerpt", audiobooks: "narration",
 };
 
 /** Implementations return provider-supplied URLs only. No ripping, no re-hosting. */

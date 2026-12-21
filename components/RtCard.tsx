@@ -6,7 +6,7 @@ import type { MockItem } from "@/lib/mockCatalog";
 /** Rotten Tomatoes-style card. Tomatometer and Popcornmeter come from MDBList when its key is set, else OMDb (Tomatometer only). Missing values show as unavailable with a link-out. */
 export default function RtCard({ item }: { item: Pick<MockItem, "id" | "pillar" | "title" | "meta"> }) {
   const scores = useScores(item.pillar, item.title, item.meta?.year ?? null, true, tmdbIdOf(item.id));
-  if (item.pillar !== "movies" && item.pillar !== "shows") return null;
+  if (item.pillar !== "movies" && item.pillar !== "shows" && item.pillar !== "anime") return null;
   const find = (name: string) => scores?.find((s) => s.name === name)?.value ?? null;
   const tomato = find("Rotten Tomatoes");
   const popcorn = find("Popcornmeter");
