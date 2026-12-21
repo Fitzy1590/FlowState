@@ -40,3 +40,24 @@ export function toggleReaction(item: Pick<MockItem, "id" | "tags">, want: "like"
   window.dispatchEvent(new Event(TASTE_EVENT));
   return next;
 }
+
+/** Record many likes at once (library imports). Skips items already reacted to. Starts a profile when none exists. */
+export function likeMany(items: Pick<MockItem, "id" | "tags">[]): number {
+  let taste = read<TasteVector | null>(STORAGE.taste, null) ?? {};
+  const events = read<SwipeEvent[]>(SWIPE_STORAGE, []);
+  const done = new Set(events.map((e) => e.itemId));
+  let n = 0;
+  for (const it of items) {
+    if (done.has(it.id) || it.tags.length === 0) continue;
+    taste = adjustTaste(taste, it.tags, "like");
+    events.push({ itemId: it.id, action: "like", ts: Date.now() });
+    done.add(it.id);
+    n++;
+  }
+  if (n) {
+    localStorage.setItem(STORAGE.taste, JSON.stringify(taste));
+    localStorage.setItem(SWIPE_STORAGE, JSON.stringify(events));
+    window.dispatchEvent(new Event(TASTE_EVENT));
+  }
+  return n;
+}
