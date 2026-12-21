@@ -1,6 +1,7 @@
 import type { PillarId } from "../pillars";
 import type { ItemMeta, MockItem } from "../mockCatalog";
 import { getJson, isObj, num, str, yearOf } from "./shared";
+import { hasRtScore } from "./rtGate";
 
 export type SectionName = "Trending" | "Popular" | "Best";
 
@@ -50,6 +51,8 @@ export async function tmdbSection(token: string, pillar: "movies" | "shows" | "a
     // Popular titles only: niche entries with few votes produce the 0% matches.
     const votes = num(r.vote_count);
     if (votes !== null && votes < MIN_VOTES) continue;
+    // Anime films live in the Anime tab only (animation genre plus Japanese original language).
+    if (pillar === "movies" && r.original_language === "ja" && Array.isArray(r.genre_ids) && r.genre_ids.includes(16)) continue;
     // TV: East and Southeast Asian productions (anime, K-drama, etc.) are kept out of TV Shows.
     if (pillar === "shows" && Array.isArray(r.origin_country) && r.origin_country.some((c) => typeof c === "string" && ASIAN_ORIGIN.has(c))) continue;
     const tags = new Set<string>();
@@ -65,7 +68,16 @@ export async function tmdbSection(token: string, pillar: "movies" | "shows" | "a
     };
     out.push({ id: `tmdb-${pillar}-${id}`, pillar, title, tags: [...tags], meta });
   }
-  return out.slice(0, 20);
+  const candidates = out.slice(0, 20);
+  // Rotten Tomatoes gate: released titles with no Tomatometer are hidden. Upcoming titles (no release yet) pass.
+  const today = new Date().toISOString().slice(0, 10);
+  const dates = new Map(rows.map((r) => [num(r.id), str(r.release_date) ?? str(r.first_air_date)]));
+  const checks = await Promise.all(candidates.map((c) => {
+    const date = dates.get(Number(c.id.split("-").pop()));
+    if (date && date > today) return true;
+    return hasRtScore(pillar === "movies" ? "movies" : "shows", Number(c.id.split("-").pop()));
+  }));
+  return candidates.filter((_, i) => checks[i] === true);
 }
 
 /** One title by TMDB id (`/movie/{id}` or `/tv/{id}`, detail responses carry `genres: [{id,name}]`), as a catalogue item. Null on any failure. */
