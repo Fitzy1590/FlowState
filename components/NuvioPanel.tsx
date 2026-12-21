@@ -28,7 +28,7 @@ export default function NuvioPanel() {
   const [text, setText] = useState("");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
-  if (!st) return <details className="mt-6 text-xs"><summary className="min-h-11 cursor-pointer py-3 text-[var(--text)]">Nuvio</summary><p className="text-[var(--muted)]">Could not check Nuvio status. Reload the page.</p></details>;
+  if (!st) return <details className="fs-nuvio mt-6 text-xs"><summary className="min-h-11 cursor-pointer py-3 text-[var(--text)]">Nuvio</summary><p className="text-[var(--muted)]">Could not check Nuvio status. Reload the page.</p></details>;
   const change = () => window.dispatchEvent(new Event(NUVIO_EVENT));
   async function connect(e: React.FormEvent) {
     e.preventDefault(); setBusy(true); setMsg("");
@@ -51,9 +51,9 @@ export default function NuvioPanel() {
   }
   async function disconnect() { await fetch("/api/nuvio/connect", { method: "DELETE" }); change(); }
   const box = "min-h-11 w-full rounded-[var(--radius)] border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--text)]";
-  if (!st.available) return <details className="mt-6 text-xs"><summary className="min-h-11 cursor-pointer py-3 text-[var(--text)]">Nuvio (not ready)</summary><p className="text-[var(--muted)]">{st.reason ?? "Nuvio is not set up on this site."}</p></details>;
+  if (!st.available) return <details className="fs-nuvio mt-6 text-xs"><summary className="min-h-11 cursor-pointer py-3 text-[var(--text)]">Nuvio (not ready)</summary><p className="text-[var(--muted)]">{st.reason ?? "Nuvio is not set up on this site."}</p></details>;
   return (
-    <details className="mt-6 text-xs">
+    <details className="fs-nuvio mt-6 text-xs">
       <summary className="min-h-11 cursor-pointer py-3 text-[var(--text)]">Nuvio {st.connected ? "(connected)" : st.reason ? "(sign in to connect)" : ""}</summary>
       {!st.connected && st.reason && <p className="mb-2 text-[var(--muted)]">{st.reason}</p>}
       {st.connected ? (
