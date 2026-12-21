@@ -1,6 +1,7 @@
 import type { ItemMeta, MockItem } from "../mockCatalog";
 import { getJson, isObj, num, safeImage, str, yearOf } from "./shared";
 import type { SectionName } from "./catalog";
+import { isLatinScript } from "./language";
 
 // Books: Google Books volumes search (documented params q, orderBy=relevance|newest, maxResults<=40, printType, langRestrict).
 // Audiobooks: iTunes Search (media=audiobook, entity=audiobook, country=AU). Neither has a "chart", so rows are built from
@@ -77,6 +78,7 @@ async function audioSearch(doFetch: typeof fetch, term: string, page: number): P
     if (typeof id !== "number" || !title) return [];
     const poster = safeImage(r.artworkUrl100, ART_HOSTS)?.replace(/\/\d+x\d+([a-z-]*)\.(jpg|png)$/i, "/300x300$1.$2") ?? null;
     const meta: ItemMeta = { source: "itunes", poster, summary: str(r.description) ?? (by ? `By ${by}.` : null), year: yearOf(r.releaseDate), rating: null };
+    if (!isLatinScript(`${title} ${by ?? ""}`)) return [];
     return poster ? [{ id: `itunes-audiobooks-${id}`, pillar: "audiobooks" as const, title, tags: tagsFor(`${str(r.primaryGenreName) ?? ""} ${term}`), meta }] : [];
   });
 }

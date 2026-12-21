@@ -2,6 +2,7 @@ import type { PillarId } from "../pillars";
 import type { ItemMeta, MockItem } from "../mockCatalog";
 import { getJson, isObj, num, str, yearOf } from "./shared";
 import { hasRtScore } from "./rtGate";
+import { englishOriginal } from "./language";
 
 export type SectionName = "Trending" | "Popular" | "Best";
 
@@ -51,6 +52,7 @@ export async function tmdbSection(token: string, pillar: "movies" | "shows" | "a
     // Popular titles only: niche entries with few votes produce the 0% matches.
     const votes = num(r.vote_count);
     if (votes !== null && votes < MIN_VOTES) continue;
+    if (!englishOriginal(pillar, r.original_language)) continue; // English-only rule
     // Anime films live in the Anime tab only (animation genre plus Japanese original language).
     if (pillar === "movies" && r.original_language === "ja" && Array.isArray(r.genre_ids) && r.genre_ids.includes(16)) continue;
     // TV: East and Southeast Asian productions (anime, K-drama, etc.) are kept out of TV Shows.
@@ -87,6 +89,7 @@ export async function tmdbItem(token: string, pillar: "movies" | "shows", tmdbId
   const title = str(r.title) ?? str(r.name);
   if (!title) return null;
   if (pillar === "shows" && Array.isArray(r.origin_country) && r.origin_country.some((c) => typeof c === "string" && ASIAN_ORIGIN.has(c))) return null;
+  if (!englishOriginal(pillar, r.original_language)) return null; // English-only rule
   const tags = new Set<string>();
   if (Array.isArray(r.genres)) for (const g of r.genres) if (isObj(g)) for (const t of GENRE_TAGS[(str(g.name) ?? "").toLowerCase()] ?? []) tags.add(t);
   const path = str(r.poster_path), rating = num(r.vote_average);

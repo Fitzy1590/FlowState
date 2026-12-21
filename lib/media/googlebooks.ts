@@ -14,7 +14,7 @@ export function createGoogleBooksProvider(opts: { key?: string; fetch?: typeof f
     supports: (p: PillarId) => p === "books",
     async lookup(pillar, title) {
       if (pillar !== "books") return NO_META;
-      const q = new URLSearchParams({ q: `intitle:${title}`, maxResults: "5", printType: "books" });
+      const q = new URLSearchParams({ q: `intitle:${title}`, maxResults: "5", printType: "books", langRestrict: "en" });
       if (opts.key) q.set("key", opts.key);
       const j = await getJson(doFetch, `https://www.googleapis.com/books/v1/volumes?${q}`, opts.timeoutMs ?? 5000);
       const infos = isObj(j) && Array.isArray(j.items) ? j.items.filter(isObj).map((i) => i.volumeInfo).filter(isObj) : [];

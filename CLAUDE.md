@@ -13,3 +13,4 @@ Web-first 6-pillar recommendation hub (movies, shows, music, games, books, audio
 - UI work: run design skills in order taste -> unslop -> impeccable.
 - Build check: `npm run build 2>&1 | head -50`.
 - Model routing is in `.claude/settings.json` (opusplan; haiku subagents).
+- Hard rule: English-only. Non-English titles never appear (movies, TV, music, books, audiobooks, games). Only exception: the Anime tab keeps Japanese originals. See SPEC.md.

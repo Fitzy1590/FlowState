@@ -1,6 +1,7 @@
 import type { ItemMeta, MockItem } from "../mockCatalog";
 import { getJson, isObj, safeImage, str, yearOf } from "./shared";
 import type { SectionName } from "./catalog";
+import { isLatinScript } from "./language";
 
 // Music rows for the AU storefront. Trending: Apple RSS "most played" albums chart
 // (rss.marketingtools.apple.com/api/v2/au/music/most-played/50/albums.json; the generator page confirms media types,
@@ -10,7 +11,7 @@ import type { SectionName } from "./catalog";
 // read defensively. Soundtracks are excluded everywhere.
 const HOSTS = /(^|\.)mzstatic\.com$/;
 const CHART = "https://rss.marketingtools.apple.com/api/v2/au/music/most-played/50/albums.json";
-const GENRES = ["pop", "hip hop", "rock", "dance electronic", "r&b", "country", "indie alternative", "jazz", "soul", "folk", "metal", "reggae", "latin", "blues", "punk", "house", "k-pop", "singer songwriter", "ambient", "funk"];
+const GENRES = ["pop", "hip hop", "rock", "dance electronic", "r&b", "country", "indie alternative", "jazz", "soul", "folk", "metal", "reggae", "latin", "blues", "punk", "house", "singer songwriter", "ambient", "funk"];
 const TERMS: Record<"Trending" | "Popular" | "Best", (g: string) => string> = {
   Trending: (g) => `new ${g} 2026`,
   Popular: (g) => `${g} hits`,
@@ -56,7 +57,7 @@ async function chart(doFetch: typeof fetch): Promise<MockItem[]> {
   const rows = isObj(j) && isObj(j.feed) && Array.isArray(j.feed.results) ? j.feed.results.filter(isObj) : [];
   return rows.flatMap((r) => {
     const id = str(r.id), name = str(r.name), artist = str(r.artistName);
-    if (!id || !name || !artist || NOT_AN_ARTIST.test(artist)) return [];
+    if (!id || !name || !artist || NOT_AN_ARTIST.test(artist) || !isLatinScript(`${name} ${artist}`)) return [];
     const genres = Array.isArray(r.genres) ? r.genres.filter(isObj).map((g) => str(g.name)).filter(Boolean) : [];
     const genre = (genres.find((g) => g !== "Music") as string) ?? null;
     const it = toItem(id, name, artist, r.artworkUrl100, genre, r.releaseDate);
@@ -73,7 +74,7 @@ async function search(doFetch: typeof fetch, term: string): Promise<MockItem[]> 
   return rows.flatMap((r) => {
     const id = r.collectionId, name = str(r.collectionName), artist = str(r.artistName);
     if (typeof id !== "number" || !name || !artist) return [];
-    if (NOT_AN_ARTIST.test(artist)) return [];
+    if (NOT_AN_ARTIST.test(artist) || !isLatinScript(artist)) return [];
     const it = toItem(String(id), name, artist, r.artworkUrl100, str(r.primaryGenreName), r.releaseDate);
     const ar = artistOf(r.artistId, artist, it, str(r.primaryGenreName));
     return it ? (ar ? [it, ar] : [it]) : [];
