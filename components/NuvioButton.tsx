@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useNuvio } from "./NuvioPanel";
 import type { MockItem } from "@/lib/mockCatalog";
+import { getReaction, toggleReaction } from "@/lib/reactions";
 
 export default function NuvioButton({ item }: { item: MockItem }) {
   const st = useNuvio();
@@ -14,7 +15,10 @@ export default function NuvioButton({ item }: { item: MockItem }) {
     if (!st.connected) { setErr("Nuvio is not connected. Paste your Nuvio session in the Nuvio panel in the sidebar, then try again."); setState("error"); return; }
     setState("busy"); setErr("");
     const r = await fetch("/api/nuvio/add", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pillar: item.pillar, title: item.title }) }).catch(() => null);
-    if (r?.ok) { setState("done"); navigator.vibrate?.(15); return; }
+    if (r?.ok) {
+      if (getReaction(item.id) !== "like") toggleReaction(item, "like"); // adding to Nuvio counts as a like
+      setState("done"); navigator.vibrate?.(15); return;
+    }
     setErr(((await r?.json().catch(() => ({}))) as { error?: string } | undefined)?.error ?? "Failed");
     setState("error");
   }

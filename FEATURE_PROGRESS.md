@@ -68,3 +68,4 @@ Legend: [ ] not started, [~] scaffolded only, [x] done
 - TV Shows and Nuvio import skip East/Southeast Asian origin (JP, KR, CN, TW, HK, TH, PH, VN, ID, MY, SG). TMDB Movies/TV feeds skip titles under 100 votes. Anime pillar not built yet.
 - Movies/TV score column has a Rotten Tomatoes card: Tomatometer from OMDb; audience score and review counts shown as unavailable with RT link-out (no scraping).
 - Movies/TV scores: MDBList (`MDBLIST_API_KEY`, server-side) is tried first using the TMDB id (`/tmdb/movie/{id}`, verified live for id 278). Gives Rotten Tomatoes Tomatometer, Popcornmeter, critic and audience counts, IMDb. Falls back to OMDb when empty or key missing. Cached 24h server-side. Show endpoint and RT redistribution terms are UNVERIFIED (see SPEC open items).
+- Match scores: any liked-tag overlap shows at least 1% (was 0%). Recommended row only lists titles that share a liked tag. Adding to Nuvio now counts as a like (no-op if already liked).

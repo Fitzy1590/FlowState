@@ -21,6 +21,16 @@ test("matchScore is relative to your strongest tag", () => {
   assert.equal(matchScore({ scifi: 4, horror: -3 }, it("a", ["horror"])), 0);
 });
 
+test("matchScore: any liked tag overlap is at least 1, never 0", () => {
+  assert.equal(matchScore({ scifi: 100, drama: 1 }, it("a", ["drama", "x", "y", "z"])), 1);
+});
+
+test("recommend: no 0% titles", () => {
+  const items = [it("a", ["scifi"]), it("b", ["romance"])];
+  const r = recommend(items, { scifi: 2 }, [], [], 12);
+  assert.deepEqual(r.map((x) => x.item.id), ["a"]);
+});
+
 test("adjustTaste accumulates, so old ratings are not forgotten", () => {
   let t = { scifi: 0 } as Record<string, number>;
   for (let i = 0; i < 50; i++) t = adjustTaste(t, ["scifi"], "like");

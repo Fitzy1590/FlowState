@@ -76,7 +76,8 @@ export function matchScore(taste: TasteVector, item: Pick<MockItem, "tags">): nu
   const top = Math.max(0, ...Object.values(taste));
   if (tags.length === 0 || top <= 0) return 0;
   const avg = tags.reduce((s, t) => s + (taste[t] ?? 0), 0) / tags.length;
-  return Math.max(0, Math.min(100, Math.round((100 * avg) / top)));
+  if (avg <= 0) return 0;
+  return Math.max(1, Math.min(100, Math.round((100 * avg) / top))); // any liked tag overlap shows at least 1%
 }
 
 export const STORAGE = { state: "fs-onboarding", taste: "fs-taste" } as const;
