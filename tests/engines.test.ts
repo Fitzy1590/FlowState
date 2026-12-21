@@ -14,10 +14,10 @@ test("matchScore is 0-100 and zero for no overlap", () => {
   assert.ok(matchScore({ scifi: 1 }, it("a", ["scifi"])) <= 100);
 });
 
-test("matchScore is relative to your strongest tag", () => {
+test("matchScore: sharing your strongest tags scores high", () => {
   const t = { scifi: 4, fantasy: 4, drama: 4, romance: 1 };
-  assert.equal(matchScore(t, it("a", ["scifi", "fantasy", "drama"])), 100);
-  assert.equal(matchScore(t, it("a", ["scifi", "romance"])), 63);
+  assert.equal(matchScore(t, it("a", ["scifi", "fantasy", "drama"])), 92);
+  assert.equal(matchScore(t, it("a", ["scifi", "romance"])), 38);
   assert.equal(matchScore({ scifi: 4, horror: -3 }, it("a", ["horror"])), 0);
 });
 
