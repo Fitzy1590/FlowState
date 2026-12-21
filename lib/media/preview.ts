@@ -49,7 +49,7 @@ async function itunesAudio(pillar: PillarId, title: string, doFetch: typeof fetc
 /** Real preview for a title, or `none`. Movies/shows: TMDB trailer. Games: IGDB video. Music/audiobooks: iTunes clip. */
 export async function findPreview(pillar: PillarId, title: string, env: Record<string, string | undefined> = process.env, doFetch: typeof fetch = fetch): Promise<PreviewSource> {
   try {
-    if ((pillar === "movies" || pillar === "shows" || pillar === "anime") && env.TMDB_READ_TOKEN) {
+    if ((pillar === "movies" || pillar === "shows" || pillar === "anime" || pillar === "documentaries") && env.TMDB_READ_TOKEN) {
       const id = await createTmdbProvider({ token: env.TMDB_READ_TOKEN, fetch: doFetch }).trailerKey(pillar, title);
       return id ? { kind: "youtube", id } : NONE;
     }

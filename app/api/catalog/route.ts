@@ -20,7 +20,7 @@ export async function GET(req: Request) {
   const pillar = sp.get("pillar") ?? "";
   const section = sp.get("section") as SectionName;
   const page = Math.max(1, Math.min(30, Math.floor(Number(sp.get("page") ?? "1")) || 1));
-  if (!["movies", "shows", "anime", "games", "music", "books", "audiobooks"].includes(pillar) || !SECTIONS.includes(section)) return NextResponse.json({ error: "bad request" }, { status: 400 });
+  if (!["movies", "shows", "anime", "documentaries", "games", "music", "books", "audiobooks"].includes(pillar) || !SECTIONS.includes(section)) return NextResponse.json({ error: "bad request" }, { status: 400 });
 
   const tmdb = process.env.TMDB_READ_TOKEN;
   const igdb = process.env.IGDB_CLIENT_ID && process.env.IGDB_CLIENT_SECRET ? { clientId: process.env.IGDB_CLIENT_ID, clientSecret: process.env.IGDB_CLIENT_SECRET } : null;
@@ -32,7 +32,7 @@ export async function GET(req: Request) {
   if (hit && hit.exp > Date.now()) return NextResponse.json({ items: hit.items }, { headers: { "Cache-Control": "public, max-age=600" } });
   let p = inflight.get(key);
   if (!p) {
-    p = (pillar === "music" ? musicSection(section, page) : pillar === "books" || pillar === "audiobooks" ? bookSection(pillar, section, page, { key: process.env.GOOGLE_BOOKS_KEY }) : pillar === "games" ? igdbSection(igdb!, section, page) : tmdbSection(tmdb!, pillar as "movies" | "shows" | "anime", section, page)).finally(() => inflight.delete(key));
+    p = (pillar === "music" ? musicSection(section, page) : pillar === "books" || pillar === "audiobooks" ? bookSection(pillar, section, page, { key: process.env.GOOGLE_BOOKS_KEY }) : pillar === "games" ? igdbSection(igdb!, section, page) : tmdbSection(tmdb!, pillar as "movies" | "shows" | "anime" | "documentaries", section, page)).finally(() => inflight.delete(key));
     inflight.set(key, p);
   }
   const items = (await p).filter(keepItem); // English-only rule
