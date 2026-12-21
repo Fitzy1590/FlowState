@@ -57,3 +57,4 @@ Legend: [ ] not started, [~] scaffolded only, [x] done
 - Nuvio library import: POST /api/nuvio/import reads the whole Nuvio library (cursor not advanced), resolves up to 40 tmdb:ID titles through TMDB detail genres, and NuvioPanel adds them as likes (likeMany in lib/reactions.ts). UNVERIFIED live: Nuvio session, TMDB /movie/{id} genres. Needs NUVIO_TOKEN_KEY. Trakt OAuth + watchlist lives in draft PR 19 (other thread); a Trakt history/ratings import is not built.
 - Add to Nuvio is a separate action from like/dislike and now appears on the swipe deck (top card), the Similar drawer and the preview panel, as well as rows.
 - Swipe deck on Movies and TV: summary left, cast/crew and scores right of the poster on wide screens (lg+). Hidden on mobile; the preview panel carries them.
+- Spotify redirect URI is deterministic (SPOTIFY_REDIRECT_URI, else Vercel production host, else request origin) and shown in the Spotify panel.
