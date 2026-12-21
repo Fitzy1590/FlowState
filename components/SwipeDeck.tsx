@@ -3,8 +3,10 @@ import { animate, motion, useMotionValue, useTransform } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
 import { useFeed } from "@/lib/useFeed";
 import type { MockItem } from "@/lib/mockCatalog";
-import { STORAGE, matchScore, type TasteVector } from "@/lib/onboardingEngine";
-import { SWIPE_STORAGE, adjustTaste, rebuildTaste, decide, queue, type SwipeAction, type SwipeEvent } from "@/lib/swipeEngine";
+import { STORAGE, vocabOf, type TasteVector } from "@/lib/onboardingEngine";
+import { curate, isEstablished } from "@/lib/recommendations/curate";
+import { knownItems } from "@/lib/useCatalog";
+import { SWIPE_STORAGE, adjustTaste, rebuildTaste, decide, type SwipeAction, type SwipeEvent } from "@/lib/swipeEngine";
 import PreviewPlayer from "./PreviewPlayer";
 import NuvioButton from "./NuvioButton";
 import Credits from "./Credits";
@@ -58,13 +60,15 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
 
   const { pool: items, loading, busy } = useFeed(pillar);
   const seen = useMemo(() => new Set(events.map((e) => e.itemId)), [events]);
-  const deck = useMemo(() => (taste ? queue(items, taste, seen) : []), [items, taste, seen]);
+  const vocab = useMemo(() => vocabOf([...items, ...knownItems(pillar)]), [items, pillar]);
+  const ranked = useMemo(() => (taste ? curate(items, taste, seen, isEstablished(events), vocab) : []), [items, taste, seen, events, vocab]);
+  const deck = useMemo(() => ranked.map((r) => r.item), [ranked]);
   const top = deck[0];
 
   function commit(action: SwipeAction) {
     if (!top || !taste) return;
     if (action === "preview") { setPreviewing(true); return; }
-    const ev: SwipeEvent = { itemId: top.id, action, ts: Date.now() };
+    const ev: SwipeEvent = { itemId: top.id, action, ts: Date.now(), tags: top.tags };
     const nextTaste = adjustTaste(taste, top.tags, action);
     const nextEvents = [...events, ev];
     setTasteHistory((h) => [...h, taste]);
@@ -109,7 +113,7 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
       <div className="relative mx-auto h-[26rem] max-w-[17.5rem] touch-pan-y select-none">
         {deck[2] && <div aria-hidden className="absolute inset-0 translate-y-4 scale-90 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] opacity-40" />}
         {deck[1] && <div aria-hidden className="absolute inset-0 translate-y-2 scale-95 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] opacity-70" />}
-        <Card key={top.id} pillar={top.pillar} title={top.title} tags={top.tags} meta={top.meta} score={matchScore(taste, top)} onRelease={commit} />
+        <Card key={top.id} pillar={top.pillar} title={top.title} tags={top.tags} meta={top.meta} score={ranked[0].explore ? null : ranked[0].score} explore={ranked[0].explore} onRelease={commit} />
       </div>
       <div className="mt-5 flex items-center justify-center gap-3">
         <button className={`${round} text-[var(--muted)]`} onClick={() => commit("pass")} aria-label="Pass (left arrow)"><Icon d="M5 5l10 10M15 5L5 15" /></button>
@@ -157,7 +161,7 @@ function SidePanel({ side, item }: { side: "summary" | "credits"; item: MockItem
   );
 }
 
-function Card({ pillar, title, tags, score, meta, onRelease }: { pillar: PillarId; title: string; tags: string[]; score: number; meta?: MockItem["meta"]; onRelease: (a: SwipeAction) => void }) {
+function Card({ pillar, title, tags, score, explore, meta, onRelease }: { pillar: PillarId; title: string; tags: string[]; score: number | null; explore?: boolean; meta?: MockItem["meta"]; onRelease: (a: SwipeAction) => void }) {
   const poster = useMeta(pillar, title, true, meta as never)?.poster ?? null;
   const square = pillar === "music" || pillar === "audiobooks" || pillar === "podcasts";
   const x = useMotionValue(0);
@@ -202,7 +206,7 @@ function Card({ pillar, title, tags, score, meta, onRelease }: { pillar: PillarI
       )}
       <span className="flex-1" />
       <div className="relative">
-        <p className={`font-metric mb-2 inline-flex items-baseline gap-1 rounded-full px-2.5 py-0.5 text-sm font-medium ${poster ? "bg-black/70 text-white" : "border border-[var(--accent)] text-[var(--accent)]"}`}>{score}% match</p>
+        <p className={`font-metric mb-2 inline-flex items-baseline gap-1 rounded-full px-2.5 py-0.5 text-sm font-medium ${poster ? "bg-black/70 text-white" : "border border-[var(--accent)] text-[var(--accent)]"}`}>{explore ? "Exploration pick" : score ? `${score}% match` : "Not enough data to score"}</p>
         <h2 className={`mb-2 text-2xl font-semibold leading-tight tracking-tight ${poster ? "text-white" : ""}`}>{title}</h2>
         <ul className={`flex flex-wrap gap-1.5 text-xs ${poster ? "text-white/85" : "text-[var(--muted)]"}`}>{tags.slice(0, 4).map((t) => <li key={t} className={`rounded-full border px-2 py-0.5 ${poster ? "border-white/40" : "border-[var(--border)]"}`}>{t}</li>)}</ul>
       </div>

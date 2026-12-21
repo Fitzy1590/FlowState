@@ -1,8 +1,9 @@
 import type { MockItem } from "./mockCatalog";
-import { matchScore, MATURE_AT, MATURE_MIN, type TasteVector } from "./onboardingEngine";
+import { matchScore, vocabOf, type TasteVector } from "./onboardingEngine";
 
 export type SwipeAction = "like" | "pass" | "preview";
-export type SwipeEvent = { itemId: string; action: SwipeAction; ts: number };
+/** `tags` is saved with the rating so the profile can be rebuilt even after the item leaves the local cache. */
+export type SwipeEvent = { itemId: string; action: SwipeAction; ts: number; tags?: string[] };
 
 export const SWIPE_DISTANCE = 100; // px
 export const SWIPE_VELOCITY = 500; // px/s
@@ -27,29 +28,32 @@ export function adjustTaste(taste: TasteVector, tags: string[], action: SwipeAct
   return next;
 }
 
+/** Exact inverse of adjustTaste for the same tags and action. */
+export function revertTaste(taste: TasteVector, tags: string[], action: SwipeAction): TasteVector {
+  const w = WEIGHT[action];
+  if (w === 0) return taste;
+  const next: TasteVector = { ...taste };
+  for (const t of tags) next[t] = (next[t] ?? 0) - w;
+  return next;
+}
+
 /** Rebuild a taste vector from full history: base plus every like/pass whose item tags are known. Pure. */
 export function rebuildTaste(base: TasteVector, events: SwipeEvent[], tagsById: Map<string, string[]>): TasteVector {
-  const last = new Map<string, SwipeAction>();
-  for (const e of events) if (e.action !== "preview") last.set(e.itemId, e.action);
+  const last = new Map<string, SwipeEvent>();
+  for (const e of events) if (e.action !== "preview") last.set(e.itemId, e);
   let t = { ...base };
-  for (const [id, action] of last) t = adjustTaste(t, tagsById.get(id) ?? [], action);
+  for (const [id, e] of last) t = adjustTaste(t, e.tags ?? tagsById.get(id) ?? [], e.action);
   return t;
 }
 
-/** Drop weak matches once the profile is built up (MATURE_AT rated titles), but only while 10+ strong ones remain so the deck never runs dry. */
-export function dropWeak<T extends { s?: number; score?: number }>(scored: T[], rated: number): T[] {
-  if (rated < MATURE_AT) return scored;
-  const strong = scored.filter((x) => (x.s ?? x.score ?? 0) >= MATURE_MIN);
-  return strong.length >= 10 ? strong : scored;
-}
-
-/** Unswiped items, best match first. A built-up profile hides weak matches. */
+/** Unswiped items, best match first. Ties break by title then id, so the same profile always gives the same order. See curate() for the built-up-profile filter. */
 export function queue(items: MockItem[], taste: TasteVector, seen: Set<string>): MockItem[] {
-  const scored = items
+  const vocab = vocabOf(items);
+  return items
     .filter((i) => !seen.has(i.id))
-    .map((i) => ({ i, s: matchScore(taste, i) }))
-    .sort((a, b) => b.s - a.s || a.i.title.localeCompare(b.i.title));
-  return dropWeak(scored, seen.size).map((x) => x.i);
+    .map((i) => ({ i, s: matchScore(taste, i, vocab) }))
+    .sort((a, b) => b.s - a.s || a.i.title.localeCompare(b.i.title) || (a.i.id < b.i.id ? -1 : 1))
+    .map((x) => x.i);
 }
 
 export const SWIPE_STORAGE = "fs-swipes";

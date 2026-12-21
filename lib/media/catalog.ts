@@ -133,6 +133,10 @@ export type DocSubject = (typeof DOC_SUBJECTS)[number];
 const DOC_SUBJECT_TERMS: Record<DocSubject, string> = {
   "True Crime": "true crime", Sports: "sports", "Nature & Science": "nature", "Pop Culture & Music": "music",
 };
+/** Subject searches carry no genre list, so the row's subject supplies the tags. Without tags a title could never be scored. */
+const DOC_SUBJECT_TAGS: Record<DocSubject, string[]> = {
+  "True Crime": ["history", "crime", "thriller"], Sports: ["history", "drama"], "Nature & Science": ["history", "mind"], "Pop Culture & Music": ["history", "art"],
+};
 
 export async function docSubjectSection(token: string, subject: DocSubject): Promise<MockItem[]> {
   const today = new Date().toISOString().slice(0, 10);
@@ -152,7 +156,7 @@ export async function docSubjectSection(token: string, subject: DocSubject): Pro
       year: yearOf(r.release_date) ?? yearOf(r.first_air_date), rating: rating && rating > 0 ? Math.round(rating * 10) / 10 : null,
       lang: str(r.original_language) ?? undefined,
     };
-    out.push({ item: { id: `tmdb-documentaries-${kind === "tv" ? "tv-" : ""}${id}`, pillar: "documentaries", title, tags: [], meta }, kind: kind === "movie" ? "movies" : "shows", date: str(r.release_date) ?? str(r.first_air_date) });
+    out.push({ item: { id: `tmdb-documentaries-${kind === "tv" ? "tv-" : ""}${id}`, pillar: "documentaries", title, tags: DOC_SUBJECT_TAGS[subject], meta }, kind: kind === "movie" ? "movies" : "shows", date: str(r.release_date) ?? str(r.first_air_date) });
   }
   const candidates = out.slice(0, 24);
   const checks = await Promise.all(candidates.map((c) => (c.date && c.date > today ? true : hasRtScore(c.kind, Number(c.item.id.split("-").pop())))));
