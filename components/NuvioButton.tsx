@@ -7,8 +7,11 @@ export default function NuvioButton({ item }: { item: MockItem }) {
   const st = useNuvio();
   const [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle");
   const [err, setErr] = useState("");
-  if ((item.pillar !== "movies" && item.pillar !== "shows") || !st?.connected) return null;
+  if (item.pillar !== "movies" && item.pillar !== "shows") return null;
   async function add() {
+    if (!st) { setErr("Sign in to your FlowState account first, then connect Nuvio."); setState("error"); return; }
+    if (!st.available) { setErr("Nuvio sync is not switched on for this site yet. The site owner must add NUVIO_TOKEN_KEY in Vercel and redeploy."); setState("error"); return; }
+    if (!st.connected) { setErr("Nuvio is not connected. Paste your Nuvio session in the Nuvio panel in the sidebar, then try again."); setState("error"); return; }
     setState("busy"); setErr("");
     const r = await fetch("/api/nuvio/add", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pillar: item.pillar, title: item.title }) }).catch(() => null);
     if (r?.ok) { setState("done"); navigator.vibrate?.(15); return; }

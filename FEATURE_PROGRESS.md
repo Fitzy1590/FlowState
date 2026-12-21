@@ -58,3 +58,4 @@ Legend: [ ] not started, [~] scaffolded only, [x] done
 - Add to Nuvio is a separate action from like/dislike and now appears on the swipe deck (top card), the Similar drawer and the preview panel, as well as rows.
 - Swipe deck on Movies and TV: summary left, cast/crew and scores right of the poster on wide screens (lg+). Hidden on mobile; the preview panel carries them.
 - Match score: profile now accumulates per-tag scores (no per-swipe renormalise, dislikes can go negative) and is rebuilt once from full history (`fs-taste-v2`). Score = average of the item's tag scores relative to your strongest tag. Trailer panel now spans the full width (capped at max-w-4xl) on wide screens.
+- Add to Nuvio button is always visible on Movies/TV; when not connected it explains what is missing (sign-in, NUVIO_TOKEN_KEY, or connect).
