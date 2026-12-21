@@ -84,3 +84,8 @@ Fallback: PR 19 Trakt watchlist route.
 ## Open items: credit links
 - Rotten Tomatoes has no open API and scraping is barred, so names link to RT's search page, not a celebrity slug (slugs collide and differ on diacritics). Search lands on the right person only when the top hit matches.
 - Spotify exact URLs come from search with a name match; otherwise a Spotify search URL. Song links not built: Music rows hold albums and artists only.
+
+## Open items (MDBList, 2026-12-21)
+- OPEN: MDBList `/tmdb/show/{id}` response not verified live (movies verified). Rotten Tomatoes Tomatometer and Popcornmeter values come from MDBList's `tomatoes` and `popcorn` ratings.
+- OPEN: whether Rotten Tomatoes numbers relayed through MDBList or OMDb may be shown in a commercial product is UNVERIFIED. OMDb content is CC BY-NC 4.0. Check MDBList and Rotten Tomatoes terms before launch.
+- OPEN: MDBList free-tier limit: response header showed `X-RateLimit-Limit: 1000`. Daily cap applies per key; 24h cache keeps calls low.

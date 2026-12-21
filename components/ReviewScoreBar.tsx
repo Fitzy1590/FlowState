@@ -1,14 +1,14 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { reviewSources } from "@/lib/reviewLinks";
-import { useScores } from "@/lib/media/useScores";
+import { tmdbIdOf, useScores } from "@/lib/media/useScores";
 import type { MockItem } from "@/lib/mockCatalog";
 
 const SOURCE_LABEL: Record<string, string> = { tmdb: "TMDB", igdb: "IGDB", googlebooks: "Google Books", rawg: "RAWG" };
 const chip = "inline-flex min-h-6 items-center gap-1 rounded-full border px-2 text-xs";
 
 /** Numeric scores from licensed or open APIs (OMDb, OpenCritic, IGDB, TMDB, Google Books). Sources with no legitimate number stay link-outs. */
-export default function ReviewScoreBar({ item, compact = false }: { item: Pick<MockItem, "pillar" | "title" | "meta">; compact?: boolean }) {
+export default function ReviewScoreBar({ item, compact = false }: { item: Pick<MockItem, "id" | "pillar" | "title" | "meta">; compact?: boolean }) {
   const ref = useRef<HTMLUListElement>(null);
   const [seen, setSeen] = useState(!compact);
   useEffect(() => {
@@ -17,7 +17,7 @@ export default function ReviewScoreBar({ item, compact = false }: { item: Pick<M
     io.observe(ref.current);
     return () => io.disconnect();
   }, [seen]);
-  const scores = useScores(item.pillar, item.title, item.meta?.year ?? null, seen) ?? [];
+  const scores = useScores(item.pillar, item.title, item.meta?.year ?? null, seen, tmdbIdOf(item.id)) ?? [];
   const links = reviewSources[item.pillar];
   const base = item.meta?.rating && item.meta.source !== "none" && item.meta.source !== "itunes" && item.meta.source !== "spotify"
     ? { name: SOURCE_LABEL[item.meta.source] ?? item.meta.source, value: `${item.meta.rating.toFixed(1)}/10` }
