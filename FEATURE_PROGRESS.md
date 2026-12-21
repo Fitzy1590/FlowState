@@ -64,3 +64,4 @@ Legend: [ ] not started, [~] scaffolded only, [x] done
 - Nuvio panel always shows in sidebar. When not ready it states why (key missing, key not 64 hex, DB missing, or sign in). Status route always returns 200.
 - Nuvio import skips titles already rated (client sends exclude list) before the 60-title cap, so it adds new Nuvio titles instead of stopping at 3.
 - Deck gate bug: profile migration parsed fs-items (an object) as an array, threw, and left the deck on 'Finish onboarding'. Fixed by reading it with Object.values. Rebuilds profile from ratings when fs-taste is missing.
+- Music: artists only (no album cards); Various Artists and playlist/compilation entries dropped. Music preview for an artist card uses Spotify search (popularity) to pick the top track, then the iTunes 30 s clip for that track. The clip is not guaranteed to be the chorus. Spotify env vars required.
