@@ -68,7 +68,7 @@ export function createTmdbProvider(opts: { token: string; fetch?: typeof fetch; 
   }));
 
   return {
-    supports: (p: PillarId) => p === "movies" || p === "shows" || p === "anime",
+    supports: (p: PillarId) => p === "movies" || p === "shows" || p === "anime" || p === "documentaries",
     /** YouTube key of the best trailer, or null. Videos fields (key, site, type, official) unconfirmed by docs; verify live. */
     async trailerKey(pillar: PillarId, title: string): Promise<string | null> {
       if (!this.supports(pillar)) return null;

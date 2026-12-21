@@ -19,6 +19,7 @@ export const reviewSources: Record<PillarId, Src[]> = {
   movies: [RT, IMDB, LB],
   shows: [RT, IMDB, LB],
   anime: [RT, IMDB],
+  documentaries: [RT, IMDB],
   music: [],
   games: [OC, MC, STEAM],
   books: [GR, SG],

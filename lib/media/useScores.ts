@@ -24,16 +24,16 @@ function fetchScores(pillar: PillarId, title: string, year: number | null, tmdbI
 export function useScores(pillar: PillarId, title: string, year: number | null, enabled: boolean, tmdbId: number | null = null): Score[] | null {
   const [scores, setScores] = useState<Score[] | null>(null);
   useEffect(() => {
-    if (!enabled || (pillar !== "movies" && pillar !== "shows" && pillar !== "anime" && pillar !== "games")) return;
+    if (!enabled || (pillar !== "movies" && pillar !== "shows" && pillar !== "anime" && pillar !== "documentaries" && pillar !== "games")) return;
     let live = true;
     fetchScores(pillar, title, year, tmdbId).then((s) => live && setScores(s));
     return () => { live = false; };
   }, [pillar, title, year, enabled, tmdbId]);
-  return scores ?? (pillar === "movies" || pillar === "shows" || pillar === "anime" || pillar === "games" ? null : []);
+  return scores ?? (pillar === "movies" || pillar === "shows" || pillar === "anime" || pillar === "documentaries" || pillar === "games" ? null : []);
 }
 
 /** TMDB id from an item id such as "tmdb-movies-278", or null. */
 export function tmdbIdOf(id: string): number | null {
-  const m = /^tmdb-(?:movies|shows|anime)-(\d+)$/.exec(id);
+  const m = /^tmdb-(?:movies|shows|anime|documentaries)-(\d+)$/.exec(id);
   return m ? Number(m[1]) : null;
 }
