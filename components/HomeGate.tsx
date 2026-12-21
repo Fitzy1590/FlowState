@@ -27,7 +27,7 @@ export default function HomeGate() {
       <div className="mb-8 max-w-2xl">
         <p className="mb-2 text-xs font-medium uppercase tracking-widest text-[var(--accent)]">Matched to your taste</p>
         <h1 className="mb-3 text-4xl font-semibold leading-tight">Your next favourite, across everything.</h1>
-        <p className="mb-5 text-[var(--muted)]">Movies, shows, music, games, books and audiobooks ranked against what you already love. Swipe to sharpen it, or decide together with someone else.</p>
+        <p className="mb-5 text-[var(--muted)]">Movies, shows, music, games, books, audiobooks and podcasts ranked against what you already love. Swipe to sharpen it, or decide together with someone else.</p>
         <div className="flex flex-wrap gap-3">
           <Link href="/movies" className="inline-flex min-h-11 items-center rounded-[var(--radius)] bg-[var(--accent)] px-5 text-sm font-medium text-[var(--bg)]">Start with movies</Link>
           <Link href="/together" className="inline-flex min-h-11 items-center rounded-[var(--radius)] border border-[var(--border)] px-5 text-sm">Pick together</Link>

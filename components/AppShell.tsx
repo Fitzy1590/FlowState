@@ -52,7 +52,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <main id="main" className="p-6">{children}</main>
         <footer className="mx-6 mt-4 border-t border-[var(--border)] py-6 text-xs leading-relaxed text-[var(--muted)]">
           <p className="mb-1 font-medium text-[var(--text)]">FlowState</p>
-          <p>Recommendations for movies, shows, music, games, books and audiobooks in one place.</p>
+          <p>Recommendations for movies, shows, music, games, books, audiobooks and podcasts in one place.</p>
           <p className="mt-2">Art and summaries: TMDB (this product uses the TMDB API but is not endorsed or certified by TMDB), IGDB, Spotify, Apple iTunes Search and Google Books.</p>
         </footer>
       </div>

@@ -9,6 +9,7 @@ const paths: Record<PillarId, React.ReactNode> = {
   games: <><rect x="2.5" y="8" width="19" height="9" rx="4.5" /><path d="M7.5 10.5v4M5.5 12.5h4M16 11.5h.01M18 13.5h.01" /></>,
   books: <><path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z" /><path d="M5 17a3 3 0 0 1 3-3h10" /></>,
   audiobooks: <><path d="M4 15v-3a8 8 0 0 1 16 0v3" /><rect x="3" y="14" width="4" height="6" rx="1.5" /><rect x="17" y="14" width="4" height="6" rx="1.5" /></>,
+  podcasts: <><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6" /></>,
 };
 
 export default function PillarIcon({ id }: { id: PillarId }) {

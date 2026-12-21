@@ -78,3 +78,5 @@ Legend: [ ] not started, [~] scaffolded only, [x] done
 - Documentary series: TMDB discover/tv with genre 99 is merged into the Documentaries feed, ids tmdb-documentaries-tv-N. Score references are now "movie:N" or "tv:N" so series use the TV path (MDBList show endpoint UNVERIFIED).
 - Documentaries subject rows: True Crime, Sports, Nature & Science, Pop Culture & Music. Each is a TMDB search (movie and tv), kept to genre 99, English, vote floor, RT gate. Shown below the standard rows on the Documentaries page.
 - UI review fixes (draft PR): skip-to-content link, arrow keys ignored while preview is open, deck uses pan-y so the page scrolls, round button borders use --muted (>=4.87:1 in all themes), removed stale sample-data footer line.
+- Podcasts pillar (draft PR): live rows via Apple chart and iTunes, Spotify show embed for episode sample, onboarding sample titles, link-outs. Untested live.
+- Match score audit (draft PR): tag-count bias removed, dislikes now lower the score, weak matches hidden after 20 ratings, books and audiobooks keep their raw category as a tag.

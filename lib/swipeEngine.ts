@@ -1,5 +1,5 @@
 import type { MockItem } from "./mockCatalog";
-import { matchScore, type TasteVector } from "./onboardingEngine";
+import { matchScore, MATURE_AT, MATURE_MIN, type TasteVector } from "./onboardingEngine";
 
 export type SwipeAction = "like" | "pass" | "preview";
 export type SwipeEvent = { itemId: string; action: SwipeAction; ts: number };
@@ -36,13 +36,20 @@ export function rebuildTaste(base: TasteVector, events: SwipeEvent[], tagsById: 
   return t;
 }
 
-/** Unswiped items, best match first. */
+/** Drop weak matches once the profile is built up (MATURE_AT rated titles), but only while 10+ strong ones remain so the deck never runs dry. */
+export function dropWeak<T extends { s?: number; score?: number }>(scored: T[], rated: number): T[] {
+  if (rated < MATURE_AT) return scored;
+  const strong = scored.filter((x) => (x.s ?? x.score ?? 0) >= MATURE_MIN);
+  return strong.length >= 10 ? strong : scored;
+}
+
+/** Unswiped items, best match first. A built-up profile hides weak matches. */
 export function queue(items: MockItem[], taste: TasteVector, seen: Set<string>): MockItem[] {
-  return items
+  const scored = items
     .filter((i) => !seen.has(i.id))
     .map((i) => ({ i, s: matchScore(taste, i) }))
-    .sort((a, b) => b.s - a.s)
-    .map((x) => x.i);
+    .sort((a, b) => b.s - a.s || a.i.title.localeCompare(b.i.title));
+  return dropWeak(scored, seen.size).map((x) => x.i);
 }
 
 export const SWIPE_STORAGE = "fs-swipes";

@@ -26,7 +26,13 @@ const BOOK_TAGS: [RegExp, string[]][] = [
   [/romance/i, ["romance", "feelgood"]], [/histor|biograph|memoir/i, ["history", "drama"]], [/philosoph|psycholog|science/i, ["mind"]],
   [/horror/i, ["horror"]], [/classic|literar/i, ["classic", "drama"]], [/humou?r|comed/i, ["comedy", "quirky"]], [/child|juvenile|young/i, ["family"]],
 ];
-const tagsFor = (s: string | null) => BOOK_TAGS.find(([re]) => s && re.test(s))?.[1] ?? ["drama"];
+// Raw category is kept as an extra tag so titles sharing a broad tag (e.g. "drama") still differ.
+const tagsFor = (s: string | null, raw?: string | null) => {
+  const base = BOOK_TAGS.find(([re]) => s && re.test(s))?.[1] ?? ["drama"];
+  const parts = raw?.split(" / ").map((x) => x.trim().toLowerCase()).filter((x) => x && x !== "general") ?? [];
+  const g = parts[1] ?? parts[0];
+  return g && !base.includes(g) ? [...base, g] : base;
+};
 
 function spread(items: MockItem[], max: number): MockItem[] {
   const ids = new Set<string>(), titles = new Set<string>(), out: MockItem[] = [];
@@ -64,7 +70,7 @@ async function bookSearch(doFetch: typeof fetch, key: string | undefined, subjec
       year: yearOf(v.publishedDate),
       rating: rating ? Math.round(rating * 20) / 10 : null,
     };
-    return meta.poster ? [{ id: `gb-books-${id}`, pillar: "books" as const, title, tags: tagsFor(`${cats} ${subject}`), meta }] : [];
+    return meta.poster ? [{ id: `gb-books-${id}`, pillar: "books" as const, title, tags: tagsFor(`${cats} ${subject}`, Array.isArray(v.categories) ? str(v.categories[0]) : null), meta }] : [];
   });
 }
 
@@ -79,7 +85,7 @@ async function audioSearch(doFetch: typeof fetch, term: string, page: number): P
     const poster = safeImage(r.artworkUrl100, ART_HOSTS)?.replace(/\/\d+x\d+([a-z-]*)\.(jpg|png)$/i, "/300x300$1.$2") ?? null;
     const meta: ItemMeta = { source: "itunes", poster, summary: str(r.description) ?? (by ? `By ${by}.` : null), year: yearOf(r.releaseDate), rating: null };
     if (!isLatinScript(`${title} ${by ?? ""}`)) return [];
-    return poster ? [{ id: `itunes-audiobooks-${id}`, pillar: "audiobooks" as const, title, tags: tagsFor(`${str(r.primaryGenreName) ?? ""} ${term}`), meta }] : [];
+    return poster ? [{ id: `itunes-audiobooks-${id}`, pillar: "audiobooks" as const, title, tags: tagsFor(`${str(r.primaryGenreName) ?? ""} ${term}`, str(r.primaryGenreName)), meta }] : [];
   });
 }
 

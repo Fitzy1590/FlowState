@@ -2,11 +2,11 @@ import type { MockItem } from "../mockCatalog";
 import type { PillarId } from "../pillars";
 
 export const PREVIEW_SECONDS = 30;
-export type PreviewKind = "trailer" | "track" | "excerpt" | "narration";
+export type PreviewKind = "trailer" | "track" | "excerpt" | "narration" | "episode";
 export type Preview = { kind: PreviewKind; url: string | null; seconds: number };
 
 export const previewKind: Record<PillarId, PreviewKind> = {
-  movies: "trailer", shows: "trailer", anime: "trailer", documentaries: "trailer", music: "track", games: "trailer", books: "excerpt", audiobooks: "narration",
+  movies: "trailer", shows: "trailer", anime: "trailer", documentaries: "trailer", music: "track", games: "trailer", books: "excerpt", audiobooks: "narration", podcasts: "episode",
 };
 
 /** Implementations return provider-supplied URLs only. No ripping, no re-hosting. */

@@ -16,8 +16,8 @@ test("matchScore is 0-100 and zero for no overlap", () => {
 
 test("matchScore: sharing your strongest tags scores high", () => {
   const t = { scifi: 4, fantasy: 4, drama: 4, romance: 1 };
-  assert.equal(matchScore(t, it("a", ["scifi", "fantasy", "drama"])), 92);
-  assert.equal(matchScore(t, it("a", ["scifi", "romance"])), 38);
+  assert.equal(matchScore(t, it("a", ["scifi", "fantasy", "drama"])), 100);
+  assert.equal(matchScore(t, it("a", ["scifi", "romance"])), 42);
   assert.equal(matchScore({ scifi: 4, horror: -3 }, it("a", ["horror"])), 0);
 });
 
@@ -72,4 +72,19 @@ test("rate limiter blocks after max and recovers", () => {
   assert.ok(allow("k", 2, 1000, 1));
   assert.equal(allow("k", 2, 1000, 2), false);
   assert.ok(allow("k", 2, 1000, 2000));
+});
+
+test("matchScore: tag count does not inflate the score, dislikes pull it down", () => {
+  const t = { scifi: 4, fantasy: 3, drama: 2, horror: -3 };
+  assert.equal(matchScore(t, it("a", ["scifi", "x", "y"])), Math.round((100 * 4) / 9));
+  assert.ok(matchScore(t, it("a", ["scifi", "horror", "fantasy"])) < matchScore(t, it("a", ["scifi", "fantasy", "drama"])));
+  assert.equal(matchScore(t, it("a", ["horror"])), 0);
+});
+
+test("built-up profile drops weak matches, keeps supply when too few strong", async () => {
+  const { dropWeak } = await import("../lib/swipeEngine");
+  const weak = Array.from({ length: 12 }, (_, k) => ({ s: k < 10 ? 60 : 5 }));
+  assert.equal(dropWeak(weak, 5).length, 12);
+  assert.equal(dropWeak(weak, 25).length, 10);
+  assert.equal(dropWeak(weak.slice(5), 25).length, 7);
 });

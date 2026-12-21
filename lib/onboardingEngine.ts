@@ -70,13 +70,27 @@ export function buildTaste(picks: Record<PillarId, string[]>, extra: MockItem[] 
   return v;
 }
 
-/** Integer 0-100 match. Denominator: your strongest liked tags (top 5 by score). Numerator: the liked weight of the item's tags, so a title sharing most of your strongest tags scores high. Zero only when it shares no liked tag; any overlap shows at least 1. Pure. */
+/** Profile is "built up" once this many titles have been rated: low matches are then filtered out of the feed. */
+export const MATURE_AT = 20;
+/** Lowest match a mature profile still recommends. */
+export const MATURE_MIN = 35;
+
+/** Integer 0-100 match, how well an item's tags fit your accumulated taste. Pure.
+ *  Numerator: the weights of the item's tags (best 5), minus the weight of tags you disliked.
+ *  Denominator: the best an item with the same number of tags (at least 3, at most 5) could score on your profile.
+ *  So the number does not depend on how many tags a title happens to carry, and a disliked tag pulls it down.
+ *  0 when nothing liked is shared or dislikes outweigh likes; any positive fit shows at least 1. */
 export function matchScore(taste: TasteVector, item: Pick<MockItem, "tags">): number {
-  const liked = Object.entries(taste).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
-  const top5 = liked.slice(0, 5).reduce((n, [, v]) => n + v, 0);
-  const shared = [...new Set(item.tags)].reduce((n, t) => n + Math.max(0, taste[t] ?? 0), 0);
-  if (shared <= 0 || top5 <= 0) return 0;
-  return Math.max(1, Math.min(100, Math.round((100 * shared) / top5)));
+  const tags = [...new Set(item.tags)];
+  if (tags.length === 0) return 0;
+  const w = tags.map((t) => taste[t] ?? 0);
+  const pos = w.filter((x) => x > 0).sort((a, b) => b - a).slice(0, 5).reduce((n, x) => n + x, 0);
+  const neg = w.filter((x) => x < 0).reduce((n, x) => n + x, 0);
+  const slots = Math.min(5, Math.max(3, tags.length));
+  const best = Object.values(taste).filter((v) => v > 0).sort((a, b) => b - a).slice(0, slots).reduce((n, v) => n + v, 0);
+  const fit = pos + neg;
+  if (pos <= 0 || fit <= 0 || best <= 0) return 0;
+  return Math.max(1, Math.min(100, Math.round((100 * fit) / best)));
 }
 
 export const STORAGE = { state: "fs-onboarding", taste: "fs-taste" } as const;

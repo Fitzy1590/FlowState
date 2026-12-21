@@ -3,11 +3,31 @@ import { createTmdbProvider } from "./tmdb";
 import { createIgdbProvider } from "./igdb";
 import { getJson, isObj, safeImage } from "./shared";
 
-export type PreviewSource = { kind: "youtube"; id: string } | { kind: "audio"; url: string } | { kind: "none" };
+export type PreviewSource = { kind: "youtube"; id: string } | { kind: "audio"; url: string } | { kind: "spotify"; url: string } | { kind: "none" };
 const NONE: PreviewSource = { kind: "none" };
 const AUDIO_HOST = /(^|\.)(mzstatic\.com|itunes\.apple\.com)$/;
 
 /** iTunes Search previewUrl (30 s clip). Field name and audiobook support unverified live. */
+/** Spotify client-credentials token, or null on any failure. */
+async function spotifyToken(env: Record<string, string | undefined>, doFetch: typeof fetch): Promise<string | null> {
+  const basic = Buffer.from(`${env.SPOTIFY_CLIENT_ID}:${env.SPOTIFY_CLIENT_SECRET}`).toString("base64");
+  const t = await doFetch("https://accounts.spotify.com/api/token", { method: "POST", headers: { Authorization: `Basic ${basic}`, "Content-Type": "application/x-www-form-urlencoded" }, body: "grant_type=client_credentials", signal: AbortSignal.timeout(5000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  return isObj(t) && typeof t.access_token === "string" ? t.access_token : null;
+}
+
+/** Spotify's own embed player for a show (Spotify serves the audio; nothing is ripped or re-hosted). Show id from search, market AU. */
+async function spotifyShowEmbed(title: string, env: Record<string, string | undefined>, doFetch: typeof fetch): Promise<PreviewSource> {
+  const tok = await spotifyToken(env, doFetch);
+  if (!tok) return NONE;
+  const q = new URLSearchParams({ q: title.slice(0, 250), type: "show", market: "AU", limit: "5" });
+  const j = await doFetch(`https://api.spotify.com/v1/search?${q}`, { headers: { Authorization: `Bearer ${tok}` }, signal: AbortSignal.timeout(5000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const rows = isObj(j) && isObj(j.shows) && Array.isArray(j.shows.items) ? j.shows.items.filter(isObj) : [];
+  const n = (v: unknown) => (typeof v === "string" ? v.toLowerCase().replace(/[^a-z0-9]+/g, "") : "");
+  const hit = rows.find((r) => n(r.name) === n(title)) ?? rows[0];
+  const id = hit && typeof hit.id === "string" && /^[A-Za-z0-9]{10,30}$/.test(hit.id) ? hit.id : null;
+  return id ? { kind: "spotify", url: `https://open.spotify.com/embed/show/${id}` } : NONE;
+}
+
 /** Most popular track by this artist (Spotify search returns a popularity score 0-100). Null on any failure. */
 async function spotifyTopTrack(artist: string, env: Record<string, string | undefined>, doFetch: typeof fetch): Promise<string | null> {
   const basic = Buffer.from(`${env.SPOTIFY_CLIENT_ID}:${env.SPOTIFY_CLIENT_SECRET}`).toString("base64");
@@ -61,6 +81,7 @@ export async function findPreview(pillar: PillarId, title: string, env: Record<s
       const top = await spotifyTopTrack(title, env, doFetch);
       if (top) return await itunesAudio("music", `${title} - ${top}`, doFetch, top);
     }
+    if (pillar === "podcasts") return env.SPOTIFY_CLIENT_ID && env.SPOTIFY_CLIENT_SECRET ? await spotifyShowEmbed(title, env, doFetch) : NONE;
     if (pillar === "music" || pillar === "audiobooks") return await itunesAudio(pillar, title, doFetch);
   } catch { /* fall through */ }
   return NONE;

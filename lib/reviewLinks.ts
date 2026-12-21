@@ -15,6 +15,9 @@ const SG: Src = { name: "StoryGraph", url: (t) => `https://app.thestorygraph.com
 const AUD: Src = { name: "Audible", url: (t) => `https://www.audible.com/search?keywords=${q(t)}` };
 const ABC: Src = { name: "Audiobooks.com", url: (t) => `https://www.audiobooks.com/search/?q=${q(t)}` };
 
+const AP: Src = { name: "Apple Podcasts", url: (t) => `https://podcasts.apple.com/au/search?term=${q(t)}` };
+const SPS: Src = { name: "Spotify", url: (t) => `https://open.spotify.com/search/${q(t)}/shows` };
+
 export const reviewSources: Record<PillarId, Src[]> = {
   movies: [RT, IMDB, LB],
   shows: [RT, IMDB, LB],
@@ -24,4 +27,5 @@ export const reviewSources: Record<PillarId, Src[]> = {
   games: [OC, MC, STEAM],
   books: [GR, SG],
   audiobooks: [AUD, ABC],
+  podcasts: [AP, SPS],
 };
