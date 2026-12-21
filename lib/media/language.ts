@@ -7,3 +7,9 @@ export const isLatinScript = (s: string) => !NON_LATIN.test(s);
 
 export const englishOriginal = (pillar: string, lang: unknown) =>
   pillar === "anime" ? lang === "ja" : lang === "en";
+
+/** Applied to every item before it is shown or stored. Uses the TMDB language when known, else the script check. */
+export function keepItem(item: { pillar: string; title: string; meta?: { lang?: string } }): boolean {
+  if (item.meta?.lang) return englishOriginal(item.pillar, item.meta.lang);
+  return isLatinScript(item.title);
+}
