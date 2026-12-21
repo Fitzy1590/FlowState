@@ -1,11 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
-import { DEFAULT_THEME, themes } from "@/lib/themes";
+import { DEFAULT_THEME, themeIds, themes } from "@/lib/themes";
 
 export default function ThemeSwitcher() {
   const [id, setId] = useState(DEFAULT_THEME);
   useEffect(() => {
-    setId(document.documentElement.dataset.theme ?? DEFAULT_THEME);
+    const cur = document.documentElement.dataset.theme ?? DEFAULT_THEME;
+    setId(themeIds.includes(cur) ? cur : DEFAULT_THEME);
   }, []);
   function change(next: string) {
     setId(next);

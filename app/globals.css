@@ -6,7 +6,7 @@
   body {
     background: var(--bg);
     color: var(--text);
-    font-family: var(--font, Inter, ui-sans-serif, system-ui, sans-serif);
+    font-family: var(--font), sans-serif;
   }
   h1, h2, h3 {
     font-family: var(--display, inherit);
@@ -14,10 +14,13 @@
     letter-spacing: var(--htrack, normal);
     font-weight: var(--hweight, 600);
   }
+  .fs-hero-stats small { margin-left: .3rem; font-size: .7em; opacity: .75; }
+  .fs-hero-stats { gap: 1.25rem; }
+  .fs-hero-art img { object-fit: contain; }
   ::selection { background: var(--accent); color: var(--bg); }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   html { accent-color: var(--accent); }
-  .font-metric { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+  .font-metric { font-family: var(--mono), monospace; font-variant-numeric: tabular-nums; }
   /* Theme-owned edge weight and depth on bordered surfaces. */
   .border { border-width: var(--bw, 1px); }
   .border.bg-\[var\(--surface\)\] { box-shadow: var(--shadow, none); }

@@ -1,0 +1,61 @@
+"use client";
+import { useEffect, useMemo, useState } from "react";
+import { useFeed } from "@/lib/useFeed";
+import { STORAGE, matchScore, vocabOf, type TasteVector } from "@/lib/onboardingEngine";
+import { SWIPE_STORAGE, type SwipeEvent } from "@/lib/swipeEngine";
+import { curate, isEstablished } from "@/lib/recommendations/curate";
+import { TASTE_EVENT } from "@/lib/reactions";
+import { useMeta } from "@/lib/media/useMeta";
+import type { PillarId } from "@/lib/pillars";
+import Poster from "./Poster";
+import SimilarTrigger from "./SimilarTrigger";
+
+/** Feature block for a pillar. Structure is shared; each theme lays it out differently (see lib/themes.ts). Shows the best unrated match once a profile exists, else the first trending title. */
+export default function PillarHero({ pillar }: { pillar: PillarId }) {
+  const { pool, rows } = useFeed(pillar);
+  const [taste, setTaste] = useState<TasteVector | null>(null);
+  const [events, setEvents] = useState<SwipeEvent[]>([]);
+  useEffect(() => {
+    const read = () => {
+      try {
+        const t = localStorage.getItem(STORAGE.taste);
+        setTaste(t ? JSON.parse(t) : null);
+        setEvents(JSON.parse(localStorage.getItem(SWIPE_STORAGE) ?? "[]"));
+      } catch {}
+    };
+    read();
+    window.addEventListener(TASTE_EVENT, read);
+    return () => window.removeEventListener(TASTE_EVENT, read);
+  }, []);
+  const pick = useMemo(() => {
+    if (taste && pool.length) {
+      const seen = new Set(events.map((e) => e.itemId));
+      const r = curate(pool, taste, seen, isEstablished(events), vocabOf(pool)).find((x) => !x.explore && x.score > 0);
+      if (r) return { item: r.item, score: r.score, reason: "Top match for you" };
+    }
+    const first = rows.Trending[0] ?? pool[0];
+    return first ? { item: first, score: taste ? matchScore(taste, first, vocabOf(pool)) : 0, reason: "Trending now" } : null;
+  }, [taste, pool, rows, events]);
+  const meta = useMeta(pick?.item.pillar ?? pillar, pick?.item.title ?? "", !!pick, pick?.item.meta as never);
+  if (!pick) return null;
+  const { item, score, reason } = pick;
+  return (
+    <section className="fs-hero" aria-label="Featured">
+      <div className="fs-hero-body">
+        <p className="fs-hero-kicker mb-2 text-sm">{reason}</p>
+        <h2 className="fs-hero-title">{item.title}</h2>
+        {meta?.summary && <p className="fs-hero-sum mt-3 line-clamp-3 max-w-xl text-[var(--muted)]">{meta.summary}</p>}
+        <div className="fs-hero-stats font-metric">
+          {score > 0 && <span>{score}<small>match</small></span>}
+          {meta?.rating ? <span>{meta.rating.toFixed(1)}<small>rating</small></span> : null}
+          {meta?.year ? <span>{meta.year}<small>year</small></span> : null}
+          <span>{events.filter((e) => e.action !== "preview").length}<small>rated</small></span>
+        </div>
+        <div className="fs-hero-cta mt-5 flex">
+          <SimilarTrigger item={item} className="inline-flex min-h-11 items-center rounded-[var(--radius)] bg-[var(--accent)] px-5 text-sm font-medium text-[var(--bg)]">Open details</SimilarTrigger>
+        </div>
+      </div>
+      <div className="fs-hero-art"><Poster item={item} className="!aspect-auto h-full w-full" /></div>
+    </section>
+  );
+}
