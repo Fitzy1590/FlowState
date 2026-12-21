@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { mockCatalog, type MockItem } from "./mockCatalog";
 import type { PillarId } from "./pillars";
 import { ranked, sections, type Section } from "./mockRank";
+import { keepItem } from "./media/language";
 
 const live = new Map<string, Promise<MockItem[]>>();
 const ITEMS_KEY = "fs-items";
@@ -25,7 +26,7 @@ export function rememberItems(items: MockItem[]) {
   if (!items.length) return;
   try {
     const all: Record<string, MockItem> = JSON.parse(localStorage.getItem(ITEMS_KEY) ?? "{}");
-    for (const i of items) all[i.id] = i;
+    for (const i of items) if (keepItem(i)) all[i.id] = i;
     const ids = Object.keys(all);
     for (const id of ids.slice(0, Math.max(0, ids.length - 400))) delete all[id];
     localStorage.setItem(ITEMS_KEY, JSON.stringify(all));
@@ -35,7 +36,7 @@ export function rememberItems(items: MockItem[]) {
 export function knownItems(pillar: PillarId): MockItem[] {
   let stored: MockItem[] = [];
   try { stored = Object.values(JSON.parse(localStorage.getItem(ITEMS_KEY) ?? "{}") as Record<string, MockItem>); } catch {}
-  return [...mockCatalog, ...stored].filter((i) => i.pillar === pillar);
+  return [...mockCatalog, ...stored].filter((i) => i.pillar === pillar && keepItem(i));
 }
 
 /** One carousel: live items when a source is configured and answers, else the labelled sample ranking. */

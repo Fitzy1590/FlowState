@@ -5,6 +5,7 @@ import { tmdbSection, type SectionName } from "@/lib/media/catalog";
 import { igdbSection } from "@/lib/media/igdb";
 import { bookSection } from "@/lib/media/bookCatalog";
 import { musicSection } from "@/lib/media/musicCatalog";
+import { keepItem } from "@/lib/media/language";
 
 export const runtime = "nodejs";
 
@@ -34,7 +35,7 @@ export async function GET(req: Request) {
     p = (pillar === "music" ? musicSection(section, page) : pillar === "books" || pillar === "audiobooks" ? bookSection(pillar, section, page, { key: process.env.GOOGLE_BOOKS_KEY }) : pillar === "games" ? igdbSection(igdb!, section, page) : tmdbSection(tmdb!, pillar as "movies" | "shows" | "anime", section, page)).finally(() => inflight.delete(key));
     inflight.set(key, p);
   }
-  const items = await p;
+  const items = (await p).filter(keepItem); // English-only rule
   // Failures (empty) are cached briefly so a bad upstream is not hammered.
   cache.set(key, { exp: Date.now() + (items.length ? TTL : 60_000), items });
   return NextResponse.json({ items }, { headers: { "Cache-Control": items.length ? "public, max-age=600" : "no-store" } });

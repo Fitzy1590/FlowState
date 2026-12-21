@@ -67,6 +67,7 @@ export async function tmdbSection(token: string, pillar: "movies" | "shows" | "a
       summary: str(r.overview),
       year: yearOf(r.release_date) ?? yearOf(r.first_air_date),
       rating: rating && rating > 0 ? Math.round(rating * 10) / 10 : null,
+      lang: str(r.original_language) ?? undefined,
     };
     out.push({ id: `tmdb-${pillar}-${id}`, pillar, title, tags: [...tags], meta });
   }
@@ -95,7 +96,7 @@ export async function tmdbItem(token: string, pillar: "movies" | "shows", tmdbId
   const path = str(r.poster_path), rating = num(r.vote_average);
   return { id: `tmdb-${pillar}-${tmdbId}`, pillar, title, tags: [...tags], meta: {
     source: "tmdb", poster: path && POSTER.test(path) ? `https://image.tmdb.org/t/p/w342${path}` : null, summary: str(r.overview),
-    year: yearOf(r.release_date) ?? yearOf(r.first_air_date), rating: rating && rating > 0 ? Math.round(rating * 10) / 10 : null } };
+    year: yearOf(r.release_date) ?? yearOf(r.first_air_date), rating: rating && rating > 0 ? Math.round(rating * 10) / 10 : null, lang: str(r.original_language) ?? undefined } };
 }
 
 export function supportsLive(pillar: PillarId): pillar is "movies" | "shows" | "games" {
