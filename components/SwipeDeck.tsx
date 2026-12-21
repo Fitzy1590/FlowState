@@ -32,9 +32,16 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
         const e = localStorage.getItem(SWIPE_STORAGE);
         let tv: TasteVector | null = t ? JSON.parse(t) : null;
         const ev: SwipeEvent[] = e ? JSON.parse(e) : [];
+        // Ratings exist but the profile key is missing (lost on sync or storage reset): rebuild it from the ratings.
+        if (!tv && ev.length) {
+          const known: MockItem[] = Object.values(JSON.parse(localStorage.getItem("fs-items") ?? "{}") as Record<string, MockItem>);
+          tv = rebuildTaste({}, ev, new Map(known.map((i) => [i.id, i.tags])));
+          localStorage.setItem(STORAGE.taste, JSON.stringify(tv));
+          localStorage.setItem("fs-taste-v2", "1");
+        }
         // One-time: the old profile was re-normalised after every swipe and forgot older ratings. Rebuild it from the full history.
         if (tv && localStorage.getItem("fs-taste-v2") !== "1") {
-          const known: MockItem[] = JSON.parse(localStorage.getItem("fs-items") ?? "[]");
+          const known: MockItem[] = Object.values(JSON.parse(localStorage.getItem("fs-items") ?? "{}") as Record<string, MockItem>);
           tv = rebuildTaste(tv, ev, new Map(known.map((i) => [i.id, i.tags])));
           localStorage.setItem(STORAGE.taste, JSON.stringify(tv));
           localStorage.setItem("fs-taste-v2", "1");
