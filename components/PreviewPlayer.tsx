@@ -17,8 +17,12 @@ export default function PreviewPlayer({ item, onClose }: { item: MockItem; onClo
   const meta = useMeta(item.pillar, item.title, true, item.meta as never);
   const [src, setSrc] = useState<PreviewSource | null>(null);
   const root = useRef<HTMLDivElement>(null);
-  // The panel opens under the deck, often below the visible screen: bring it into view.
-  useEffect(() => { root.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }, [item.id]);
+  // On narrow screens the panel opens below the visible area: bring it into view. Never on wide screens, and not when it is already on screen.
+  useEffect(() => {
+    const el = root.current;
+    if (!el || window.innerWidth >= 1024) return;
+    if (el.getBoundingClientRect().top > window.innerHeight - 120) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [item.id]);
   useEffect(() => {
     let live = true;
     setSrc(null);
