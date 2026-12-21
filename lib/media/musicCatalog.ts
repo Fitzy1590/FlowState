@@ -27,7 +27,12 @@ const GENRE_TAGS: [RegExp, string[]][] = [
   [/country|folk|singer/i, ["folk", "drama"]], [/alternative|indie/i, ["art", "mind"]], [/classical|opera/i, ["classic", "mind"]],
   [/reggae|latin|world/i, ["feelgood"]], [/ambient|new age/i, ["ambient"]],
 ];
-export const tagsFor = (genre: string | null) => GENRE_TAGS.find(([re]) => genre && re.test(genre))?.[1] ?? ["pop"];
+export const tagsFor = (genre: string | null) => {
+  const base = GENRE_TAGS.find(([re]) => genre && re.test(genre))?.[1] ?? ["pop"];
+  const g = genre?.trim().toLowerCase();
+  // Keep the raw iTunes genre too, so titles that share a broad tag still differ.
+  return g && !base.includes(g) ? [...base, g] : base;
+};
 
 function toItem(id: string, name: string, artist: string, art: unknown, genre: string | null, date: unknown): MockItem | null {
   if (SOUNDTRACK.test(name) || (genre && /soundtrack/i.test(genre))) return null;

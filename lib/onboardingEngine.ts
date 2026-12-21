@@ -70,12 +70,13 @@ export function buildTaste(picks: Record<PillarId, string[]>, extra: MockItem[] 
   return v;
 }
 
-/** Integer 0-100 match: cosine of taste vs. the item's tag set. Pure. */
+/** Integer 0-100 match: the average of how much you like each of the item's tags, relative to your strongest tag. Pure. */
 export function matchScore(taste: TasteVector, item: Pick<MockItem, "tags">): number {
-  const n = Math.sqrt(item.tags.length);
-  if (n === 0) return 0;
-  const dot = item.tags.reduce((s, t) => s + (taste[t] ?? 0), 0);
-  return Math.max(0, Math.min(100, Math.round((100 * dot) / n)));
+  const tags = [...new Set(item.tags)];
+  const top = Math.max(0, ...Object.values(taste));
+  if (tags.length === 0 || top <= 0) return 0;
+  const avg = tags.reduce((s, t) => s + (taste[t] ?? 0), 0) / tags.length;
+  return Math.max(0, Math.min(100, Math.round((100 * avg) / top)));
 }
 
 export const STORAGE = { state: "fs-onboarding", taste: "fs-taste" } as const;

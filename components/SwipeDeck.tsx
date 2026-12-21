@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useFeed } from "@/lib/useFeed";
 import type { MockItem } from "@/lib/mockCatalog";
 import { STORAGE, matchScore, type TasteVector } from "@/lib/onboardingEngine";
-import { SWIPE_STORAGE, adjustTaste, decide, queue, type SwipeAction, type SwipeEvent } from "@/lib/swipeEngine";
+import { SWIPE_STORAGE, adjustTaste, rebuildTaste, decide, queue, type SwipeAction, type SwipeEvent } from "@/lib/swipeEngine";
 import PreviewPlayer from "./PreviewPlayer";
 import NuvioButton from "./NuvioButton";
 import Credits from "./Credits";
@@ -29,9 +29,18 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
     const read = () => {
       try {
         const t = localStorage.getItem(STORAGE.taste);
-        if (t) setTaste(JSON.parse(t));
         const e = localStorage.getItem(SWIPE_STORAGE);
-        if (e) setEvents(JSON.parse(e));
+        let tv: TasteVector | null = t ? JSON.parse(t) : null;
+        const ev: SwipeEvent[] = e ? JSON.parse(e) : [];
+        // One-time: the old profile was re-normalised after every swipe and forgot older ratings. Rebuild it from the full history.
+        if (tv && localStorage.getItem("fs-taste-v2") !== "1") {
+          const known: MockItem[] = JSON.parse(localStorage.getItem("fs-items") ?? "[]");
+          tv = rebuildTaste(tv, ev, new Map(known.map((i) => [i.id, i.tags])));
+          localStorage.setItem(STORAGE.taste, JSON.stringify(tv));
+          localStorage.setItem("fs-taste-v2", "1");
+        }
+        if (tv) setTaste(tv);
+        setEvents(ev);
       } catch {}
     };
     read();
@@ -101,16 +110,19 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
       </div>
       <div className="mx-auto mt-3 max-w-[17.5rem]"><NuvioButton key={top.id} item={top} /></div>
       <p className="mt-3 text-center text-sm text-[var(--muted)]">Drag the card, or use the arrow keys: right to like, left to pass, up for a preview.</p>
-      {previewing && <PreviewPlayer item={top} onClose={() => setPreviewing(false)} />}
     </div>
   );
-  if (!wide) return deckEl;
+  const player = previewing && <PreviewPlayer item={top} onClose={() => setPreviewing(false)} />;
+  if (!wide) return <>{deckEl}{player}</>;
   return (
+    <>
     <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_17.5rem_minmax(0,1fr)] lg:items-start lg:gap-8">
       <SidePanel key={`s${top.id}`} side="summary" item={top} />
       {deckEl}
       <SidePanel key={`c${top.id}`} side="credits" item={top} />
     </div>
+    {player}
+    </>
   );
 }
 

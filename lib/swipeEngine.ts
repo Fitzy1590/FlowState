@@ -18,16 +18,22 @@ export function decide(dx: number, dy: number, vx = 0, vy = 0): SwipeAction | nu
 
 const WEIGHT: Record<SwipeAction, number> = { like: 0.25, pass: -0.15, preview: 0 };
 
-/** Shift the taste vector toward (like) or away from (pass) an item's tags. Returns a new L2-normalised vector. */
+/** Add (like) or subtract (pass) an item's tags to a running per-tag score. Returns a new vector. Scores accumulate, so history is kept; matchScore compares them relatively. */
 export function adjustTaste(taste: TasteVector, tags: string[], action: SwipeAction): TasteVector {
   const w = WEIGHT[action];
   if (w === 0) return taste;
   const next: TasteVector = { ...taste };
-  for (const t of tags) next[t] = Math.max(0, (next[t] ?? 0) + w);
-  const norm = Math.sqrt(Object.values(next).reduce((n, x) => n + x * x, 0));
-  if (norm === 0) return taste;
-  for (const k of Object.keys(next)) next[k] /= norm;
+  for (const t of tags) next[t] = (next[t] ?? 0) + w;
   return next;
+}
+
+/** Rebuild a taste vector from full history: base plus every like/pass whose item tags are known. Pure. */
+export function rebuildTaste(base: TasteVector, events: SwipeEvent[], tagsById: Map<string, string[]>): TasteVector {
+  const last = new Map<string, SwipeAction>();
+  for (const e of events) if (e.action !== "preview") last.set(e.itemId, e.action);
+  let t = { ...base };
+  for (const [id, action] of last) t = adjustTaste(t, tagsById.get(id) ?? [], action);
+  return t;
 }
 
 /** Unswiped items, best match first. */

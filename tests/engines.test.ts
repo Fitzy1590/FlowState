@@ -4,7 +4,7 @@ import { recommend } from "../lib/recommendations/forYou";
 import { mixRows } from "../lib/rowMix";
 import { allow } from "../lib/server/rateLimit";
 import { matchScore } from "../lib/onboardingEngine";
-import { adjustTaste, decide } from "../lib/swipeEngine";
+import { adjustTaste, decide, rebuildTaste } from "../lib/swipeEngine";
 import type { MockItem } from "../lib/mockCatalog";
 
 const it = (id: string, tags: string[]) => ({ id, pillar: "movies", title: id, tags }) as MockItem;
@@ -14,10 +14,24 @@ test("matchScore is 0-100 and zero for no overlap", () => {
   assert.ok(matchScore({ scifi: 1 }, it("a", ["scifi"])) <= 100);
 });
 
-test("adjustTaste like raises and pass lowers a tag, vector stays normalised", () => {
-  const t = adjustTaste({ scifi: 1 }, ["crime"], "like");
-  assert.ok(t.crime > 0);
-  assert.ok(Math.abs(Math.hypot(...Object.values(t)) - 1) < 1e-9);
+test("matchScore is relative to your strongest tag", () => {
+  const t = { scifi: 4, fantasy: 4, drama: 4, romance: 1 };
+  assert.equal(matchScore(t, it("a", ["scifi", "fantasy", "drama"])), 100);
+  assert.equal(matchScore(t, it("a", ["scifi", "romance"])), 63);
+  assert.equal(matchScore({ scifi: 4, horror: -3 }, it("a", ["horror"])), 0);
+});
+
+test("adjustTaste accumulates, so old ratings are not forgotten", () => {
+  let t = { scifi: 0 } as Record<string, number>;
+  for (let i = 0; i < 50; i++) t = adjustTaste(t, ["scifi"], "like");
+  for (let i = 0; i < 50; i++) t = adjustTaste(t, ["crime"], "pass");
+  assert.ok(t.scifi > 10 && t.crime < 0);
+});
+
+test("rebuildTaste replays full history", () => {
+  const ev = [{ itemId: "a", action: "like", ts: 1 }, { itemId: "b", action: "pass", ts: 2 }] as never;
+  const t = rebuildTaste({}, ev, new Map([["a", ["scifi"]], ["b", ["crime"]]]));
+  assert.ok(t.scifi > 0 && t.crime < 0);
 });
 
 test("decide maps drags to actions", () => {
