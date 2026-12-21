@@ -53,6 +53,20 @@ export async function tmdbSection(token: string, pillar: "movies" | "shows", sec
   return out.slice(0, 20);
 }
 
+/** One title by TMDB id (`/movie/{id}` or `/tv/{id}`, detail responses carry `genres: [{id,name}]`), as a catalogue item. Null on any failure. */
+export async function tmdbItem(token: string, pillar: "movies" | "shows", tmdbId: number): Promise<MockItem | null> {
+  const r = await tmdbGet(token, `/${pillar === "movies" ? "movie" : "tv"}/${tmdbId}`);
+  if (!isObj(r)) return null;
+  const title = str(r.title) ?? str(r.name);
+  if (!title) return null;
+  const tags = new Set<string>();
+  if (Array.isArray(r.genres)) for (const g of r.genres) if (isObj(g)) for (const t of GENRE_TAGS[(str(g.name) ?? "").toLowerCase()] ?? []) tags.add(t);
+  const path = str(r.poster_path), rating = num(r.vote_average);
+  return { id: `tmdb-${pillar}-${tmdbId}`, pillar, title, tags: [...tags], meta: {
+    source: "tmdb", poster: path && POSTER.test(path) ? `https://image.tmdb.org/t/p/w342${path}` : null, summary: str(r.overview),
+    year: yearOf(r.release_date) ?? yearOf(r.first_air_date), rating: rating && rating > 0 ? Math.round(rating * 10) / 10 : null } };
+}
+
 export function supportsLive(pillar: PillarId): pillar is "movies" | "shows" | "games" {
   return pillar === "movies" || pillar === "shows" || pillar === "games";
 }

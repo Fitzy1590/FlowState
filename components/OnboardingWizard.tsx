@@ -44,7 +44,7 @@ export default function OnboardingWizard({ onDone }: { onDone: () => void }) {
       {state.step === "link" && (
         <div>
           <h1 id="ob-title" className="mb-2 text-2xl font-semibold">Link your accounts</h1>
-          <p className="mb-4 text-[var(--muted)]">Trakt and Nuvio import arrive in a later phase. You can seed your taste by hand now.</p>
+          <p className="mb-4 text-[var(--muted)]">Nuvio library import is in the sidebar once you sign in. Trakt linking is in review. You can seed your taste by hand now.</p>
           <div className="mb-6 grid gap-3 sm:grid-cols-2">
             {["Trakt", "Nuvio", "Spotify", "YouTube Music"].map((n) => (
               <button key={n} disabled className={ghost}>{n} (coming soon)</button>

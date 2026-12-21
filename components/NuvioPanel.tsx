@@ -1,5 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
+import { rememberItems } from "@/lib/useCatalog";
+import { likeMany } from "@/lib/reactions";
+import type { MockItem } from "@/lib/mockCatalog";
 
 export const NUVIO_EVENT = "fs-nuvio-change";
 type Status = { available: boolean; connected: boolean } | null;
@@ -35,6 +38,16 @@ export default function NuvioPanel() {
     if (!r.ok) { setMsg(j.error ?? "Could not connect."); return; }
     setText(""); change();
   }
+  async function importLibrary() {
+    setBusy(true); setMsg("");
+    const r = await fetch("/api/nuvio/import", { method: "POST" });
+    const j = (await r.json().catch(() => ({}))) as { error?: string; items?: MockItem[]; total?: number };
+    setBusy(false);
+    if (!r.ok || !j.items) { setMsg(j.error ?? "Import failed."); return; }
+    rememberItems(j.items);
+    const n = likeMany(j.items);
+    setMsg(n ? `Added ${n} of your Nuvio titles to your taste profile.` : `Nothing new to add (${j.total ?? 0} in your Nuvio library).`);
+  }
   async function disconnect() { await fetch("/api/nuvio/connect", { method: "DELETE" }); change(); }
   const box = "min-h-11 w-full rounded-[var(--radius)] border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--text)]";
   return (
@@ -43,6 +56,8 @@ export default function NuvioPanel() {
       {st.connected ? (
         <div className="space-y-2">
           <p className="text-[var(--muted)]">Connected. Use “Add to Nuvio” on any movie or show.</p>
+          {msg && <p role="status" className="text-[var(--accent)]">{msg}</p>}
+          <button disabled={busy} onClick={importLibrary} className="min-h-11 w-full rounded-[var(--radius)] bg-[var(--accent)] px-3 text-sm font-medium text-[var(--bg)] disabled:opacity-50">Import my Nuvio library as likes</button>
           <button onClick={disconnect} className="min-h-11 w-full rounded-[var(--radius)] border border-[var(--border)] px-3 text-sm">Disconnect and delete tokens</button>
         </div>
       ) : (
