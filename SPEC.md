@@ -77,6 +77,7 @@ Design: token, publishable key and server URL entered once in a settings sheet (
 Fallback: PR 19 Trakt watchlist route.
 
 ## Open items: Spotify connect
+- Artist cards use `PUT /me/library` with an artist URI (scope user-follow-modify). Scopes: user-top-read, user-library-read, user-library-modify, user-follow-modify.
 - Dev mode (Feb 2026): app owner needs Premium, limited allow-listed users. Unverified: GET /me/tracks still exists; artist `genres` field (code falls back to iTunes genre lookup).
 - Spotify developer terms restrict using Spotify content to train ML models. Taste seeding is plain tag counting; verify this reading before extended-quota application.
 - Nuvio: no verified public login API. FlowState never collects Nuvio credentials.

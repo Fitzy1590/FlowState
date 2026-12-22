@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { seedTaste, splitTitle } from "../lib/spotifyTaste";
 import { decrypt, encrypt, pkceChallenge } from "../lib/server/spotifyAuth";
+import { saveToSpotify } from "../lib/server/spotifySave";
 
 test("seedTaste creates and normalises", () => {
   const t = seedTaste(null, { rock: 3, pop: 1 });
@@ -22,4 +23,14 @@ test("token encryption round-trips and rejects tampering", () => {
 });
 test("PKCE S256 matches RFC 7636 vector", () => {
   assert.equal(pkceChallenge("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"), "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM");
+});
+
+test("artist title follows the artist; old scope asks to reconnect; refusal is surfaced", async () => {
+  const calls: string[] = [];
+  const ok = (async (url: string) => { calls.push(url); return url.includes("/search") ? Response.json({ artists: { items: [{ id: "a1", name: "James Taylor" }] } }) : new Response(""); }) as typeof fetch;
+  assert.equal((await saveToSpotify("t", "user-follow-modify", "James Taylor", ok)).body.saved, "artist");
+  assert.match(calls[1], /uris=spotify%3Aartist%3Aa1/);
+  assert.equal((await saveToSpotify("t", "user-library-modify", "James Taylor", ok)).body.reconnect, true);
+  const no = (async () => Response.json({ error: { message: "User not registered" } }, { status: 403 })) as typeof fetch;
+  assert.match((await saveToSpotify("t", "user-follow-modify", "James Taylor", no)).body.error!, /403: User not registered/);
 });
