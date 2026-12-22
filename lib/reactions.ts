@@ -1,6 +1,6 @@
 import type { MockItem } from "./mockCatalog";
 import { STORAGE, type TasteVector } from "./onboardingEngine";
-import { SWIPE_STORAGE, adjustTaste, type SwipeEvent } from "./swipeEngine";
+import { SWIPE_STORAGE, adjustTaste, revertTaste, type SwipeEvent } from "./swipeEngine";
 
 export type Reaction = "like" | "pass" | null;
 export const TASTE_EVENT = "fs-taste-changed";
@@ -15,25 +15,20 @@ export function getReaction(itemId: string): Reaction {
   return ev ? (ev.action as Reaction) : null;
 }
 
-/** Undo an earlier action's pull on the taste vector (approximate: the vector is re-normalised after each step). */
-function undoTaste(taste: TasteVector, tags: string[], action: "like" | "pass"): TasteVector {
-  return adjustTaste(taste, tags, action === "like" ? "pass" : "like");
-}
-
 /** Set or clear a like/dislike. Replaces any earlier reaction to the same item. Pressing the same state again clears it. */
 export function toggleReaction(item: Pick<MockItem, "id" | "tags">, want: "like" | "pass"): Reaction {
-  let taste = read<TasteVector | null>(STORAGE.taste, null);
-  if (!taste) return getReaction(item.id);
+  let taste = read<TasteVector | null>(STORAGE.taste, null) ?? {}; // a first like starts the profile
   let events = read<SwipeEvent[]>(SWIPE_STORAGE, []);
   const prev = getReaction(item.id);
   if (prev) {
-    taste = undoTaste(taste, item.tags, prev);
+    const old = events.find((e) => e.itemId === item.id && e.action === prev);
+    taste = revertTaste(taste, old?.tags ?? item.tags, prev);
     events = events.filter((e) => e.itemId !== item.id);
   }
   const next: Reaction = prev === want ? null : want;
   if (next) {
     taste = adjustTaste(taste, item.tags, next);
-    events = [...events, { itemId: item.id, action: next, ts: Date.now() }];
+    events = [...events, { itemId: item.id, action: next, ts: Date.now(), tags: item.tags }];
   }
   localStorage.setItem(STORAGE.taste, JSON.stringify(taste));
   localStorage.setItem(SWIPE_STORAGE, JSON.stringify(events));
@@ -50,7 +45,7 @@ export function likeMany(items: Pick<MockItem, "id" | "tags">[]): number {
   for (const it of items) {
     if (done.has(it.id) || it.tags.length === 0) continue;
     taste = adjustTaste(taste, it.tags, "like");
-    events.push({ itemId: it.id, action: "like", ts: Date.now() });
+    events.push({ itemId: it.id, action: "like", ts: Date.now(), tags: it.tags });
     done.add(it.id);
     n++;
   }

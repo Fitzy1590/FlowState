@@ -27,8 +27,8 @@ export function required(pillar: PillarId): number {
 
 export function reducer(s: State, a: Action): State {
   switch (a.type) {
-    case "restore":
-      return a.state;
+    case "restore": // a saved state from before a pillar was added has no picks for it
+      return { ...a.state, picks: { ...emptyPicks(), ...a.state.picks } };
     case "toggle": {
       const cur = s.picks[a.pillar];
       const has = cur.includes(a.id);
@@ -58,15 +58,22 @@ export function reducer(s: State, a: Action): State {
 
 export type TasteVector = Record<string, number>;
 
-/** Tag-frequency vector over all picked items, L2-normalised. Pure. */
+/** Weight of one liked title in the taste vector. Seeds and swipes share this scale, so neither drowns the other. */
+export const LIKE_WEIGHT = 0.25;
+
+/** Tag-count vector over all picked items, on the same scale as swipes (each pick = one like). Pure. */
 export function buildTaste(picks: Record<PillarId, string[]>, extra: MockItem[] = []): TasteVector {
   const byId = new Map([...mockCatalog, ...extra].map((i) => [i.id, i]));
   const v: TasteVector = {};
   for (const ids of Object.values(picks))
-    for (const id of ids) for (const t of byId.get(id)?.tags ?? []) v[t] = (v[t] ?? 0) + 1;
-  const norm = Math.sqrt(Object.values(v).reduce((n, x) => n + x * x, 0));
-  if (norm === 0) return v;
-  for (const k of Object.keys(v)) v[k] /= norm;
+    for (const id of ids) for (const t of byId.get(id)?.tags ?? []) v[t] = (v[t] ?? 0) + LIKE_WEIGHT;
+  return v;
+}
+
+/** Every tag used by these items. Scores for a pillar are measured against that pillar's own tags. */
+export function vocabOf(items: Pick<MockItem, "tags">[]): Set<string> {
+  const v = new Set<string>();
+  for (const i of items) for (const t of i.tags) v.add(t);
   return v;
 }
 
@@ -80,14 +87,17 @@ export const MATURE_MIN = 35;
  *  Denominator: the best an item with the same number of tags (at least 3, at most 5) could score on your profile.
  *  So the number does not depend on how many tags a title happens to carry, and a disliked tag pulls it down.
  *  0 when nothing liked is shared or dislikes outweigh likes; any positive fit shows at least 1. */
-export function matchScore(taste: TasteVector, item: Pick<MockItem, "tags">): number {
+export function matchScore(taste: TasteVector, item: Pick<MockItem, "tags">, vocab?: Set<string>): number {
   const tags = [...new Set(item.tags)];
   if (tags.length === 0) return 0;
   const w = tags.map((t) => taste[t] ?? 0);
   const pos = w.filter((x) => x > 0).sort((a, b) => b - a).slice(0, 5).reduce((n, x) => n + x, 0);
   const neg = w.filter((x) => x < 0).reduce((n, x) => n + x, 0);
   const slots = Math.min(5, Math.max(3, tags.length));
-  const best = Object.values(taste).filter((v) => v > 0).sort((a, b) => b - a).slice(0, slots).reduce((n, v) => n + v, 0);
+  // Best case is measured on the pillar's own tags (`vocab`), so a podcast is judged against podcast taste, not movie taste.
+  // With no liked tag in that pillar yet, fall back to your whole profile so cross-media taste still counts.
+  const top = (only?: Set<string>) => Object.entries(taste).filter(([t, v]) => v > 0 && (!only || only.has(t))).map(([, v]) => v).sort((a, b) => b - a).slice(0, slots).reduce((n, v) => n + v, 0);
+  const best = (vocab && top(vocab)) || top();
   const fit = pos + neg;
   if (pos <= 0 || fit <= 0 || best <= 0) return 0;
   return Math.max(1, Math.min(100, Math.round((100 * fit) / best)));

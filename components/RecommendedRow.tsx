@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { knownItems } from "@/lib/useCatalog";
 import { useFeed } from "@/lib/useFeed";
-import { STORAGE, type TasteVector } from "@/lib/onboardingEngine";
+import { STORAGE, vocabOf, type TasteVector } from "@/lib/onboardingEngine";
 import { SWIPE_STORAGE, type SwipeEvent } from "@/lib/swipeEngine";
 import { recommend } from "@/lib/recommendations/forYou";
 import { TASTE_EVENT } from "@/lib/reactions";
@@ -35,7 +35,7 @@ export default function RecommendedRow({ pillar }: { pillar: PillarId }) {
     window.addEventListener(TASTE_EVENT, read);
     return () => window.removeEventListener(TASTE_EVENT, read);
   }, []);
-  const recs = useMemo(() => (taste && !loading ? recommend(pool, taste, events, knownItems(pillar), 20) : []), [pool, taste, events, loading, pillar]);
+  const recs = useMemo(() => (taste && !loading ? recommend(pool, taste, events, knownItems(pillar), 20, vocabOf([...pool, ...knownItems(pillar)])) : []), [pool, taste, events, loading, pillar]);
   const rated = events.filter((e) => e.action !== "preview").length;
 
   const head = (
@@ -60,12 +60,12 @@ export default function RecommendedRow({ pillar }: { pillar: PillarId }) {
     <section className={box} aria-labelledby={`${pillar}-foryou`}>
       {head}
       <ul className="flex gap-4 overflow-x-auto pb-3">
-        {recs.map(({ item, score, reason }) => (
+        {recs.map(({ item, score, reason, explore }) => (
           <li key={item.id} className="flex w-44 shrink-0 flex-col gap-2">
             <SimilarTrigger item={item} className="group block text-left">
               <span className="relative block">
                 <Poster item={item} className="transition-transform group-hover:-translate-y-0.5" />
-                {score > 0 && <span className="font-metric absolute left-2 top-2 rounded-full bg-black/75 px-2 py-0.5 text-xs text-white">{score}% match</span>}
+                <span className="font-metric absolute left-2 top-2 rounded-full bg-black/75 px-2 py-0.5 text-xs text-white">{explore ? "Exploring" : `${score}% match`}</span>
               </span>
               <span className="mt-2 block text-sm font-medium leading-snug group-hover:text-[var(--accent)]">{item.title}</span>
               <span className="block text-xs text-[var(--muted)]">{reason}</span>
