@@ -29,6 +29,7 @@ function loadApi(): Promise<YTApi> {
  * Official YouTube IFrame embed with YouTube's controls hidden (controls=0) and our own: tap to pause/play,
  * double-tap left/right half to seek back/forward, progress bar. The embed itself is untouched, so YouTube serves
  * its own ads and branding. The gesture layer leaves the bottom strip free so any ad UI there stays clickable.
+ * Desktop (mouse) gets the standard embed with YouTube's full controls instead; touch devices keep ours.
  */
 export default function YouTubePlayer({ id, title }: { id: string; title: string }) {
   const host = useRef<HTMLDivElement>(null);
@@ -40,8 +41,11 @@ export default function YouTubePlayer({ id, title }: { id: string; title: string
   const [dur, setDur] = useState(0);
   const [flash, setFlash] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
+  // Client-only component (mounted after a fetch), so matchMedia is safe here.
+  const [desktop] = useState(() => typeof window !== "undefined" && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
 
   useEffect(() => {
+    if (desktop) return;
     let dead = false;
     setReady(false); setPos(0); setDur(0); setFailed(false);
     // API script blocked (CSP, ad blocker, network) or player never ready: fall back to plain embed.
@@ -69,7 +73,7 @@ export default function YouTubePlayer({ id, title }: { id: string; title: string
       setPos(p.getCurrentTime()); setDur(p.getDuration());
     }, 500);
     return () => { dead = true; clearTimeout(guard); clearInterval(iv); clearTimeout(tap.current.timer); player.current?.destroy(); player.current = null; };
-  }, [id]);
+  }, [id, desktop]);
 
   const seekBy = (d: number) => {
     const p = player.current; if (!p) return;
@@ -91,12 +95,12 @@ export default function YouTubePlayer({ id, title }: { id: string; title: string
     }
   };
 
-  if (failed) {
+  if (desktop || failed) {
     return (
       <div>
         <iframe
           className="aspect-video w-full bg-black" title={title} allowFullScreen
-          src={`https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1&modestbranding=1&iv_load_policy=3`}
+          src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=${desktop ? 1 : 0}&rel=0&playsinline=1&modestbranding=1&iv_load_policy=3`}
           allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerPolicy="strict-origin-when-cross-origin"
         />
         <a href={`https://www.youtube.com/watch?v=${id}`} target="_blank" rel="noopener noreferrer" className="block min-h-11 px-3 py-3 text-sm text-[var(--accent)]">
