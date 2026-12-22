@@ -8,9 +8,10 @@ import { isObj, norm, safeImage, str, yearOf } from "./shared";
 // name, description, authors[], images[]; available only in US, UK, CA, IE, NZ, AU (so market=AU (users are in Australia)).
 // Albums carry no description. Spotify terms forbid feeding its content into ML/AI models.
 const HOSTS = /(^|\.)(scdn\.co|spotifycdn\.com)$/;
-const TYPE: Partial<Record<PillarId, { type: "album" | "audiobook"; key: "albums" | "audiobooks" }>> = {
+const TYPE: Partial<Record<PillarId, { type: "album" | "audiobook" | "show"; key: "albums" | "audiobooks" | "shows" }>> = {
   music: { type: "album", key: "albums" },
   audiobooks: { type: "audiobook", key: "audiobooks" },
+  podcasts: { type: "show", key: "shows" }, // shows: name, description, publisher, images[]; no release date
 };
 
 export function createSpotifyProvider(opts: { clientId: string; clientSecret: string; fetch?: typeof fetch; timeoutMs?: number }): MetadataProvider {
@@ -57,7 +58,7 @@ export function createSpotifyProvider(opts: { clientId: string; clientSecret: st
         const img = imgs.find((i) => i.width === 300) ?? imgs[0];
         const authors = Array.isArray(row.authors) ? row.authors.filter(isObj).map((a) => str(a.name)).filter(Boolean) : [];
         const artists = Array.isArray(row.artists) ? row.artists.filter(isObj).map((a) => str(a.name)).filter(Boolean) : [];
-        const by = (authors.length ? authors : artists).join(", ");
+        const by = (authors.length ? authors : artists.length ? artists : [str(row.publisher)].filter(Boolean)).join(", ");
         return {
           source: "spotify",
           poster: img ? safeImage(img.url, HOSTS) : null,

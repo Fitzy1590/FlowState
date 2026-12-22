@@ -159,7 +159,7 @@ function SidePanel({ side, item }: { side: "summary" | "credits"; item: MockItem
 
 function Card({ pillar, title, tags, score, meta, onRelease }: { pillar: PillarId; title: string; tags: string[]; score: number; meta?: MockItem["meta"]; onRelease: (a: SwipeAction) => void }) {
   const poster = useMeta(pillar, title, true, meta as never)?.poster ?? null;
-  const square = pillar === "music" || pillar === "audiobooks";
+  const square = pillar === "music" || pillar === "audiobooks" || pillar === "podcasts";
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const rotate = useTransform(x, [-200, 200], [-8, 8]);

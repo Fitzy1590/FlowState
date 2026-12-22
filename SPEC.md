@@ -109,3 +109,8 @@ Non-English titles are removed from every section: movies, TV, music, books, aud
 - OPEN: Nuvio mapping for documentaries is unknown, so Add to Nuvio is hidden.
 - OPEN: `documentaryAffinity` profile weight not added. Documentaries feed the shared taste profile through tags only.
 - OPEN (Documentaries subject rows): search terms ("true crime", "sports", "nature", "music") and TMDB `/search` results are UNVERIFIED live. Results depend on keyword matches and may be thin for some subjects.
+
+## Podcasts pillar
+- Podcasts: 9th pillar. Rows from Apple RSS top podcasts (AU) for Trending page 1, then iTunes Search `media=podcast` genre terms (`lib/media/podcastCatalog.ts`). Summary and art from Spotify shows when keyed, else iTunes. Episode sample: Spotify's own embed player (`open.spotify.com/embed/show/ID`, id from `type=show` search, market AU); no Spotify keys means summary only. Link-outs: Apple Podcasts, Spotify. No Add to Nuvio, no review scores.
+- OPEN: Apple RSS podcasts path and iTunes podcast field names are unverified live; no documented language field, so English-only uses the Latin-script proxy (Latin-script foreign shows can pass). Spotify embed and `frame-src` unverified in a browser.
+- Match score (rewritten): fit = best-5 liked tag weights of the item minus weights of its disliked tags; divided by the best an item with the same tag count (3 to 5) could score on the profile. Tag count no longer inflates the score and dislikes pull it down. Once a profile has 20 rated titles, matches under 35 are hidden from the deck and Recommended row while 10+ stronger titles remain. Taste is still one vector shared by all pillars: OPEN, per-pillar vectors.

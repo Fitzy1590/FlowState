@@ -9,6 +9,7 @@ const HOSTS = /(^|\.)mzstatic\.com$/;
 const ENTITY: Partial<Record<PillarId, { media: string; entity: string; name: string }>> = {
   music: { media: "music", entity: "album", name: "collectionName" },
   audiobooks: { media: "audiobook", entity: "audiobook", name: "collectionName" },
+  podcasts: { media: "podcast", entity: "podcast", name: "collectionName" },
 };
 
 export function createItunesProvider(opts: { fetch?: typeof fetch; timeoutMs?: number } = {}): MetadataProvider {

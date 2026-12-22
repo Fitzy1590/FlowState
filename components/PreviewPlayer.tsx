@@ -11,7 +11,7 @@ import SaveToSpotify from "./SaveToSpotify";
 import ReviewScoreBar from "./ReviewScoreBar";
 import type { MockItem } from "@/lib/mockCatalog";
 
-const label = { trailer: "Trailer", track: "Track preview", excerpt: "Summary", narration: "Narrator sample" } as const;
+const label = { trailer: "Trailer", track: "Track preview", excerpt: "Summary", narration: "Narrator sample", episode: "Episode sample" } as const;
 
 export default function PreviewPlayer({ item, onClose }: { item: MockItem; onClose: () => void }) {
   const meta = useMeta(item.pillar, item.title, true, item.meta as never);
@@ -44,6 +44,9 @@ export default function PreviewPlayer({ item, onClose }: { item: MockItem; onClo
         <h3 className="mb-1 text-lg font-semibold">{item.title}</h3>
         {item.pillar === "music" && <SaveToSpotify title={item.title} />}
         {facts && <p className="font-metric mb-2 text-sm text-[var(--muted)]">{facts}</p>}
+        {src?.kind === "spotify" && src.url.startsWith("https://open.spotify.com/embed/show/") && (
+          <iframe src={src.url} title={`Episodes of ${item.title}`} height={152} loading="lazy" allow="encrypted-media" className="mb-3 w-full rounded-[var(--radius)] border-0" />
+        )}
         {src?.kind === "audio" && (
           // eslint-disable-next-line jsx-a11y/media-has-caption
           <audio className="mb-3 w-full" controls autoPlay loop src={src.url} />
