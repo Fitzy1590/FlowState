@@ -126,3 +126,8 @@ Score = round(100 * (liked tag weight - disliked tag weight) / best case), best 
 - OPEN: not verified live.
 Taste is kept per section ("pillar:tag" keys). A section scores titles on its own tags plus CROSS_WEIGHT (0.3) of the positive liking for shared genres (scifi, thriller, crime, comedy, ...) from other sections; never applied where that section has a dislike. Scores show as words: Strong >=70, Good >=50, Fair >=35, else Loose. The numeric score stays internal.
 - Trailers: desktop (mouse) browsers get the standard YouTube embed with full controls; touch devices keep the custom player (2026-12-22).
+
+## Podcast preview and Pocket Casts
+- Preview: latest episode audio from the publisher's feed host, found by iTunes lookup (`entity=podcastEpisode`), stopped at 60 s. Falls back to the Spotify show embed. CSP `media-src` is `'self' https:` because publisher hosts are arbitrary. OPEN: lookup fields unverified live.
+- Pocket Casts: "Open in Pocket Casts" link only (`https://pca.st/itunes/<Apple id>`). OPEN: link pattern is not in Pocket Casts docs.
+- Pocket Casts account linking: NOT BUILT. No public API (support article); staff say unofficial API use is not supported (forum, 2024-03-18). Needs Luke's choice.

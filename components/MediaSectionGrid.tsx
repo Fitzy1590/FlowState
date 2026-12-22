@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { mockQuality, sections, type Section } from "@/lib/mockRank";
-import { useFeed } from "@/lib/useFeed";
+import { useFeed, featuredFor } from "@/lib/useFeed";
 import type { MockItem } from "@/lib/mockCatalog";
 import type { PillarId } from "@/lib/pillars";
 import StreamBadge from "./StreamBadge";
@@ -58,7 +58,7 @@ function SubjectRows({ pillar }: { pillar: PillarId }) {
   }, [pillar]);
   return (
     <>
-      {SUBJECTS.map((subject) => (rowsBySubject[subject]?.length ? <SectionRow key={subject} pillar={pillar} s={subject} items={rowsBySubject[subject]} isLive /> : null))}
+      {SUBJECTS.map((subject) => (rowsBySubject[subject]?.length ? <SectionRow key={subject} pillar={pillar} s={subject} items={rowsBySubject[subject].filter((i) => i.id !== featuredFor(pillar)?.item.id)} isLive /> : null))}
     </>
   );
 }

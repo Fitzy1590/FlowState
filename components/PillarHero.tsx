@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { useFeed } from "@/lib/useFeed";
+import { useFeed, feature, featuredFor } from "@/lib/useFeed";
 import { matchScore, vocabOf, type TasteVector } from "@/lib/onboardingEngine";
 import { SWIPE_STORAGE, type SwipeEvent } from "@/lib/swipeEngine";
 import { curate, isEstablished } from "@/lib/recommendations/curate";
@@ -13,9 +13,11 @@ import type { PillarId } from "@/lib/pillars";
 import Poster from "./Poster";
 import SimilarTrigger from "./SimilarTrigger";
 
-/** Feature block for a pillar. Structure is shared; each theme lays it out differently (see lib/themes.ts). Shows the best unrated match once a profile exists, else the first trending title. */
+/** Feature block for a pillar. Structure is shared; each theme lays it out differently (see lib/themes.ts). Shows the best unrated match once a profile exists, else the first trending title. Shown only on the first visit to a section; the title is then left out of the deck and rows. */
 export default function PillarHero({ pillar }: { pillar: PillarId }) {
-  const { pool, rows } = useFeed(pillar);
+  const { pool, rows, loading } = useFeed(pillar);
+  const [shownBefore] = useState(() => !!featuredFor(pillar));
+  const [ready, setReady] = useState(false);
   const [taste, setTaste] = useState<TasteVector | null>(null);
   const [events, setEvents] = useState<SwipeEvent[]>([]);
   useEffect(() => {
@@ -24,12 +26,14 @@ export default function PillarHero({ pillar }: { pillar: PillarId }) {
         setTaste(readTaste());
         setEvents(JSON.parse(localStorage.getItem(SWIPE_STORAGE) ?? "[]"));
       } catch {}
+      setReady(true);
     };
     read();
     window.addEventListener(TASTE_EVENT, read);
     return () => window.removeEventListener(TASTE_EVENT, read);
   }, []);
-  const pick = useMemo(() => {
+  const candidate = useMemo(() => {
+    if (shownBefore || !ready || loading) return null;
     if (taste && pool.length) {
       const seen = new Set(events.map((e) => e.itemId));
       const st = scopeTaste(taste, pillar);
@@ -38,9 +42,11 @@ export default function PillarHero({ pillar }: { pillar: PillarId }) {
     }
     const first = rows.Trending[0] ?? pool[0];
     return first ? { item: first, score: taste ? matchScore(scopeTaste(taste, pillar), first, vocabOf(pool)) : 0, reason: "Trending now" } : null;
-  }, [taste, pool, rows, events, pillar]);
+  }, [taste, pool, rows, events, pillar, shownBefore, ready, loading]);
+  useEffect(() => { if (candidate) feature(pillar, candidate); }, [candidate, pillar]);
+  const pick = shownBefore ? null : featuredFor(pillar) ?? null;
   const meta = useMeta(pick?.item.pillar ?? pillar, pick?.item.title ?? "", !!pick, pick?.item.meta as never);
-  if (!pick) return null;
+  if (!pick || events.some((e) => e.itemId === pick.item.id && e.action !== "preview")) return null;
   const { item, score, reason } = pick;
   return (
     <section className="fs-hero" aria-label="Featured">
