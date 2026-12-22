@@ -2,6 +2,7 @@ import { mdblistScores } from "../lib/media/mdblist";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { findPreview } from "../lib/media/preview";
+import { createTmdbProvider } from "../lib/media/tmdb";
 import { musicSection } from "../lib/media/musicCatalog";
 import { bookSection } from "../lib/media/bookCatalog";
 
@@ -105,6 +106,21 @@ test("English-only: non-Latin script music is dropped; anime keeps Japanese orig
   assert.equal(englishOriginal("movies", "fr"), false);
   assert.equal(englishOriginal("anime", "ja"), true);
   assert.equal(englishOriginal("anime", "en"), false);
+});
+
+test("documentary film trailer and reviews use the movie endpoints", async () => {
+  const seen: string[] = [];
+  const f = (async (u: string | URL) => {
+    const url = String(u);
+    seen.push(url);
+    const results = url.includes("/videos") ? [{ site: "YouTube", key: "ddddddddddd", type: "Trailer" }]
+      : url.includes("/reviews") ? [1, 2, 3, 4].map((n) => ({ author: `a${n}`, content: "good" })) : [];
+    return new Response(JSON.stringify({ results }));
+  }) as typeof fetch;
+  const ref = { kind: "movie" as const, id: 515042 };
+  assert.deepEqual(await findPreview("documentaries", "Free Solo", { TMDB_READ_TOKEN: "x" }, f, ref), { kind: "youtube", id: "ddddddddddd" });
+  assert.equal((await createTmdbProvider({ token: "x", fetch: f }).reviews("documentaries", "Free Solo", ref)).length, 3);
+  assert.ok(seen.every((u) => u.includes("/movie/515042/")));
 });
 
 test("mdblist: a failed request throws, so the RT gate never caches it as unscored; scores still fall back to OMDb", async () => {
