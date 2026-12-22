@@ -8,7 +8,6 @@ export type MockItem = { id: string; pillar: PillarId; title: string; tags: stri
 export const mockCatalog: MockItem[] = [
   { id: "movies-0", pillar: "movies", title: "The Matrix", tags: ["scifi", "action", "cyber"] },
   { id: "movies-1", pillar: "movies", title: "Inception", tags: ["scifi", "thriller", "mind"] },
-  { id: "movies-2", pillar: "movies", title: "Parasite", tags: ["thriller", "drama", "satire"] },
   { id: "movies-3", pillar: "movies", title: "Spirited Away", tags: ["fantasy", "animation", "family"] },
   { id: "movies-4", pillar: "movies", title: "The Godfather", tags: ["crime", "drama", "classic"] },
   { id: "movies-5", pillar: "movies", title: "Mad Max: Fury Road", tags: ["action", "scifi", "dystopia"] },

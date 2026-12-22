@@ -17,7 +17,7 @@ export default async function PillarPage({ params }: { params: Promise<{ pillar:
   return (
     <section>
       <h1 className="mb-6 text-2xl font-semibold">{p.label}</h1>
-      <PillarHero pillar={p.id} />
+      <PillarHero key={p.id} pillar={p.id} />
       <div className="mb-8"><SwipeDeck pillar={p.id} /></div>
       <RecommendedRow pillar={p.id} />
       <ShelvesPanel pillar={p.id} />
