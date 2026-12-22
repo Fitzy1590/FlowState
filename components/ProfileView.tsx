@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { pillars } from "@/lib/pillars";
-import { STORAGE, type TasteVector } from "@/lib/onboardingEngine";
+import { type TasteVector } from "@/lib/onboardingEngine";
 import { SWIPE_STORAGE, type SwipeEvent } from "@/lib/swipeEngine";
 import { knownItems } from "@/lib/useCatalog";
+import { readTaste } from "@/lib/tasteStore";
 import { TASTE_EVENT } from "@/lib/reactions";
 import Poster from "./Poster";
 import ReactionButtons from "./ReactionButtons";
@@ -14,8 +15,7 @@ export default function ProfileView() {
   useEffect(() => {
     const read = () => {
       try {
-        const t = localStorage.getItem(STORAGE.taste);
-        setTaste(t ? JSON.parse(t) : null);
+        setTaste(readTaste());
         setEvents(JSON.parse(localStorage.getItem(SWIPE_STORAGE) ?? "[]"));
       } catch {}
     };
@@ -24,7 +24,12 @@ export default function ProfileView() {
     return () => window.removeEventListener(TASTE_EVENT, read);
   }, []);
   const known = useMemo(() => new Map(pillars.flatMap((p) => knownItems(p.id)).map((i) => [i.id, i])), [events.length]);
-  const tags = useMemo(() => Object.entries(taste ?? {}).filter(([, v]) => v > 0.02).sort((a, b) => b[1] - a[1]).slice(0, 12), [taste]);
+  // Taste is kept per section: show each section's own strongest themes, labelled by section.
+  const tags = useMemo(() => Object.entries(taste ?? {}).filter(([, v]) => v > 0.02).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, v]): [string, number] => {
+    const [p, ...rest] = k.split(":");
+    const label = pillars.find((x) => x.id === p)?.label;
+    return [rest.length && label ? `${rest.join(":")} (${label})` : k, v];
+  }), [taste]);
   const rated = useMemo(() => events.filter((e) => e.action !== "preview").reverse().map((e) => ({ e, item: known.get(e.itemId) })).filter((x) => x.item), [events, known]);
   if (!taste) return <p className="text-[var(--muted)]">No profile yet. Finish onboarding on the home page.</p>;
   const likes = rated.filter((x) => x.e.action === "like"), passes = rated.filter((x) => x.e.action === "pass");
@@ -52,7 +57,7 @@ export default function ProfileView() {
         <ul className="space-y-2">
           {tags.map(([t, v]) => (
             <li key={t} className="flex items-center gap-3 text-sm">
-              <span className="w-24 shrink-0">{t}</span>
+              <span className="w-40 shrink-0">{t}</span>
               <span className="h-2 flex-1 rounded bg-[var(--border)]"><span className="block h-2 rounded bg-[var(--accent)]" style={{ width: `${Math.round((v / max) * 100)}%` }} /></span>
             </li>
           ))}

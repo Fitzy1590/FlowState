@@ -83,6 +83,8 @@ test("matchScore: tag count does not inflate the score, dislikes pull it down", 
 
 import { curate, isEstablished, ESTABLISHED_AFTER, MIN_MATCH } from "../lib/recommendations/curate";
 import { buildTaste, vocabOf, reducer, initialState, emptyPicks } from "../lib/onboardingEngine";
+import { scopeTaste, migrateTaste, eventsFor, pillarOfId, CROSS_WEIGHT } from "../lib/tasteScope";
+import { matchLabel } from "../lib/matchLabel";
 import { queue, revertTaste } from "../lib/swipeEngine";
 import { mockCatalog } from "../lib/mockCatalog";
 import { pillars } from "../lib/pillars";
@@ -112,8 +114,9 @@ test("rebuildTaste uses tags saved on the rating when the item is no longer cach
 
 test("seed picks and swipes share one scale: one like does not outweigh three seeds", () => {
   const seeds = buildTaste({ ...emptyPicks(), movies: ["movies-0", "movies-1", "movies-10"] });
-  const after = adjustTaste(seeds, ["romance"], "like");
-  assert.ok(after.scifi > after.romance);
+  const after = adjustTaste(seeds, ["romance"], "like", "movies");
+  const m = scopeTaste(after, "movies");
+  assert.ok(m.scifi > m.romance);
 });
 
 test("pillar vocabulary: a podcast is judged against podcast taste, not movie taste", () => {
@@ -147,4 +150,52 @@ test("saved onboarding state from before Podcasts still restores", () => {
   assert.ok(pillars.some((p) => p.id === "podcasts"));
   const old = { ...initialState, picks: { movies: ["movies-0"] } } as never;
   assert.deepEqual(reducer(initialState, { type: "restore", state: old }).picks.podcasts, []);
+});
+
+test("taste is per section: a movie like does not rate a music title", () => {
+  const t = adjustTaste({}, ["pop", "rock"], "like", "movies");
+  assert.equal(matchScore(scopeTaste(t, "music"), it("m", ["pop"])), 0);
+  assert.ok(matchScore(scopeTaste(t, "movies"), it("m", ["pop"])) > 0);
+});
+
+test("shared genres give a smaller bump across sections; own ratings stay the main signal", () => {
+  let t = adjustTaste({}, ["scifi", "thriller"], "like", "movies");
+  t = adjustTaste(t, ["scifi"], "like", "movies");
+  const book = scopeTaste(t, "books");
+  assert.ok(book.scifi > 0 && book.scifi < t["movies:scifi"]);
+  assert.ok(Math.abs(book.scifi - CROSS_WEIGHT * t["movies:scifi"]) < 1e-9);
+  assert.equal(book.pop, undefined); // non-shared tags never carry over
+  const own = adjustTaste(t, ["scifi"], "like", "books");
+  assert.ok(scopeTaste(own, "books").scifi > book.scifi * 1.5); // own like beats the bump
+});
+
+test("a section's own dislike beats the cross-section bump", () => {
+  let t = adjustTaste({}, ["horror"], "like", "movies");
+  t = adjustTaste(t, ["horror"], "pass", "books");
+  const b = scopeTaste(t, "books");
+  assert.equal(b.horror, -0.15);
+  assert.equal(matchScore(b, it("h", ["horror"])), 0);
+});
+
+test("a section with no ratings of its own is scored through shared genres only", () => {
+  const t = adjustTaste({}, ["crime", "thriller"], "like", "movies");
+  const pod = scopeTaste(t, "podcasts");
+  assert.ok(matchScore(pod, it("p", ["crime", "interview"])) > 0);
+  assert.equal(matchScore(pod, it("p", ["interview"])), 0);
+});
+
+test("old shared profile migrates once into every section", () => {
+  const m = migrateTaste({ scifi: 1 });
+  assert.equal(m["music:scifi"], 1);
+  assert.equal(migrateTaste(m), m);
+  assert.equal(pillarOfId("tmdb-documentaries-tv-9"), "documentaries");
+  assert.equal(pillarOfId("itunes-artist-5"), "music");
+  assert.deepEqual(eventsFor([{ itemId: "movies-1" }, { itemId: "x", pillar: "books" }], "books").length, 1);
+});
+
+test("word labels replace percentages", () => {
+  assert.equal(matchLabel(90), "Strong match");
+  assert.equal(matchLabel(55), "Good match");
+  assert.equal(matchLabel(40), "Fair match");
+  assert.equal(matchLabel(10), "Loose match");
 });
