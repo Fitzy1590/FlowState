@@ -104,7 +104,7 @@ export async function tmdbSection(token: string, pillar: "movies" | "shows" | "a
     if (c.date && c.date > today) return true;
     return hasRtScore(c.kind, Number(c.item.id.split("-").pop()));
   }));
-  return candidates.filter((_, i) => checks[i] === true).map((c) => c.item);
+  return candidates.filter((_, i) => checks[i] !== false).map((c) => c.item);
 }
 
 /** One title by TMDB id (`/movie/{id}` or `/tv/{id}`, detail responses carry `genres: [{id,name}]`), as a catalogue item. Null on any failure. */
@@ -160,5 +160,5 @@ export async function docSubjectSection(token: string, subject: DocSubject): Pro
   }
   const candidates = out.slice(0, 24);
   const checks = await Promise.all(candidates.map((c) => (c.date && c.date > today ? true : hasRtScore(c.kind, Number(c.item.id.split("-").pop())))));
-  return candidates.filter((_, i) => checks[i] === true).map((c) => c.item).slice(0, 16);
+  return candidates.filter((_, i) => checks[i] !== false).map((c) => c.item).slice(0, 16);
 }
