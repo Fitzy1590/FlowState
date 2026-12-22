@@ -15,12 +15,12 @@ import ReviewScoreBar from "./ReviewScoreBar";
 function SectionRow({ pillar, s, items, isLive }: { pillar: PillarId; s: Section | string; items: MockItem[]; isLive: boolean }) {
   return (
         <section className="mb-8" aria-labelledby={`${pillar}-${s}`}>
-          <h2 id={`${pillar}-${s}`} className="mb-2 text-lg font-medium">{s}{!isLive && <span className="ml-2 text-xs font-normal text-[var(--muted)]">sample</span>}</h2>
-          <ul className="flex gap-4 overflow-x-auto pb-3">
+          <h2 id={`${pillar}-${s}`} className="fs-row-title mb-2 text-lg font-medium">{s}{!isLive && <span className="ml-2 text-xs font-normal text-[var(--muted)]">sample</span>}</h2>
+          <ul className="fs-row flex gap-4 overflow-x-auto pb-3">
             {items.map((item) => {
               const q = isLive ? null : mockQuality(item);
               return (
-                <li key={item.id} className="flex w-44 shrink-0 flex-col gap-2">
+                <li key={item.id} className="fs-card flex w-44 shrink-0 flex-col gap-2">
                   <SimilarTrigger item={item} className="group block text-left">
                     <span className="relative block">
                       <Poster item={item} className="transition-transform group-hover:-translate-y-0.5" />

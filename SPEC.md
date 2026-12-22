@@ -42,8 +42,8 @@ DECIDED: numeric scores from open APIs (Google Books, Hardcover, Open Library) c
 ## 8. Swipe deck, previews, Watch Together, stream badges
 Swipe: right like/queue, left pass, up 30s preview, spring physics. Previews: provider-supplied 30s only. Watch Together: 5-10 title voting card from taste overlap, share-link relay. Stream badges: In Cinema, 4K UHD, 1080p HD, 720p (OPEN: source of quality data, likely via Nuvio).
 
-## 9. Themes (14)
-Named: Art Deco, Space Age, Solarpunk, Her OS1, Isotype, Bento Grid, Dark Industrial, Tokyo Midnight Cyber. Remaining 6 (decided): Brutalist Paper, Vaporwave Dusk, Swiss Editorial, Retro CRT Terminal, Nordic Minimal, Neo-Memphis. Design pipeline: taste -> unslop -> impeccable. Each theme also carries a style block (type stacks, heading case/tracking/weight, border width, shadow, nav side/top) in `lib/themes.ts`; fonts are system stacks until webfonts are self-hosted.
+## 9. Themes (6, confirmed by Luke from `flowstate/mockups/full-themes-6.png`)
+Editorial Cream, Cyber Teal, Tactical HUD (default), Swiss Grid, Ink and Gold, Soft Bento. Each is a full theme in `lib/themes.ts`: tokens, its own self-hosted typefaces (no system fonts: Fraunces + Instrument Sans, Chakra Petch + Sora + Martian Mono, Martian Mono + IBM Plex Sans, Schibsted Grotesk + Hanken Grotesk, Cormorant Garamond + Jost, Bricolage Grotesque + Figtree, via `@fontsource` packages imported in `app/layout.tsx`), nav placement, and a scoped CSS block for header, `PillarHero` layout, carousel titles and cards. The 14 earlier colour-variant themes were removed; a stored id that no longer exists falls back to the default. ASSUMPTION: the "confirmed themes" are these six mocks. Design pipeline: taste -> unslop -> impeccable.
 
 ## 10. Persistence
 DECIDED: Vercel Postgres/KV with own auth (sessions in httpOnly cookies). Schema design is a Phase 2 item.
