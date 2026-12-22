@@ -2,7 +2,7 @@ import { mdblistScores } from "./mdblist";
 import { db, dbConfigured } from "../server/db";
 
 // Hides titles with no Rotten Tomatoes score. MDBList allows 1000 requests a day, so each title is checked at most once per 24h,
-// and checks stop at DAILY_CAP. A title that cannot be checked is hidden. Verdicts are kept in Postgres (when configured) so cold
+// and checks stop at DAILY_CAP. A title that cannot be checked is shown (only a confirmed "no score" hides). Verdicts are kept in Postgres (when configured) so cold
 // starts do not spend the quota again; "has a score" is kept longer than "no score yet".
 const DAY = 86_400_000;
 const ttl = (ok: boolean) => (ok ? 30 : 7) * DAY;
