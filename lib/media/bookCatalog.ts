@@ -76,7 +76,7 @@ async function bookSearch(doFetch: typeof fetch, key: string | undefined, subjec
 
 async function audioSearch(doFetch: typeof fetch, term: string, page: number): Promise<MockItem[]> {
   // iTunes Search `offset` is not documented, so deeper pages ask for more results and skip the first ones.
-  const q = new URLSearchParams({ term, media: "audiobook", entity: "audiobook", country: "AU", limit: String(Math.min(10 * page, 50)) });
+  const q = new URLSearchParams({ term, media: "audiobook", entity: "audiobook", country: "AU", limit: String(Math.min(10 * page, 200)) });
   const j = await getJson(doFetch, `https://itunes.apple.com/search?${q}`, 6000);
   const rows = isObj(j) && Array.isArray(j.results) ? j.results.filter(isObj) : [];
   return rows.slice((page - 1) * 10).flatMap((r) => {
