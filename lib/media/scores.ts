@@ -45,7 +45,7 @@ export async function findScores(pillar: PillarId, title: string, year: number |
     // TMDB kind decides the path: anime and TV series use the shows path, films the movies path.
     const sp = tmdb ? (tmdb.kind === "tv" ? "shows" : "movies") : pillar === "anime" ? "shows" : pillar === "documentaries" ? "movies" : pillar;
     if ((sp === "movies" || sp === "shows") && env.MDBLIST_API_KEY && tmdb) {
-      const m = await mdblistScores(env.MDBLIST_API_KEY, sp, tmdb.id, doFetch);
+      const m = await mdblistScores(env.MDBLIST_API_KEY, sp, tmdb.id, doFetch).catch(() => []);
       if (m.length) return m;
     }
     if ((sp === "movies" || sp === "shows") && env.OMDB_API_KEY) return await omdbScores(env.OMDB_API_KEY, sp, title, year, doFetch);

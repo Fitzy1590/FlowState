@@ -67,11 +67,12 @@ async function chart(doFetch: typeof fetch): Promise<MockItem[]> {
   });
 }
 
-async function search(doFetch: typeof fetch, term: string): Promise<MockItem[]> {
-  const q = new URLSearchParams({ term, media: "music", entity: "album", country: "AU", limit: "8" });
+/** `cycle` grows each time the genre list wraps: iTunes `offset` is undocumented, so ask for more and skip the seen ones. */
+async function search(doFetch: typeof fetch, term: string, cycle: number): Promise<MockItem[]> {
+  const q = new URLSearchParams({ term, media: "music", entity: "album", country: "AU", limit: String(Math.min(8 * cycle, 200)) });
   const j = await getJson(doFetch, `https://itunes.apple.com/search?${q}`, 6000);
   const rows = isObj(j) && Array.isArray(j.results) ? j.results.filter(isObj) : [];
-  return rows.flatMap((r) => {
+  return rows.slice(8 * (cycle - 1)).flatMap((r) => {
     const id = r.collectionId, name = str(r.collectionName), artist = str(r.artistName);
     if (typeof id !== "number" || !name || !artist) return [];
     if (NOT_AN_ARTIST.test(artist) || !isLatinScript(artist)) return [];
@@ -99,7 +100,7 @@ function spread(items: MockItem[], max: number): MockItem[] {
 
 export async function musicSection(section: SectionName, page = 1, doFetch: typeof fetch = fetch): Promise<MockItem[]> {
   if (section === "Trending" && page === 1) return spread(await chart(doFetch), 20);
-  const lists = await Promise.all(termsFor(section, page).map((t) => search(doFetch, t)));
+  const lists = await Promise.all(termsFor(section, page).map((t) => search(doFetch, t, Math.ceil((page * PER_PAGE) / GENRES.length))));
   // Round-robin across genres so no single genre or artist dominates.
   const mixed: MockItem[] = [];
   for (let k = 0; lists.some((l) => k < l.length); k++) for (const l of lists) if (l[k]) mixed.push(l[k]);

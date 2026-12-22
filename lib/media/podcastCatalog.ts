@@ -53,10 +53,12 @@ async function chart(doFetch: typeof fetch): Promise<MockItem[]> {
 }
 
 async function search(doFetch: typeof fetch, term: string, page: number): Promise<MockItem[]> {
-  const q = new URLSearchParams({ term, media: "podcast", entity: "podcast", country: "AU", limit: "10" });
+  // The genre list wraps: each later cycle asks for more and skips what earlier cycles returned.
+  const cycle = Math.ceil((page * PER_PAGE) / GENRES.length);
+  const q = new URLSearchParams({ term, media: "podcast", entity: "podcast", country: "AU", limit: String(Math.min(10 * cycle, 200)) });
   const j = await getJson(doFetch, `https://itunes.apple.com/search?${q}`, 6000);
   const rows = isObj(j) && Array.isArray(j.results) ? j.results.filter(isObj) : [];
-  return rows.flatMap((r) => {
+  return rows.slice(10 * (cycle - 1)).flatMap((r) => {
     const it = toItem(r.collectionId, r.collectionName, r.artistName, r.artworkUrl600 ?? r.artworkUrl100, str(r.primaryGenreName), r.releaseDate);
     return it ? [it] : [];
   });
