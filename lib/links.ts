@@ -9,3 +9,8 @@ export function splitMusicTitle(id: string, title: string): { artist: string; al
   const i = title.indexOf(" - ");
   return i > 0 ? { artist: title.slice(0, i), album: title.slice(i + 3) } : { artist: title, album: null };
 }
+
+/** Apple collection id from a live podcast item id, else null (sample titles). */
+export const itunesPodcastId = (itemId: string) => /^itunes-podcasts-(\d+)$/.exec(itemId)?.[1] ?? null;
+/** Pocket Casts' page for a show by Apple id. Link pattern used by podcast smart-link sites; not in Pocket Casts docs (UNVERIFIED). */
+export const pocketCastsUrl = (itunesId: string) => `https://pca.st/itunes/${itunesId}`;

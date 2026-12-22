@@ -3,7 +3,7 @@ import { createTmdbProvider, type TmdbRef } from "./tmdb";
 import { createIgdbProvider } from "./igdb";
 import { getJson, isObj, safeImage } from "./shared";
 
-export type PreviewSource = { kind: "youtube"; id: string } | { kind: "audio"; url: string } | { kind: "spotify"; url: string } | { kind: "none" };
+export type PreviewSource = { kind: "youtube"; id: string } | { kind: "audio"; url: string; title?: string; clip?: number } | { kind: "spotify"; url: string } | { kind: "none" };
 const NONE: PreviewSource = { kind: "none" };
 const AUDIO_HOST = /(^|\.)(mzstatic\.com|itunes\.apple\.com)$/;
 
@@ -26,6 +26,26 @@ async function spotifyShowEmbed(title: string, env: Record<string, string | unde
   const hit = rows.find((r) => n(r.name) === n(title)) ?? rows[0];
   const id = hit && typeof hit.id === "string" && /^[A-Za-z0-9]{10,30}$/.test(hit.id) ? hit.id : null;
   return id ? { kind: "spotify", url: `https://open.spotify.com/embed/show/${id}` } : NONE;
+}
+
+/** Latest episode audio straight from the publisher's own feed host (what any podcast app plays), found by iTunes lookup.
+ *  episodeUrl / trackName / collectionId are not in Apple's Search API docs: UNVERIFIED live, read defensively. */
+async function latestEpisode(title: string, itunesId: string | null, doFetch: typeof fetch): Promise<PreviewSource> {
+  let id = itunesId;
+  if (!id) {
+    const s = await getJson(doFetch, `https://itunes.apple.com/search?${new URLSearchParams({ term: title, media: "podcast", entity: "podcast", limit: "5", country: "AU" })}`, 5000);
+    const want = title.toLowerCase();
+    const hit = isObj(s) && Array.isArray(s.results) ? s.results.filter(isObj).find((r) => String(r.collectionName).toLowerCase() === want) : undefined;
+    id = hit && typeof hit.collectionId === "number" ? String(hit.collectionId) : null;
+  }
+  if (!id) return NONE;
+  const j = await getJson(doFetch, `https://itunes.apple.com/lookup?${new URLSearchParams({ id, media: "podcast", entity: "podcastEpisode", limit: "5", country: "AU" })}`, 6000);
+  const rows = isObj(j) && Array.isArray(j.results) ? j.results.filter(isObj) : [];
+  for (const r of rows) {
+    const url = typeof r.episodeUrl === "string" ? r.episodeUrl : null;
+    if (r.wrapperType === "podcastEpisode" && url && /^https:\/\//.test(url)) return { kind: "audio", url, title: typeof r.trackName === "string" ? r.trackName : undefined, clip: 60 };
+  }
+  return NONE;
 }
 
 /** Most popular track by this artist (Spotify search returns a popularity score 0-100). Null on any failure. */
@@ -67,7 +87,7 @@ async function itunesAudio(pillar: PillarId, title: string, doFetch: typeof fetc
 }
 
 /** Real preview for a title, or `none`. Movies/shows: TMDB trailer. Games: IGDB video. Music/audiobooks: iTunes clip. */
-export async function findPreview(pillar: PillarId, title: string, env: Record<string, string | undefined> = process.env, doFetch: typeof fetch = fetch, ref: TmdbRef | null = null): Promise<PreviewSource> {
+export async function findPreview(pillar: PillarId, title: string, env: Record<string, string | undefined> = process.env, doFetch: typeof fetch = fetch, ref: TmdbRef | null = null, itunesId: string | null = null): Promise<PreviewSource> {
   try {
     if ((pillar === "movies" || pillar === "shows" || pillar === "anime" || pillar === "documentaries") && env.TMDB_READ_TOKEN) {
       const id = await createTmdbProvider({ token: env.TMDB_READ_TOKEN, fetch: doFetch }).trailerKey(pillar, title, ref);
@@ -81,7 +101,11 @@ export async function findPreview(pillar: PillarId, title: string, env: Record<s
       const top = await spotifyTopTrack(title, env, doFetch);
       if (top) return await itunesAudio("music", `${title} - ${top}`, doFetch, top);
     }
-    if (pillar === "podcasts") return env.SPOTIFY_CLIENT_ID && env.SPOTIFY_CLIENT_SECRET ? await spotifyShowEmbed(title, env, doFetch) : NONE;
+    if (pillar === "podcasts") {
+      const ep = await latestEpisode(title, itunesId, doFetch);
+      if (ep.kind !== "none") return ep;
+      return env.SPOTIFY_CLIENT_ID && env.SPOTIFY_CLIENT_SECRET ? await spotifyShowEmbed(title, env, doFetch) : NONE;
+    }
     if (pillar === "music" || pillar === "audiobooks") return await itunesAudio(pillar, title, doFetch);
   } catch { /* fall through */ }
   return NONE;
