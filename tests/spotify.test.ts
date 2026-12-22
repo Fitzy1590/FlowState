@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import { seedTaste, splitTitle } from "../lib/spotifyTaste";
 import { decrypt, encrypt, pkceChallenge } from "../lib/server/spotifyAuth";
 
-test("seedTaste creates and normalises", () => {
-  const t = seedTaste(null, { rock: 3, pop: 1 });
-  assert.ok(t.rock > t.pop);
-  assert.ok(Math.abs(Math.sqrt(Object.values(t).reduce((n, x) => n + x * x, 0)) - 1) < 1e-9);
+test("seedTaste adds a fixed weight, shared by tag, on the swipe scale", () => {
+  const t = seedTaste(null, { "music:rock": 3, "music:pop": 1 });
+  assert.ok(t["music:rock"] > t["music:pop"]);
+  assert.ok(Math.abs(Object.values(t).reduce((n, x) => n + x, 0) - 2) < 1e-9);
   assert.deepEqual(seedTaste({ a: 1 }, {}), { a: 1 });
 });
 test("splitTitle", () => {

@@ -6,14 +6,16 @@ import { pillars } from "@/lib/pillars";
 import PillarIcon from "./PillarIcon";
 import Poster from "./Poster";
 import { mockCatalog } from "@/lib/mockCatalog";
-import { STORAGE, matchScore, type TasteVector } from "@/lib/onboardingEngine";
+import { STORAGE, matchScore, vocabOf, type TasteVector } from "@/lib/onboardingEngine";
+import { readTaste } from "@/lib/tasteStore";
+import { scopeTaste } from "@/lib/tasteScope";
+import { matchLabel } from "@/lib/matchLabel";
 
 export default function HomeGate() {
   const [taste, setTaste] = useState<TasteVector | null | undefined>(undefined);
   const load = useCallback(() => {
     try {
-      const raw = localStorage.getItem(STORAGE.taste);
-      const v = raw ? (JSON.parse(raw) as TasteVector) : null;
+      const v = readTaste();
       setTaste(v && Object.keys(v).length ? v : null);
     } catch { setTaste(null); }
   }, []);
@@ -37,7 +39,7 @@ export default function HomeGate() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {pillars.map((p) => {
           const top = mockCatalog.filter((i) => i.pillar === p.id)
-            .map((i) => ({ i, s: matchScore(taste, i) })).sort((a, b) => b.s - a.s).slice(0, 3);
+            .map((i) => ({ i, s: matchScore(scopeTaste(taste, p.id), i, vocabOf(mockCatalog.filter((x) => x.pillar === p.id))) })).sort((a, b) => b.s - a.s).slice(0, 3);
           return (
             <div key={p.id} className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4">
               <Link href={`/${p.id}`} className="mb-2 flex items-center gap-2 font-medium hover:text-[var(--accent)]"><PillarIcon id={p.id} />{p.label}</Link>
@@ -45,7 +47,7 @@ export default function HomeGate() {
               <ul className="space-y-1 text-sm">
                 {top.map(({ i, s }) => (
                   <li key={i.id} className="flex justify-between gap-2">
-                    <span>{i.title}</span><span className="font-metric text-[var(--accent)]">{s}%</span>
+                    <span>{i.title}</span><span className="text-[var(--accent)]">{s > 0 ? matchLabel(s) : "Rate to match"}</span>
                   </li>
                 ))}
               </ul>

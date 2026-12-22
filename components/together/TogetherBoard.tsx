@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { pillars, type PillarId } from "@/lib/pillars";
 import { catalogFor, buildTaste, emptyPicks, STORAGE, type TasteVector } from "@/lib/onboardingEngine";
+import { readTaste } from "@/lib/tasteStore";
 import { buildVotingCard, encodeShare, tally, tasteOverlap, type Votes } from "@/lib/social/watchTogetherEngine";
 
 // MOCK partner: a fixed taste standing in for a linked account.
@@ -15,7 +16,7 @@ export default function TogetherBoard() {
   const [pillar, setPillar] = useState<PillarId>("movies");
   const [mine, setMine] = useState<Record<string, boolean>>({});
   const [copied, setCopied] = useState(false);
-  useEffect(() => { try { const t = localStorage.getItem(STORAGE.taste); if (t) setMe(JSON.parse(t)); } catch {} }, []);
+  useEffect(() => { setMe(readTaste()); }, []);
 
   const card = useMemo(() => (me ? buildVotingCard(catalogFor(pillar), me, guest, 7) : null), [me, pillar]);
   if (!me || !card) return <p className="text-[var(--muted)]">Finish onboarding on the home page first.</p>;

@@ -15,7 +15,7 @@ function Thumb({ down }: { down?: boolean }) {
   );
 }
 
-export default function ReactionButtons({ item, className = "" }: { item: Pick<MockItem, "id" | "tags" | "title">; className?: string }) {
+export default function ReactionButtons({ item, className = "" }: { item: Pick<MockItem, "id" | "tags" | "title" | "pillar">; className?: string }) {
   const [r, setR] = useState<Reaction>(null);
   useEffect(() => {
     const sync = () => setR(getReaction(item.id));

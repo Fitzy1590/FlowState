@@ -1,5 +1,6 @@
 import { mockCatalog, type MockItem } from "./mockCatalog";
 import { pillars, type PillarId } from "./pillars";
+import { scopeTags } from "./tasteScope";
 
 export const SEEDS_PER_PILLAR = 10;
 export type Step = "link" | "seed" | "init" | "done";
@@ -61,12 +62,12 @@ export type TasteVector = Record<string, number>;
 /** Weight of one liked title in the taste vector. Seeds and swipes share this scale, so neither drowns the other. */
 export const LIKE_WEIGHT = 0.25;
 
-/** Tag-count vector over all picked items, on the same scale as swipes (each pick = one like). Pure. */
+/** Tag-count vector per section ("pillar:tag" keys), on the same scale as swipes (each pick = one like). Pure. */
 export function buildTaste(picks: Record<PillarId, string[]>, extra: MockItem[] = []): TasteVector {
   const byId = new Map([...mockCatalog, ...extra].map((i) => [i.id, i]));
   const v: TasteVector = {};
   for (const ids of Object.values(picks))
-    for (const id of ids) for (const t of byId.get(id)?.tags ?? []) v[t] = (v[t] ?? 0) + LIKE_WEIGHT;
+    for (const id of ids) { const it = byId.get(id); for (const t of it ? scopeTags(it.pillar, it.tags) : []) v[t] = (v[t] ?? 0) + LIKE_WEIGHT; }
   return v;
 }
 
