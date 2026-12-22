@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { STORAGE, type TasteVector } from "@/lib/onboardingEngine";
+import { readTaste } from "@/lib/tasteStore";
 import { seedTaste } from "@/lib/spotifyTaste";
 import { TASTE_EVENT } from "@/lib/reactions";
 
@@ -28,9 +29,8 @@ export default function SpotifyPanel() {
     setBusy(false);
     if (!res.ok) { setMsg(j.error === "not connected" ? "Spotify link expired. Connect again." : "Import failed. Try again later."); return; }
     if (!j.matched) { setMsg("Spotify returned no artists to learn from."); return; }
-    let cur: TasteVector | null = null;
-    try { cur = JSON.parse(localStorage.getItem(STORAGE.taste) ?? "null") as TasteVector | null; } catch { cur = null; }
-    localStorage.setItem(STORAGE.taste, JSON.stringify(seedTaste(cur, j.tags ?? {})));
+    const cur = readTaste(); // Spotify teaches the Music section only
+    localStorage.setItem(STORAGE.taste, JSON.stringify(seedTaste(cur, Object.fromEntries(Object.entries(j.tags ?? {}).map(([t, w]) => [`music:${t}`, w])))));
     window.dispatchEvent(new Event(TASTE_EVENT));
     setMsg(`Added ${j.matched} of ${j.artists} artists to your taste.`);
   }

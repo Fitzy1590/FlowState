@@ -84,3 +84,7 @@ Legend: [ ] not started, [~] scaffolded only, [x] done
 
 - Full themes + self-hosted fonts (draft PR 56, stacked on 55): 6 confirmed themes replace the 14; per-theme type, header, `PillarHero`, carousel and card styling; contrast audit passes. Not verified with real TMDB art.
 - Documentary previews (draft PR): trailer uses the TMDB movie id, Add to Nuvio on documentaries and anime, Top reviews button (TMDB viewer reviews). Not verified live.
+
+- Spotify save fix: artist cards follow the artist (new scope user-follow-modify, one reconnect needed); albums save as before; Spotify rejections are shown. Unverified live.
+- Fix "been through every title": failed MDBList checks no longer cached as unscored; RT verdicts persisted; feed retries instead of ending (page cap 100); music, podcast and audiobook deeper pages return new results. UNVERIFIED live.
+- Word labels and per-section taste (draft PR): match % replaced by "Strong / Good / Fair / Loose match" (HomeGate, deck, Recommended row, pillar hero); weak-match hiding unchanged. Taste vector keys are now "pillar:tag"; each section scores on its own ratings plus 0.3x of other sections' liking for shared genres (positive only, never over a genre disliked in that section). Old shared profiles are copied into every section once. Spotify import teaches Music only. Together: tasteOverlap still shows a % (two-person overlap, not a title match).

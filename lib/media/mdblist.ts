@@ -10,6 +10,8 @@ const pct = (v: unknown) => (typeof v === "number" && v >= 0 && v <= 100 ? `${Ma
 export async function mdblistScores(key: string, pillar: "movies" | "shows", tmdbId: number, doFetch: typeof fetch): Promise<Score[]> {
   const kind = pillar === "movies" ? "movie" : "show";
   const j = await getJson(doFetch, `https://api.mdblist.com/tmdb/${kind}/${tmdbId}?${new URLSearchParams({ apikey: key })}`, 5000);
+  // A failed or over-quota request must not read as "no score".
+  if (j === null) throw new Error("mdblist unavailable");
   if (!isObj(j) || !Array.isArray(j.ratings)) return [];
   const out: Score[] = [];
   for (const r of j.ratings.filter(isObj)) {

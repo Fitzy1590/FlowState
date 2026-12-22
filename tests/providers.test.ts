@@ -1,3 +1,4 @@
+import { mdblistScores } from "../lib/media/mdblist";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { findPreview } from "../lib/media/preview";
@@ -120,4 +121,10 @@ test("documentary film trailer and reviews use the movie endpoints", async () =>
   assert.deepEqual(await findPreview("documentaries", "Free Solo", { TMDB_READ_TOKEN: "x" }, f, ref), { kind: "youtube", id: "ddddddddddd" });
   assert.equal((await createTmdbProvider({ token: "x", fetch: f }).reviews("documentaries", "Free Solo", ref)).length, 3);
   assert.ok(seen.every((u) => u.includes("/movie/515042/")));
+});
+
+test("mdblist: a failed request throws, so the RT gate never caches it as unscored; scores still fall back to OMDb", async () => {
+  const down = (async (u: string | URL | Request) => (String(u).includes("api.mdblist.com") ? new Response("over quota", { status: 429 }) : new Response(JSON.stringify({ Response: "True", Ratings: [{ Source: "Rotten Tomatoes", Value: "93%" }] })))) as typeof fetch;
+  await assert.rejects(mdblistScores("k", "movies", 1, down));
+  assert.deepEqual(await findScores("movies", "Heat", 1995, { MDBLIST_API_KEY: "k", OMDB_API_KEY: "o" }, down, { kind: "movie", id: 949 }), [{ name: "Rotten Tomatoes", value: "93%" }]);
 });

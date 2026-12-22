@@ -26,6 +26,7 @@ export async function db(): Promise<Pool> {
       CREATE TABLE IF NOT EXISTS nuvio_links (
         user_id text PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, enc text NOT NULL, iv text NOT NULL, tag text NOT NULL,
         cursor bigint NOT NULL DEFAULT 0, origin text NOT NULL, updated_at timestamptz NOT NULL DEFAULT now());
+      CREATE TABLE IF NOT EXISTS rt_cache (key text PRIMARY KEY, ok boolean NOT NULL, exp timestamptz NOT NULL);
       CREATE INDEX IF NOT EXISTS auth_attempts_key_ts ON auth_attempts (key, ts);`)
     .then(() => undefined)
     .catch((e) => { ready = null; throw e; });

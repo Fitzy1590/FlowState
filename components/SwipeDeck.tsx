@@ -5,6 +5,8 @@ import { useFeed } from "@/lib/useFeed";
 import type { MockItem } from "@/lib/mockCatalog";
 import { STORAGE, vocabOf, type TasteVector } from "@/lib/onboardingEngine";
 import { curate, isEstablished } from "@/lib/recommendations/curate";
+import { scopeTaste, migrateTaste, eventsFor } from "@/lib/tasteScope";
+import { matchLabel } from "@/lib/matchLabel";
 import { knownItems } from "@/lib/useCatalog";
 import { SWIPE_STORAGE, adjustTaste, rebuildTaste, decide, type SwipeAction, type SwipeEvent } from "@/lib/swipeEngine";
 import PreviewPlayer from "./PreviewPlayer";
@@ -39,18 +41,22 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
         // Ratings exist but the profile key is missing (lost on sync or storage reset): rebuild it from the ratings.
         if (!tv && ev.length) {
           const known: MockItem[] = Object.values(JSON.parse(localStorage.getItem("fs-items") ?? "{}") as Record<string, MockItem>);
-          tv = rebuildTaste({}, ev, new Map(known.map((i) => [i.id, i.tags])));
+          tv = rebuildTaste({}, ev, new Map(known.map((i) => [i.id, i.tags])), new Map(known.map((i) => [i.id, i.pillar])));
           localStorage.setItem(STORAGE.taste, JSON.stringify(tv));
           localStorage.setItem("fs-taste-v2", "1");
         }
         // One-time: the old profile was re-normalised after every swipe and forgot older ratings. Rebuild it from the full history.
         if (tv && localStorage.getItem("fs-taste-v2") !== "1") {
           const known: MockItem[] = Object.values(JSON.parse(localStorage.getItem("fs-items") ?? "{}") as Record<string, MockItem>);
-          tv = rebuildTaste(tv, ev, new Map(known.map((i) => [i.id, i.tags])));
+          tv = rebuildTaste(migrateTaste(tv), ev, new Map(known.map((i) => [i.id, i.tags])), new Map(known.map((i) => [i.id, i.pillar])));
           localStorage.setItem(STORAGE.taste, JSON.stringify(tv));
           localStorage.setItem("fs-taste-v2", "1");
         }
-        if (tv) setTaste(tv);
+        if (tv) {
+          const m = migrateTaste(tv); // an old shared profile becomes per-section once
+          if (m !== tv) localStorage.setItem(STORAGE.taste, JSON.stringify(m));
+          setTaste(m);
+        }
         setEvents(ev);
       } catch {}
     };
@@ -62,15 +68,15 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
   const { pool: items, loading, busy } = useFeed(pillar);
   const seen = useMemo(() => new Set(events.map((e) => e.itemId)), [events]);
   const vocab = useMemo(() => vocabOf([...items, ...knownItems(pillar)]), [items, pillar]);
-  const ranked = useMemo(() => (taste ? curate(items, taste, seen, isEstablished(events), vocab) : []), [items, taste, seen, events, vocab]);
+  const ranked = useMemo(() => (taste ? curate(items, scopeTaste(taste, pillar), seen, isEstablished(eventsFor(events, pillar)), vocab) : []), [items, taste, seen, events, vocab, pillar]);
   const deck = useMemo(() => ranked.map((r) => r.item), [ranked]);
   const top = deck[0];
 
   function commit(action: SwipeAction) {
     if (!top || !taste) return;
     if (action === "preview") { setPreviewing(true); return; }
-    const ev: SwipeEvent = { itemId: top.id, action, ts: Date.now(), tags: top.tags };
-    const nextTaste = adjustTaste(taste, top.tags, action);
+    const ev: SwipeEvent = { itemId: top.id, action, ts: Date.now(), tags: top.tags, pillar: top.pillar };
+    const nextTaste = adjustTaste(taste, top.tags, action, top.pillar);
     const nextEvents = [...events, ev];
     setTasteHistory((h) => [...h, taste]);
     setTaste(nextTaste);
@@ -208,7 +214,7 @@ function Card({ pillar, title, tags, score, explore, meta, onRelease }: { pillar
       )}
       <span className="flex-1" />
       <div className="relative">
-        <p className={`font-metric mb-2 inline-flex items-baseline gap-1 rounded-full px-2.5 py-0.5 text-sm font-medium ${poster ? "bg-black/70 text-white" : "border border-[var(--accent)] text-[var(--accent)]"}`}>{explore ? "Exploration pick" : score ? `${score}% match` : "Not enough data to score"}</p>
+        <p className={`font-metric mb-2 inline-flex items-baseline gap-1 rounded-full px-2.5 py-0.5 text-sm font-medium ${poster ? "bg-black/70 text-white" : "border border-[var(--accent)] text-[var(--accent)]"}`}>{explore ? "Exploration pick" : score ? matchLabel(score) : "Rate a few to start matching"}</p>
         <h2 className={`mb-2 text-2xl font-semibold leading-tight tracking-tight ${poster ? "text-white" : ""}`}>{title}</h2>
         <ul className={`flex flex-wrap gap-1.5 text-xs ${poster ? "text-white/85" : "text-[var(--muted)]"}`}>{tags.slice(0, 4).map((t) => <li key={t} className={`rounded-full border px-2 py-0.5 ${poster ? "border-white/40" : "border-[var(--border)]"}`}>{t}</li>)}</ul>
       </div>

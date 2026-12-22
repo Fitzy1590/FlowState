@@ -77,6 +77,7 @@ Design: token, publishable key and server URL entered once in a settings sheet (
 Fallback: PR 19 Trakt watchlist route.
 
 ## Open items: Spotify connect
+- Artist cards use `PUT /me/library` with an artist URI (scope user-follow-modify). Scopes: user-top-read, user-library-read, user-library-modify, user-follow-modify.
 - Dev mode (Feb 2026): app owner needs Premium, limited allow-listed users. Unverified: GET /me/tracks still exists; artist `genres` field (code falls back to iTunes genre lookup).
 - Spotify developer terms restrict using Spotify content to train ML models. Taste seeding is plain tag counting; verify this reading before extended-quota application.
 - Nuvio: no verified public login API. FlowState never collects Nuvio credentials.
@@ -93,7 +94,8 @@ Fallback: PR 19 Trakt watchlist route.
 ## Open items (Anime, 2026-12-21)
 - OPEN: Nuvio mapping for anime is unknown. `nuvioType` returns null for anime, so Add to Nuvio is hidden there. Verify Nuvio's content type for anime before enabling.
 - OPEN: TMDB `/discover/tv` params (`with_genres=16`, `with_origin_country=JP`, `vote_count.gte`, `popularity.gte`) are UNVERIFIED live.
-- OPEN: RT gate cache is in memory (resets on cold start) and capped at 800 MDBList checks a day. Move to a persistent store (Prisma table) if daily checks hit the cap.
+- RT gate verdicts are stored in Postgres (`rt_cache`: scored 30 days, unscored 7 days), so cold starts do not re-spend the MDBList quota (free tier 1000 a day). A failed or over-quota check hides the title but is not stored. OPEN: MDBList batch endpoint is unverified.
+- Feed: an empty or failed page never ends a section by itself. A section pauses after 8 empty pages or 5 failures and retries after 10 minutes; page cap 100.
 
 ## Rule: English-only (hard, from Luke 2026-12-21)
 Non-English titles are removed from every section: movies, TV, music, books, audiobooks, games.
@@ -122,3 +124,4 @@ Score = round(100 * (liked tag weight - disliked tag weight) / best case), best 
 - Movies, TV, Anime and Documentaries have a "Top reviews" button: first 3 TMDB user reviews (`/{movie|tv}/{id}/reviews`, en-US), labelled as viewer reviews, not critics. Critic reviews stay a Rotten Tomatoes link-out (no open critic-review text API; no scraping).
 - Trailer, reviews and Add to Nuvio use the item's TMDB id when it has one. Add to Nuvio covers anime and documentaries (film -> movie, series -> series).
 - OPEN: not verified live.
+Taste is kept per section ("pillar:tag" keys). A section scores titles on its own tags plus CROSS_WEIGHT (0.3) of the positive liking for shared genres (scifi, thriller, crime, comedy, ...) from other sections; never applied where that section has a dislike. Scores show as words: Strong >=70, Good >=50, Fair >=35, else Loose. The numeric score stays internal.

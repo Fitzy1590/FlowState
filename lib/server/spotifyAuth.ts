@@ -2,8 +2,8 @@ import { createCipheriv, createDecipheriv, createHash, hkdfSync, randomBytes } f
 import { db } from "./db";
 
 // Spotify Authorization Code + PKCE (developer.spotify.com/documentation/web-api/tutorials/code-pkce-flow).
-// Least scope: top artists/tracks (read), library read (saved albums/tracks), library modify (Save to Spotify).
-export const SCOPES = "user-top-read user-library-read user-library-modify";
+// Least scope: top artists/tracks (read), library read (saved albums/tracks), library modify (Save to Spotify), follow modify (follow artist).
+export const SCOPES = "user-top-read user-library-read user-library-modify user-follow-modify";
 export const spotifyConfigured = () => Boolean(process.env.SPOTIFY_CLIENT_ID);
 /** Fixed SPOTIFY_REDIRECT_URI wins; on Vercel production the stable production host is used; otherwise the request origin. Must match the Spotify dashboard exactly. */
 export const redirectUri = (req: Request) => {
@@ -48,6 +48,9 @@ export async function saveLink(userId: string, refresh: string, scope: string) {
 export async function hasLink(userId: string): Promise<boolean> {
   const pool = await ensureTable();
   return (await pool.query("SELECT 1 FROM spotify_links WHERE user_id = $1", [userId])).rowCount === 1;
+}
+export async function linkScope(userId: string): Promise<string> {
+  return (await (await ensureTable()).query("SELECT scope FROM spotify_links WHERE user_id = $1", [userId])).rows[0]?.scope ?? "";
 }
 export async function removeLink(userId: string) {
   await (await ensureTable()).query("DELETE FROM spotify_links WHERE user_id = $1", [userId]);
