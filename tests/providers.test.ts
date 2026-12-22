@@ -1,3 +1,4 @@
+import { mdblistScores } from "../lib/media/mdblist";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { findPreview } from "../lib/media/preview";
@@ -104,4 +105,10 @@ test("English-only: non-Latin script music is dropped; anime keeps Japanese orig
   assert.equal(englishOriginal("movies", "fr"), false);
   assert.equal(englishOriginal("anime", "ja"), true);
   assert.equal(englishOriginal("anime", "en"), false);
+});
+
+test("mdblist: a failed request throws, so the RT gate never caches it as unscored; scores still fall back to OMDb", async () => {
+  const down = (async (u: string | URL | Request) => (String(u).includes("api.mdblist.com") ? new Response("over quota", { status: 429 }) : new Response(JSON.stringify({ Response: "True", Ratings: [{ Source: "Rotten Tomatoes", Value: "93%" }] })))) as typeof fetch;
+  await assert.rejects(mdblistScores("k", "movies", 1, down));
+  assert.deepEqual(await findScores("movies", "Heat", 1995, { MDBLIST_API_KEY: "k", OMDB_API_KEY: "o" }, down, { kind: "movie", id: 949 }), [{ name: "Rotten Tomatoes", value: "93%" }]);
 });

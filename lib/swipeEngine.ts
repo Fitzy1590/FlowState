@@ -1,9 +1,10 @@
 import type { MockItem } from "./mockCatalog";
 import { matchScore, vocabOf, type TasteVector } from "./onboardingEngine";
+import { scopeTags } from "./tasteScope";
 
 export type SwipeAction = "like" | "pass" | "preview";
 /** `tags` is saved with the rating so the profile can be rebuilt even after the item leaves the local cache. */
-export type SwipeEvent = { itemId: string; action: SwipeAction; ts: number; tags?: string[] };
+export type SwipeEvent = { itemId: string; action: SwipeAction; ts: number; tags?: string[]; pillar?: string };
 
 export const SWIPE_DISTANCE = 100; // px
 export const SWIPE_VELOCITY = 500; // px/s
@@ -20,7 +21,8 @@ export function decide(dx: number, dy: number, vx = 0, vy = 0): SwipeAction | nu
 const WEIGHT: Record<SwipeAction, number> = { like: 0.25, pass: -0.15, preview: 0 };
 
 /** Add (like) or subtract (pass) an item's tags to a running per-tag score. Returns a new vector. Scores accumulate, so history is kept; matchScore compares them relatively. */
-export function adjustTaste(taste: TasteVector, tags: string[], action: SwipeAction): TasteVector {
+export function adjustTaste(taste: TasteVector, tags: string[], action: SwipeAction, pillar?: string): TasteVector {
+  if (pillar) tags = scopeTags(pillar, tags);
   const w = WEIGHT[action];
   if (w === 0) return taste;
   const next: TasteVector = { ...taste };
@@ -29,7 +31,8 @@ export function adjustTaste(taste: TasteVector, tags: string[], action: SwipeAct
 }
 
 /** Exact inverse of adjustTaste for the same tags and action. */
-export function revertTaste(taste: TasteVector, tags: string[], action: SwipeAction): TasteVector {
+export function revertTaste(taste: TasteVector, tags: string[], action: SwipeAction, pillar?: string): TasteVector {
+  if (pillar) tags = scopeTags(pillar, tags);
   const w = WEIGHT[action];
   if (w === 0) return taste;
   const next: TasteVector = { ...taste };
@@ -38,11 +41,11 @@ export function revertTaste(taste: TasteVector, tags: string[], action: SwipeAct
 }
 
 /** Rebuild a taste vector from full history: base plus every like/pass whose item tags are known. Pure. */
-export function rebuildTaste(base: TasteVector, events: SwipeEvent[], tagsById: Map<string, string[]>): TasteVector {
+export function rebuildTaste(base: TasteVector, events: SwipeEvent[], tagsById: Map<string, string[]>, pillarById: Map<string, string> = new Map()): TasteVector {
   const last = new Map<string, SwipeEvent>();
   for (const e of events) if (e.action !== "preview") last.set(e.itemId, e);
   let t = { ...base };
-  for (const [id, e] of last) t = adjustTaste(t, e.tags ?? tagsById.get(id) ?? [], e.action);
+  for (const [id, e] of last) t = adjustTaste(t, e.tags ?? tagsById.get(id) ?? [], e.action, e.pillar ?? pillarById.get(id));
   return t;
 }
 
