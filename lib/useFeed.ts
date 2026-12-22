@@ -26,6 +26,16 @@ const fresh = (): Record<Section, Sec> => ({
 const store = (p: PillarId) => { let s = stores.get(p); if (!s) { s = fresh(); stores.set(p, s); } return s; };
 const emit = () => listeners.forEach((l) => l());
 
+/** The title each pillar's Top match block showed this visit. It is left out of the deck and every row afterwards. */
+export type Featured = { item: MockItem; score: number; reason: string };
+const featured = new Map<PillarId, Featured>();
+export const featuredFor = (p: PillarId) => featured.get(p);
+export function feature(p: PillarId, pick: Featured) {
+  if (featured.has(p)) return;
+  featured.set(p, pick);
+  emit();
+}
+
 async function loadPage(pillar: PillarId, section: Section) {
   const sec = store(pillar)[section];
   if (sec.busy || sec.done) return;
@@ -75,8 +85,9 @@ export function useFeed(pillar: PillarId) {
   }, []);
 
   const st = store(pillar);
+  const top = featured.get(pillar)?.item.id;
   const view = useMemo(() => {
-    const used = new Set<string>();
+    const used = new Set<string>(top ? [top] : []);
     const rows = {} as Record<Section, MockItem[]>;
     const avail = {} as Record<Section, number>;
     const live = {} as Record<Section, boolean>;
@@ -90,14 +101,14 @@ export function useFeed(pillar: PillarId) {
       rows[s] = open.slice(0, ROW);
       for (const i of rows[s]) used.add(i.id);
     }
-    const seen = new Set<string>();
+    const seen = new Set<string>(top ? [top] : []);
     const pool = sections.flatMap((s) => (st[s].pages.length ? st[s].pages.flat() : st[s].done ? ranked(pillar, s) : []))
       .filter((i) => !rated.has(i.id) && !seen.has(i.id) && seen.add(i.id));
     const loading = sections.some((s) => !st[s].started || (st[s].busy && st[s].pages.length === 0));
     const busy = sections.some((s) => st[s].busy || !st[s].done);
     return { rows, avail, live, pool, loading, busy };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pillar, rated, st[sections[0]].pages.length, st[sections[1]].pages.length, st[sections[2]].pages.length, st.Trending.done, st.Popular.done, st.Best.done, st.Trending.busy, st.Popular.busy, st.Best.busy]);
+  }, [pillar, top, rated, st[sections[0]].pages.length, st[sections[1]].pages.length, st[sections[2]].pages.length, st.Trending.done, st.Popular.done, st.Best.done, st.Trending.busy, st.Popular.busy, st.Best.busy]);
 
   useEffect(() => {
     for (const s of sections) {
