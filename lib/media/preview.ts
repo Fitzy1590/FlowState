@@ -1,5 +1,5 @@
 import type { PillarId } from "../pillars";
-import { createTmdbProvider } from "./tmdb";
+import { createTmdbProvider, type TmdbRef } from "./tmdb";
 import { createIgdbProvider } from "./igdb";
 import { getJson, isObj, safeImage } from "./shared";
 
@@ -67,10 +67,10 @@ async function itunesAudio(pillar: PillarId, title: string, doFetch: typeof fetc
 }
 
 /** Real preview for a title, or `none`. Movies/shows: TMDB trailer. Games: IGDB video. Music/audiobooks: iTunes clip. */
-export async function findPreview(pillar: PillarId, title: string, env: Record<string, string | undefined> = process.env, doFetch: typeof fetch = fetch): Promise<PreviewSource> {
+export async function findPreview(pillar: PillarId, title: string, env: Record<string, string | undefined> = process.env, doFetch: typeof fetch = fetch, ref: TmdbRef | null = null): Promise<PreviewSource> {
   try {
     if ((pillar === "movies" || pillar === "shows" || pillar === "anime" || pillar === "documentaries") && env.TMDB_READ_TOKEN) {
-      const id = await createTmdbProvider({ token: env.TMDB_READ_TOKEN, fetch: doFetch }).trailerKey(pillar, title);
+      const id = await createTmdbProvider({ token: env.TMDB_READ_TOKEN, fetch: doFetch }).trailerKey(pillar, title, ref);
       return id ? { kind: "youtube", id } : NONE;
     }
     if (pillar === "games" && env.IGDB_CLIENT_ID && env.IGDB_CLIENT_SECRET) {

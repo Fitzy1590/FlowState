@@ -16,6 +16,15 @@ const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : n
 export type Credits = { directors: string[]; creators: string[]; cast: string[] };
 export const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "");
 
+export type TmdbRef = { kind: "movie" | "tv"; id: number };
+export type UserReview = { author: string; rating: number | null; text: string; url: string | null };
+
+/** "movie:123" or "tv:123", or null. */
+export function parseRef(v: string | null | undefined): TmdbRef | null {
+  const m = /^(movie|tv):(\d{1,9})$/.exec(v ?? "");
+  return m && Number(m[2]) > 0 ? { kind: m[1] as TmdbRef["kind"], id: Number(m[2]) } : null;
+}
+
 export function pickBest(results: unknown[], title: string): Json | null {
   const rows = results.filter(isObj);
   const want = norm(title);
@@ -67,16 +76,27 @@ export function createTmdbProvider(opts: { token: string; fetch?: typeof fetch; 
     return { base, size: sizes.includes(POSTER_SIZE) ? POSTER_SIZE : sizes.find((s) => s.startsWith("w")) ?? POSTER_SIZE };
   }));
 
-  return {
-    supports: (p: PillarId) => p === "movies" || p === "shows" || p === "anime" || p === "documentaries",
-    /** YouTube key of the best trailer, or null. Videos fields (key, site, type, official) unconfirmed by docs; verify live. */
-    async trailerKey(pillar: PillarId, title: string): Promise<string | null> {
-      if (!this.supports(pillar)) return null;
-      const kind = pillar === "movies" ? "movie" : "tv";
+  /** Known ref wins. Otherwise title search; documentaries can be a film or a series, so both are tried. */
+  async function find(pillar: PillarId, title: string, ref: TmdbRef | null = null): Promise<TmdbRef | null> {
+    if (ref) return ref;
+    const kinds = pillar === "movies" ? (["movie"] as const) : pillar === "documentaries" ? (["movie", "tv"] as const) : (["tv"] as const);
+    for (const kind of kinds) {
       const j = await get(`/search/${kind}`, { query: title, include_adult: "false", language: "en-US" });
       const row = isObj(j) && Array.isArray(j.results) ? pickBest(j.results, title) : null;
       const id = row ? num(row.id) : null;
-      if (id === null) return null;
+      if (id !== null) return { kind, id };
+    }
+    return null;
+  }
+
+  return {
+    supports: (p: PillarId) => p === "movies" || p === "shows" || p === "anime" || p === "documentaries",
+    /** YouTube key of the best trailer, or null. Videos fields (key, site, type, official) unconfirmed by docs; verify live. */
+    async trailerKey(pillar: PillarId, title: string, ref: TmdbRef | null = null): Promise<string | null> {
+      if (!this.supports(pillar)) return null;
+      const hit = await find(pillar, title, ref);
+      if (!hit) return null;
+      const { kind, id } = hit;
       const params = { language: "en-US", include_video_language: "en,null" };
       const pick = (v: unknown) => {
         const vids = isObj(v) && Array.isArray(v.results) ? v.results.filter(isObj) : [];
@@ -103,6 +123,28 @@ export function createTmdbProvider(opts: { token: string; fetch?: typeof fetch; 
       const directors = kind === "movie" ? names(crew.filter((x) => str(x.job) === "Director"), 3) : [];
       const creators = isObj(d) ? names(d.created_by, 4) : [];
       return { directors, creators, cast };
+    },
+    /** First 3 TMDB user reviews (not professional critics), in TMDB's order. */
+    async reviews(pillar: PillarId, title: string, ref: TmdbRef | null = null): Promise<UserReview[]> {
+      if (!this.supports(pillar)) return [];
+      const hit = await find(pillar, title, ref);
+      if (!hit) return [];
+      const j = await get(`/${hit.kind}/${hit.id}/reviews`, { language: "en-US", page: "1" });
+      const rows = isObj(j) && Array.isArray(j.results) ? j.results.filter(isObj) : [];
+      return rows.flatMap((r) => {
+        const author = str(r.author), text = str(r.content), url = str(r.url);
+        const rating = isObj(r.author_details) ? num(r.author_details.rating) : null;
+        return author && text ? [{ author, rating, text: text.slice(0, 2000), url: url?.startsWith("https://www.themoviedb.org/") ? url : null }] : [];
+      }).slice(0, 3);
+    },
+    /** Meta for a Nuvio add: by known ref, else by title search. `kind` says film or series. */
+    async detail(pillar: PillarId, title: string, ref: TmdbRef | null = null): Promise<(MediaMeta & { tmdbId: number; kind: TmdbRef["kind"] }) | null> {
+      if (!this.supports(pillar)) return null;
+      const hit = await find(pillar, title, ref);
+      const row = hit ? await get(`/${hit.kind}/${hit.id}`, { language: "en-US" }) : null;
+      if (!hit || !isObj(row)) return null;
+      const img = await imageConfig();
+      return { ...toMeta(row, img.base, img.size), tmdbId: hit.id, kind: hit.kind };
     },
     /** TMDB id plus display meta for a title, for Nuvio `tmdb:{id}` content ids. */
     async resolve(pillar: PillarId, title: string): Promise<(MediaMeta & { tmdbId: number }) | null> {

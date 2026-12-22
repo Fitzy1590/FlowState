@@ -7,6 +7,8 @@ import YouTubePlayer from "./YouTubePlayer";
 import Credits from "./Credits";
 import ReactionButtons from "./ReactionButtons";
 import NuvioButton from "./NuvioButton";
+import Reviews from "./Reviews";
+import { tmdbIdOf } from "@/lib/media/useScores";
 import SaveToSpotify from "./SaveToSpotify";
 import ReviewScoreBar from "./ReviewScoreBar";
 import type { MockItem } from "@/lib/mockCatalog";
@@ -26,12 +28,12 @@ export default function PreviewPlayer({ item, onClose }: { item: MockItem; onClo
   useEffect(() => {
     let live = true;
     setSrc(null);
-    fetch(`/api/preview?${new URLSearchParams({ pillar: item.pillar, title: item.title })}`)
+    fetch(`/api/preview?${new URLSearchParams({ pillar: item.pillar, title: item.title, tmdb: tmdbIdOf(item.id) ?? "" })}`)
       .then((r) => (r.ok ? r.json() : { kind: "none" }))
       .then((j) => live && setSrc(j))
       .catch(() => live && setSrc({ kind: "none" }));
     return () => { live = false; };
-  }, [item.pillar, item.title]);
+  }, [item.pillar, item.title, item.id]);
 
   const kind = src?.kind === "none" ? "excerpt" : previewKind[item.pillar];
   const facts = [meta?.year, meta?.rating ? `${meta.rating}/10` : null].filter(Boolean).join("  ·  ");
@@ -52,6 +54,7 @@ export default function PreviewPlayer({ item, onClose }: { item: MockItem; onClo
           <audio className="mb-3 w-full" controls autoPlay loop src={src.url} />
         )}
         <div className="mb-3"><ReviewScoreBar item={{ ...item, meta: (item.meta ?? meta ?? undefined) as never }} /></div>
+        <Reviews key={item.id} item={item} />
         <Credits pillar={item.pillar} title={item.title} id={item.id} />
         <p className="mb-3 mt-2 text-sm text-[var(--muted)]">{meta?.summary ?? (meta ? "No summary available." : "Loading summary.")}</p>
         <ReactionButtons item={item} className="mb-3" />
