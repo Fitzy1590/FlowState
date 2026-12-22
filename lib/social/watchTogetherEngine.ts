@@ -1,4 +1,5 @@
 import type { MockItem } from "../mockCatalog";
+import { scopeTaste } from "../tasteScope";
 import { matchScore, type TasteVector } from "../onboardingEngine";
 
 export const CARD_MIN = 5;
@@ -17,7 +18,8 @@ export type VotingCard = { items: MockItem[]; scores: Record<string, [number, nu
 /** Top `size` (clamped 5-10) items both people would like: rank by the weaker score, then the mean. */
 export function buildVotingCard(items: MockItem[], a: TasteVector, b: TasteVector, size = 7): VotingCard {
   const n = Math.max(CARD_MIN, Math.min(CARD_MAX, size));
-  const scored = items.map((i) => ({ i, s: [matchScore(a, i), matchScore(b, i)] as [number, number] }));
+  const p = items[0]?.pillar ?? "", sa = scopeTaste(a, p), sb = scopeTaste(b, p); // each section is scored on its own taste
+  const scored = items.map((i) => ({ i, s: [matchScore(sa, i), matchScore(sb, i)] as [number, number] }));
   scored.sort((x, y) => Math.min(...y.s) - Math.min(...x.s) || y.s[0] + y.s[1] - (x.s[0] + x.s[1]) || x.i.id.localeCompare(y.i.id));
   const top = scored.slice(0, n);
   return { items: top.map((x) => x.i), scores: Object.fromEntries(top.map((x) => [x.i.id, x.s])) };
