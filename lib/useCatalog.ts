@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { mockCatalog, type MockItem } from "./mockCatalog";
 import type { PillarId } from "./pillars";
-import { ranked, sections, type Section } from "./mockRank";
+import { sections, type Section } from "./mockRank";
 import { keepItem } from "./media/language";
 
 const live = new Map<string, Promise<MockItem[]>>();
@@ -13,9 +13,9 @@ function fetchSection(pillar: PillarId, section: Section): Promise<MockItem[]> {
   let p = live.get(key);
   if (!p) {
     p = fetch(`/api/catalog?${new URLSearchParams({ pillar, section })}`)
-      .then((r) => (r.ok ? (r.json() as Promise<{ items: MockItem[] }>) : { items: [] }))
+      .then((r) => (r.ok ? (r.json() as Promise<{ items: MockItem[] }>) : Promise.reject(new Error(String(r.status)))))
       .then((j) => { rememberItems(j.items); return j.items; })
-      .catch(() => []);
+      .catch(() => { live.delete(key); return []; });
     live.set(key, p);
   }
   return p;
@@ -37,19 +37,6 @@ export function knownItems(pillar: PillarId): MockItem[] {
   let stored: MockItem[] = [];
   try { stored = Object.values(JSON.parse(localStorage.getItem(ITEMS_KEY) ?? "{}") as Record<string, MockItem>); } catch {}
   return [...mockCatalog, ...stored].filter((i) => i.pillar === pillar && keepItem(i));
-}
-
-/** One carousel: live items when a source is configured and answers, else the labelled sample ranking. */
-export function useSection(pillar: PillarId, section: Section): { items: MockItem[]; isLive: boolean } {
-  const [liveItems, setLive] = useState<MockItem[] | null>(null);
-  useEffect(() => {
-    let on = true;
-    setLive(null);
-    fetchSection(pillar, section).then((i) => on && setLive(i));
-    return () => { on = false; };
-  }, [pillar, section]);
-  const sample = useMemo(() => ranked(pillar, section), [pillar, section]);
-  return liveItems && liveItems.length ? { items: liveItems, isLive: true } : { items: sample, isLive: false };
 }
 
 /** Swipe pool: all three live sections merged and de-duplicated, else the sample catalogue for the pillar. */

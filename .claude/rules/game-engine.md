@@ -1,7 +1,7 @@
 ---
 paths:
-  - "lib/recommendations/gameEngine.ts"
-  - "components/games/**"
+  - "lib/media/igdb.ts"
+  - "lib/media/rawg.ts"
 ---
 
 # Game engine rules

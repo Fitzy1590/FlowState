@@ -10,8 +10,8 @@ export function fetchMeta(pillar: PillarId, title: string): Promise<MediaMeta> {
   let p = cache.get(key);
   if (!p) {
     p = fetch(`/api/meta?${new URLSearchParams({ pillar, title })}`)
-      .then((r) => (r.ok ? (r.json() as Promise<MediaMeta>) : NO_META))
-      .catch(() => NO_META);
+      .then((r) => (r.ok ? (r.json() as Promise<MediaMeta>) : Promise.reject(new Error(String(r.status)))))
+      .catch(() => { cache.delete(key); return NO_META; });
     cache.set(key, p);
   }
   return p;

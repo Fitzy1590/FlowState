@@ -1,7 +1,7 @@
 ---
 paths:
-  - "lib/recommendations/audiobookEngine.ts"
-  - "components/audiobooks/**"
+  - "lib/media/bookCatalog.ts"
+  - "lib/media/itunes.ts"
 ---
 
 # Audiobook engine rules

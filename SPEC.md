@@ -132,3 +132,10 @@ Taste is kept per section ("pillar:tag" keys). A section scores titles on its ow
 - Preview: latest episode audio from the publisher's feed host, found by iTunes lookup (`entity=podcastEpisode`), stopped at 60 s. Falls back to the Spotify show embed. CSP `media-src` is `'self' https:` because publisher hosts are arbitrary. OPEN: lookup fields unverified live.
 - Pocket Casts: "Open in Pocket Casts" link only (`https://pca.st/itunes/<Apple id>`). OPEN: link pattern is not in Pocket Casts docs.
 - Pocket Casts account linking: NOT BUILT. No public API (support article); staff say unofficial API use is not supported (forum, 2024-03-18). Needs Luke's choice.
+
+## Hardening pass (2026-12-23)
+- Cross-origin writes to `/api/*` are refused.
+- Signing in as a different account replaces the browser's data with that account's; it is never merged or uploaded.
+- An unchanged browser snapshot is not re-uploaded on tab hide. Synced values may be up to 1,000,000 characters.
+- OPEN: sync is last-writer-wins for the whole state, so edits made on two devices at once are not merged.
+- OPEN: CSP still allows inline script.

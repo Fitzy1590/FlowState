@@ -1,7 +1,7 @@
 ---
 paths:
   - "lib/sync/**"
-  - "app/api/sync/**"
+  - "app/api/nuvio/**"
 ---
 
 # Nuvio sync rules

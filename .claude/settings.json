@@ -1,15 +1,37 @@
 {
   "model": "opusplan",
-  "env": { "CLAUDE_CODE_SUBAGENT_MODEL": "haiku" },
+  "env": {
+    "CLAUDE_CODE_SUBAGENT_MODEL": "haiku"
+  },
   "permissions": {
     "deny": [
-      "Read(node_modules/**)", "Read(.next/**)", "Read(dist/**)", "Read(*.lock)", "Read(./.env*)",
-      "Read(**/*.jks)", "Read(**/*.p12)", "Edit(.github/workflows/**)"
+      "Read(node_modules/**)",
+      "Read(.next/**)",
+      "Read(dist/**)",
+      "Read(*.lock)",
+      "Read(./.env*)",
+      "Read(**/*.jks)",
+      "Read(**/*.p12)",
+      "Edit(.github/workflows/**)",
+      "Read(**/*.env*)",
+      "Read(**/*.lock)",
+      "Read(**/package-lock.json)",
+      "Read(Library/**)",
+      "Read(Temp/**)",
+      "Edit(**/*.env*)"
     ]
   },
   "hooks": {
     "Stop": [
-      { "hooks": [ { "type": "command", "command": "bash -c 'set -o pipefail; npm run build 2>&1 | head -50' || exit 2" } ] }
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'set -o pipefail; { npm test --silent 2>&1 | grep -E \"^not ok|^# (pass|fail)\"; } && { npm run build 2>&1 | head -50; }' || exit 2"
+          }
+        ]
+      }
     ]
-  }
+  },
+  "outputStyle": "concise"
 }

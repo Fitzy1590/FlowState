@@ -13,8 +13,8 @@ function fetchScores(pillar: PillarId, title: string, year: number | null, tmdbR
     if (year) q.set("year", String(year));
     if (tmdbRef) q.set("tmdb", tmdbRef);
     p = fetch(`/api/scores?${q}`)
-      .then((r) => (r.ok ? (r.json() as Promise<{ scores: Score[] }>).then((j) => j.scores) : []))
-      .catch(() => []);
+      .then((r) => (r.ok ? (r.json() as Promise<{ scores: Score[] }>).then((j) => j.scores) : Promise.reject(new Error(String(r.status)))))
+      .catch(() => { cache.delete(key); return []; });
     cache.set(key, p);
   }
   return p;

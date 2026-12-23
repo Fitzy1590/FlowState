@@ -1,5 +1,5 @@
 import type { MockItem } from "./mockCatalog";
-import { STORAGE, type TasteVector } from "./onboardingEngine";
+import { STORAGE } from "./onboardingEngine";
 import { readTaste } from "./tasteStore";
 import { SWIPE_STORAGE, adjustTaste, revertTaste, type SwipeEvent } from "./swipeEngine";
 

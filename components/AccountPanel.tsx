@@ -1,12 +1,21 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { CLOUD_TS, SYNC_KEYS, pickWinner, type CloudState } from "@/lib/cloudState";
+import { CLOUD_OWNER, CLOUD_SNAP, CLOUD_TS, KEEPALIVE_MAX, SYNC_KEYS, otherAccount, pickWinner, type CloudState } from "@/lib/cloudState";
 
 const readLocal = (): CloudState => {
   const keys: Record<string, string> = {};
   for (const k of SYNC_KEYS) { const v = localStorage.getItem(k); if (v !== null) keys[k] = v; }
   return { keys, updatedAt: Number(localStorage.getItem(CLOUD_TS)) || 0 };
 };
+
+/** PUT the snapshot; the local stamp moves only when the server accepted it. */
+async function upload(next: CloudState) {
+  const body = JSON.stringify(next);
+  const res = await fetch("/api/state", { method: "PUT", headers: { "Content-Type": "application/json" }, body, keepalive: new Blob([body]).size < KEEPALIVE_MAX }).catch(() => null);
+  if (!res?.ok) return;
+  localStorage.setItem(CLOUD_TS, String(next.updatedAt));
+  localStorage.setItem(CLOUD_SNAP, JSON.stringify(next.keys));
+}
 
 export default function AccountPanel() {
   const [me, setMe] = useState<{ enabled: boolean; email: string | null } | null>(null);
@@ -17,26 +26,35 @@ export default function AccountPanel() {
   const [busy, setBusy] = useState(false);
 
   // Two-way sync: the newer copy wins. Pull overwrites the mirrored keys and reloads so the UI reads them.
-  const sync = useCallback(async () => {
+  const sync = useCallback(async (email: string) => {
     const res = await fetch("/api/state");
     if (!res.ok) return;
     const remote = ((await res.json()) as { state: CloudState | null }).state;
+    if (otherAccount(localStorage.getItem(CLOUD_OWNER), email)) {
+      // Another account used this browser: replace its data with this account's, never merge or upload it.
+      for (const k of [...SYNC_KEYS, CLOUD_TS, CLOUD_SNAP]) localStorage.removeItem(k);
+      for (const [k, v] of Object.entries(remote?.keys ?? {})) localStorage.setItem(k, v);
+      if (remote) localStorage.setItem(CLOUD_TS, String(remote.updatedAt));
+      localStorage.setItem(CLOUD_OWNER, email);
+      location.reload();
+      return;
+    }
+    localStorage.setItem(CLOUD_OWNER, email);
     const local = readLocal();
     const hasLocal = Object.keys(local.keys).length > 0;
     const act = !hasLocal && remote ? "pull" : pickWinner({ ...local, updatedAt: hasLocal && !local.updatedAt ? Date.now() : local.updatedAt }, remote);
     if (act === "push" && hasLocal) {
-      const next = { keys: local.keys, updatedAt: local.updatedAt || Date.now() };
-      await fetch("/api/state", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(next) });
-      localStorage.setItem(CLOUD_TS, String(next.updatedAt));
+      await upload({ keys: local.keys, updatedAt: local.updatedAt || Date.now() });
     } else if (act === "pull" && remote) {
       for (const k of SYNC_KEYS) { if (k in remote.keys) localStorage.setItem(k, remote.keys[k]); }
       localStorage.setItem(CLOUD_TS, String(remote.updatedAt));
+      localStorage.setItem(CLOUD_SNAP, JSON.stringify(remote.keys));
       location.reload();
     }
   }, []);
 
   useEffect(() => {
-    fetch("/api/auth/me").then((r) => r.json()).then((j) => { setMe(j); if (j.email) void sync(); }).catch(() => setMe({ enabled: false, email: null }));
+    fetch("/api/auth/me").then((r) => r.json()).then((j) => { setMe(j); if (j.email) void sync(j.email); }).catch(() => setMe({ enabled: false, email: null }));
   }, [sync]);
 
   // Push local edits shortly after the page is left or hidden, so other devices see them.
@@ -44,10 +62,9 @@ export default function AccountPanel() {
     if (!me?.email) return;
     const push = () => {
       const local = readLocal();
-      if (!Object.keys(local.keys).length) return;
-      const next = { keys: local.keys, updatedAt: Date.now() };
-      localStorage.setItem(CLOUD_TS, String(next.updatedAt));
-      void fetch("/api/state", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(next), keepalive: true });
+      // Unchanged data is not re-sent: a stale tab must not overwrite newer data from another device.
+      if (!Object.keys(local.keys).length || JSON.stringify(local.keys) === localStorage.getItem(CLOUD_SNAP)) return;
+      void upload({ keys: local.keys, updatedAt: Date.now() });
     };
     const onVis = () => { if (document.visibilityState === "hidden") push(); };
     document.addEventListener("visibilitychange", onVis);
@@ -63,7 +80,7 @@ export default function AccountPanel() {
     if (!res.ok) { setMsg((j as { error?: string }).error ?? "Something went wrong."); return; }
     setPassword("");
     setMe({ enabled: true, email: (j as { email: string }).email });
-    void sync();
+    void sync((j as { email: string }).email);
   }
 
   async function signOut() {

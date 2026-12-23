@@ -1,13 +1,13 @@
 import type { PillarId } from "../pillars";
 import { createTmdbProvider, type TmdbRef } from "./tmdb";
 import { createIgdbProvider } from "./igdb";
-import { getJson, isObj, safeImage } from "./shared";
+import { getJson, isObj, norm, safeImage } from "./shared";
 
 export type PreviewSource = { kind: "youtube"; id: string } | { kind: "audio"; url: string; title?: string; clip?: number } | { kind: "spotify"; url: string } | { kind: "none" };
 const NONE: PreviewSource = { kind: "none" };
+const key = (v: unknown) => (typeof v === "string" ? norm(v) : "");
 const AUDIO_HOST = /(^|\.)(mzstatic\.com|itunes\.apple\.com)$/;
 
-/** iTunes Search previewUrl (30 s clip). Field name and audiobook support unverified live. */
 /** Spotify client-credentials token, or null on any failure. */
 async function spotifyToken(env: Record<string, string | undefined>, doFetch: typeof fetch): Promise<string | null> {
   const basic = Buffer.from(`${env.SPOTIFY_CLIENT_ID}:${env.SPOTIFY_CLIENT_SECRET}`).toString("base64");
@@ -22,8 +22,7 @@ async function spotifyShowEmbed(title: string, env: Record<string, string | unde
   const q = new URLSearchParams({ q: title.slice(0, 250), type: "show", market: "AU", limit: "5" });
   const j = await doFetch(`https://api.spotify.com/v1/search?${q}`, { headers: { Authorization: `Bearer ${tok}` }, signal: AbortSignal.timeout(5000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   const rows = isObj(j) && isObj(j.shows) && Array.isArray(j.shows.items) ? j.shows.items.filter(isObj) : [];
-  const n = (v: unknown) => (typeof v === "string" ? v.toLowerCase().replace(/[^a-z0-9]+/g, "") : "");
-  const hit = rows.find((r) => n(r.name) === n(title)) ?? rows[0];
+  const hit = rows.find((r) => key(r.name) === key(title)) ?? rows[0];
   const id = hit && typeof hit.id === "string" && /^[A-Za-z0-9]{10,30}$/.test(hit.id) ? hit.id : null;
   return id ? { kind: "spotify", url: `https://open.spotify.com/embed/show/${id}` } : NONE;
 }
@@ -50,13 +49,11 @@ async function latestEpisode(title: string, itunesId: string | null, doFetch: ty
 
 /** Most popular track by this artist (Spotify search returns a popularity score 0-100). Null on any failure. */
 async function spotifyTopTrack(artist: string, env: Record<string, string | undefined>, doFetch: typeof fetch): Promise<string | null> {
-  const basic = Buffer.from(`${env.SPOTIFY_CLIENT_ID}:${env.SPOTIFY_CLIENT_SECRET}`).toString("base64");
-  const t = await doFetch("https://accounts.spotify.com/api/token", { method: "POST", headers: { Authorization: `Basic ${basic}`, "Content-Type": "application/x-www-form-urlencoded" }, body: "grant_type=client_credentials", signal: AbortSignal.timeout(5000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  if (!isObj(t) || typeof t.access_token !== "string") return null;
+  const tok = await spotifyToken(env, doFetch);
+  if (!tok) return null;
   const q = new URLSearchParams({ q: `artist:"${artist}"`, type: "track", market: "AU", limit: "20" });
-  const j = await doFetch(`https://api.spotify.com/v1/search?${q}`, { headers: { Authorization: `Bearer ${t.access_token}` }, signal: AbortSignal.timeout(5000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const j = await doFetch(`https://api.spotify.com/v1/search?${q}`, { headers: { Authorization: `Bearer ${tok}` }, signal: AbortSignal.timeout(5000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   const items = isObj(j) && isObj(j.tracks) && Array.isArray(j.tracks.items) ? j.tracks.items.filter(isObj) : [];
-  const norm = (v: string) => v.toLowerCase().replace(/[^a-z0-9]+/g, "");
   const mine = items.filter((tr) => Array.isArray(tr.artists) && tr.artists.some((a) => isObj(a) && typeof a.name === "string" && norm(a.name) === norm(artist)));
   const best = mine.sort((a, b) => (typeof b.popularity === "number" ? b.popularity : 0) - (typeof a.popularity === "number" ? a.popularity : 0))[0];
   return best && typeof best.name === "string" ? best.name : null;
@@ -69,16 +66,14 @@ async function itunesAudio(pillar: PillarId, title: string, doFetch: typeof fetc
   const q = new URLSearchParams({ term: `${artist} ${album}`.trim(), media, entity, limit: "25", country: "AU" });
   const j = await getJson(doFetch, `https://itunes.apple.com/search?${q}`, 5000);
   const all = isObj(j) && Array.isArray(j.results) ? j.results.filter(isObj) : [];
-  const n = (v: unknown) => (typeof v === "string" ? v.toLowerCase().replace(/[^a-z0-9]+/g, "") : "");
   // A bare artist name (no " - ") plays one of that artist's top tracks.
   if (track) {
     // Prefer the exact track by this artist; the iTunes clip is a 30 s excerpt, usually the most recognisable section.
-    const want = (v: unknown) => (typeof v === "string" ? v.toLowerCase().replace(/[^a-z0-9]+/g, "") : "");
-    const hit = all.find((r) => want(r.trackName) === want(track) && want(r.artistName) === want(artist));
+    const hit = all.find((r) => key(r.trackName) === key(track) && key(r.artistName) === key(artist));
     const url = hit ? safeImage(hit.previewUrl, AUDIO_HOST) : null;
     if (url) return { kind: "audio", url };
   }
-  const rows = pillar === "music" && !artist ? [...all.filter((r) => n(r.artistName) === n(album)), ...all] : pillar === "music" ? [...all.filter((r) => n(r.collectionName) === n(album)), ...all.filter((r) => n(r.artistName) === n(artist)), ...all] : all;
+  const rows = pillar === "music" && !artist ? [...all.filter((r) => key(r.artistName) === key(album)), ...all] : pillar === "music" ? [...all.filter((r) => key(r.collectionName) === key(album)), ...all.filter((r) => key(r.artistName) === key(artist)), ...all] : all;
   for (const r of rows) {
     const url = safeImage(r.previewUrl, AUDIO_HOST);
     if (url) return { kind: "audio", url };

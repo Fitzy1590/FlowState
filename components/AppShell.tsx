@@ -13,7 +13,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="fs-shell min-h-screen md:grid md:grid-cols-[240px_1fr]">
       <aside className="fs-side border-b border-[var(--border)] bg-[var(--surface)] p-4 md:border-b-0 md:border-r">
-        <Link href="/" aria-label="FlowState home" className="fs-logo mb-5 block"><Logo /></Link>
+        <Link href="/" aria-label="FlowState home" className="fs-logo mb-5 block min-h-11"><Logo /></Link>
         <nav aria-label="Pillars" className="fs-nav flex gap-2 overflow-x-auto md:flex-col">
           {pillars.map((p) => {
             const active = path === `/${p.id}`;

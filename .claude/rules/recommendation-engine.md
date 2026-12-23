@@ -1,7 +1,10 @@
 ---
 paths:
   - "lib/recommendations/**"
-  - "lib/taste/**"
+  - "lib/onboardingEngine.ts"
+  - "lib/tasteScope.ts"
+  - "lib/swipeEngine.ts"
+  - "lib/matchLabel.ts"
 ---
 
 # Recommendation engine rules

@@ -8,7 +8,7 @@ import { curate, isEstablished } from "@/lib/recommendations/curate";
 import { scopeTaste, migrateTaste, eventsFor } from "@/lib/tasteScope";
 import { matchLabel } from "@/lib/matchLabel";
 import { knownItems } from "@/lib/useCatalog";
-import { SWIPE_STORAGE, adjustTaste, rebuildTaste, decide, type SwipeAction, type SwipeEvent } from "@/lib/swipeEngine";
+import { SWIPE_STORAGE, adjustTaste, rebuildTaste, revertTaste, decide, type SwipeAction, type SwipeEvent } from "@/lib/swipeEngine";
 import PreviewPlayer from "./PreviewPlayer";
 import NuvioButton from "./NuvioButton";
 import Reviews from "./Reviews";
@@ -28,7 +28,6 @@ function Icon({ d }: { d: string }) {
 export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
   const [taste, setTaste] = useState<TasteVector | null>(null);
   const [events, setEvents] = useState<SwipeEvent[]>([]);
-  const [tasteHistory, setTasteHistory] = useState<TasteVector[]>([]);
   const [previewing, setPreviewing] = useState(false);
 
   useEffect(() => {
@@ -78,7 +77,6 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
     const ev: SwipeEvent = { itemId: top.id, action, ts: Date.now(), tags: top.tags, pillar: top.pillar };
     const nextTaste = adjustTaste(taste, top.tags, action, top.pillar);
     const nextEvents = [...events, ev];
-    setTasteHistory((h) => [...h, taste]);
     setTaste(nextTaste);
     setEvents(nextEvents);
     localStorage.setItem(STORAGE.taste, JSON.stringify(nextTaste));
@@ -86,11 +84,13 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
     window.dispatchEvent(new Event("fs-taste-changed"));
   }
   function undo() {
-    const prev = tasteHistory[tasteHistory.length - 1];
-    if (!prev || events.length === 0) return;
+    const last = events[events.length - 1];
+    if (!last || !taste) return;
+    // Reverse the saved rating itself, so undo still works after a reload.
+    const tags = last.tags ?? knownItems(pillar).find((i) => i.id === last.itemId)?.tags ?? [];
+    const prev = revertTaste(taste, tags, last.action, last.pillar);
     const nextEvents = events.slice(0, -1);
     setTaste(prev);
-    setTasteHistory((h) => h.slice(0, -1));
     setEvents(nextEvents);
     localStorage.setItem(STORAGE.taste, JSON.stringify(prev));
     localStorage.setItem(SWIPE_STORAGE, JSON.stringify(nextEvents));
@@ -100,6 +100,7 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.target instanceof HTMLElement && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+      if (e.altKey || e.ctrlKey || e.metaKey || e.repeat) return; // browser shortcuts and held keys never rate
       if (previewing && e.key !== "Escape") return;
       if (e.key === "ArrowRight") commit("like");
       else if (e.key === "ArrowLeft") commit("pass");
