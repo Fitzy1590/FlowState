@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { STORAGE, type TasteVector } from "@/lib/onboardingEngine";
+import { STORAGE } from "@/lib/onboardingEngine";
 import { readTaste } from "@/lib/tasteStore";
 import { seedTaste } from "@/lib/spotifyTaste";
 import { TASTE_EVENT } from "@/lib/reactions";

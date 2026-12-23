@@ -1,7 +1,7 @@
 ---
 paths:
-  - "lib/recommendations/bookEngine.ts"
-  - "components/books/**"
+  - "lib/media/bookCatalog.ts"
+  - "lib/media/googlebooks.ts"
 ---
 
 # Book engine rules

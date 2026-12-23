@@ -1,16 +1,26 @@
 # Architecture
 
-## Native Nuvio sync (blueprint, unbuilt; contract verified 2026-12-20, auth model open, see SPEC.md section 13)
-Browser -> `/api/nuvio/*` (session cookie) -> `lib/sync/nuvio/` -> Nuvio server.
-
-| Piece | Path | Role |
+## Modules
+| Area | Path | Role |
 |---|---|---|
-| Credential vault | `lib/sync/nuvio/vault.ts` | AES-256-GCM encrypt/decrypt of token, key, URL; table `nuvio_links(user_id, enc, iv, tag, updated_at, last_pull)` |
-| RPC client | `lib/sync/nuvio/client.ts` | fetch wrapper, header injection, timeout, backoff, 401 -> "token expired" |
-| Push | `app/api/nuvio/add/route.ts` | one-click add, idempotent by tmdb/imdb id |
-| Delta pull | `app/api/nuvio/pull/route.ts` | uses `last_pull`, merges via existing `lib/sync/nuvioSync.ts` rules |
-| Connect | `app/api/nuvio/connect/route.ts` | validates, stores, "Test connection" |
-| UI | `components/NuvioSheet.tsx`, `NuvioButton.tsx` | settings sheet, add button on movie/show cards and drawer |
-| Deep link | `lib/nuvioLink.ts` | `nuvio://` builder; button hidden on desktop |
+| Pages | `app/page.tsx`, `app/[pillar]`, `app/profile`, `app/together` | UI entry points |
+| Feed | `lib/useFeed.ts`, `lib/useCatalog.ts` | paged live rows, de-duplication, sample fallback |
+| Scoring | `lib/onboardingEngine.ts`, `lib/swipeEngine.ts`, `lib/tasteScope.ts`, `lib/recommendations/` | pure taste and match functions |
+| Providers | `lib/media/` | TMDB, IGDB, iTunes, Google Books, Spotify, MDBList; server only |
+| Accounts | `lib/server/`, `app/api/auth`, `app/api/state` | scrypt passwords, hashed sessions, Postgres |
+| Nuvio | `lib/sync/nuvio/`, `app/api/nuvio/` | encrypted tokens (`nuvio_links`), add, pull, import |
 
-Merge: strictly newer `updated_at` wins per item; tombstones for deletes. Tests: header format, payload serialisation, delta, conflict.
+## State
+Browser `localStorage` is the working copy. Keys in `SYNC_KEYS` (`lib/cloudState.ts`) mirror to `user_state.state`; newest `updatedAt` wins. `fs-cloud-owner` and `fs-cloud-snap` stay local and stop cross-account or unchanged uploads. Taste changes are announced by the `fs-taste-changed` window event.
+
+## API contracts
+| Route | Method | Result |
+|---|---|---|
+| `/api/catalog?pillar&section&page` | GET | `{items}` |
+| `/api/meta`, `/api/preview?pillar&title` | GET | `MediaMeta`, `PreviewSource` |
+| `/api/scores`, `/api/reviews`, `/api/credits` | GET | scores, reviews, credits |
+| `/api/auth/{register,login,logout}` | POST | session cookie `fs_session` |
+| `/api/state` | GET, PUT | `{state:{keys,updatedAt}}`, session required |
+| `/api/nuvio/*`, `/api/spotify/*` | mixed | session required |
+
+`middleware.ts` returns 403 to cross-origin non-GET requests.

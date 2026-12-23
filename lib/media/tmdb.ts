@@ -1,5 +1,5 @@
 import type { PillarId } from "../pillars";
-import { NO_META, type MediaMeta, type MetadataProvider } from "./metadata";
+import { NO_META, type MediaMeta } from "./metadata";
 
 // Contract checked against developer.themoviedb.org: Bearer read-access token, base https://api.themoviedb.org/3,
 // image base URL and sizes come from GET /configuration, 429 on rate limit. Result field names

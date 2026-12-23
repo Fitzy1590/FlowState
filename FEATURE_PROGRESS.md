@@ -91,3 +91,4 @@ Legend: [ ] not started, [~] scaffolded only, [x] done
 - Desktop trailer player (draft PR): standard YouTube embed on desktop, custom on touch. Not verified live.
 - Podcast preview (latest episode, 60s) and Open in Pocket Casts link (draft PR). Account linking awaits Luke's choice. Untested live.
 - Top match block shows on the first visit to a section per page load, then hides; its title is left out of the deck, Recommended and every row. UNVERIFIED live.
+- Audit pass (draft PR): sync data-loss fixes, cross-origin write guard, undo after reload, keyboard shortcut guard, failed lookups retried, dependency advisory cleared, governance rules updated. Not verified live.

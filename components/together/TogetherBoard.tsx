@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { pillars, type PillarId } from "@/lib/pillars";
-import { catalogFor, buildTaste, emptyPicks, STORAGE, type TasteVector } from "@/lib/onboardingEngine";
+import { catalogFor, buildTaste, emptyPicks, type TasteVector } from "@/lib/onboardingEngine";
 import { readTaste } from "@/lib/tasteStore";
 import { buildVotingCard, encodeShare, tally, tasteOverlap, type Votes } from "@/lib/social/watchTogetherEngine";
 
