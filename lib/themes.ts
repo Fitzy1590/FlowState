@@ -28,7 +28,7 @@ const SYNE = f("Syne Variable", "sans-serif");
 const INTER = f("Inter Variable", "sans-serif");
 const JETBRAINS = f("JetBrains Mono Variable", "monospace");
 
-export const DEFAULT_THEME = "tactical-hud";
+export const DEFAULT_THEME = "house-lights";
 
 // Shared structure: .fs-hero (art, body, kicker, title, sum, stats, cta), .fs-row / .fs-card / .fs-row-title on carousels.
 export const themes: Theme[] = [
