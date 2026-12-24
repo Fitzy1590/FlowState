@@ -53,7 +53,7 @@ html[data-theme="house-lights"]:has([data-open="true"]), html[data-theme="house-
 .hl-info button, .hl-info a { pointer-events: auto; }
 .hl-info h2 {
   margin: 0 0 .75rem -.03em; line-height: .92; text-wrap: balance; overflow-wrap: break-word;
-  font-size: min(calc(4.5rem * var(--fit)), calc((100vw - 2rem) / (var(--word) * .98)));
+  font-size: min(calc(4.5rem * var(--fit)), calc((100vw - 2rem) / var(--word)));
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; padding-bottom: .08em;
 }
 .hl-sum { display: none; }
@@ -142,11 +142,11 @@ html[data-theme="house-lights"]:has([data-open="true"]), html[data-theme="house-
   /* A cover that stands whole needs no scrim, and the title keeps to its own half. */
   .hl-stage:has(.hl-art picture:not([data-wide])) .hl-scrim { display: none; }
   .hl-stage:has(.hl-art picture:not([data-wide])) .hl-info { max-width: 55%; padding-right: 1rem; }
-  .hl-stage:has(.hl-art picture:not([data-wide])) .hl-info h2 { font-size: min(calc(8.5rem * var(--fit)), calc((55vw - 9rem) / (var(--word) * .98)), 17svh); }
+  .hl-stage:has(.hl-art picture:not([data-wide])) .hl-info h2 { font-size: min(calc(8.5rem * var(--fit)), calc((55vw - 9rem) / var(--word)), 17svh); }
   .hl-stamp { left: auto; right: 3rem; top: 3rem; }
   .hl-stamp[data-side="like"] { left: auto; right: 3rem; }
   .hl-info { max-width: 56rem; padding-bottom: 3rem; }
-  .hl-info h2 { font-size: min(calc(8.5rem * var(--fit)), calc(48rem / (var(--word) * .98)), 17svh); line-height: .88; margin-bottom: 1.5rem; -webkit-line-clamp: 3; }
+  .hl-info h2 { font-size: min(calc(8.5rem * var(--fit)), calc(48rem / var(--word)), 17svh); line-height: .88; margin-bottom: 1.5rem; -webkit-line-clamp: 3; }
   .hl-sum { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; max-width: 34rem; margin-bottom: 1rem; font-size: 1.125rem; line-height: 1.5; }
   .hl-facts { justify-content: flex-start; gap: 1.5rem; }
   .hl-scores { margin-bottom: 1.25rem; }

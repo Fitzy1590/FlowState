@@ -35,11 +35,17 @@ function Icon({ d }: { d: string }) {
   return <svg aria-hidden viewBox="0 0 20 20" className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>;
 }
 
+/** Letter widths of Syne 800 in em, measured. Letters not listed, such as accented ones, count as 1.3. */
+const LETTER: Record<string, number> = {};
+for (const [set, w] of [["ijlI1:!.'", 0.5], ["frt", 0.7], ["skvyzL", 0.9], ["ceghnouxJ25", 1], ["abdpqBEFSTXY03468", 1.1], ["wmMW", 1.7]] as const)
+  for (const c of set) LETTER[c] = w;
+const wordWidth = (w: string) => [...w].reduce((sum, c) => sum + (LETTER[c] ?? 1.3), 0);
+
 /** Long titles step down in size. `--word` stops the longest word from running off the screen. */
 function titleStyle(title: string) {
   const n = title.length;
   return {
-    "--word": Math.max(5, ...title.split(/[\s-]+/).map((w) => w.length)),
+    "--word": Math.max(5, ...(title.match(/[^\s-]+-?/g) ?? []).map(wordWidth)),
     "--fit": n <= 11 ? 1 : n <= 20 ? 0.74 : n <= 34 ? 0.54 : 0.42,
   } as React.CSSProperties;
 }
