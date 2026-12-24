@@ -19,12 +19,12 @@ const AP: Src = { name: "Apple Podcasts", url: (t) => `https://podcasts.apple.co
 const SPS: Src = { name: "Spotify", url: (t) => `https://open.spotify.com/search/${q(t)}/shows` };
 
 export const reviewSources: Record<PillarId, Src[]> = {
-  movies: [RT, IMDB, LB],
-  shows: [RT, IMDB, LB],
-  anime: [RT, IMDB],
-  documentaries: [RT, IMDB],
-  music: [],
-  games: [OC, MC, STEAM],
+  movies: [RT, MC, IMDB, LB],
+  shows: [RT, MC, IMDB, LB],
+  anime: [RT, MC, IMDB],
+  documentaries: [RT, MC, IMDB],
+  music: [MC],
+  games: [MC, OC, STEAM],
   books: [GR, SG],
   audiobooks: [AUD, ABC],
   podcasts: [AP, SPS],

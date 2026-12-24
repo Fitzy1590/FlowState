@@ -1,4 +1,5 @@
 import { mdblistScores } from "./mdblist";
+import { saveScores } from "./scoreCache";
 import { db, dbConfigured } from "../server/db";
 
 // Hides titles with no Rotten Tomatoes score. MDBList allows 1000 requests a day, so each title is checked at most once per 24h,
@@ -28,6 +29,8 @@ export async function hasRtScore(kind: "movies" | "shows", tmdbId: number): Prom
   const ok = scores.some((s) => s.name === "Rotten Tomatoes");
   cache.set(k, { exp: Date.now() + ttl(ok), ok });
   await save(k, ok);
+  // This call already paid for the scores, so keep them for the score chips when both priority sources are present.
+  if (ok && scores.some((s) => s.name === "Metacritic")) await saveScores(`${kind === "movies" ? "movie" : "tv"}:${tmdbId}`, scores);
   return ok;
 }
 

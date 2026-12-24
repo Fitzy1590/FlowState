@@ -16,7 +16,10 @@ export async function omdbScores(key: string, pillar: "movies" | "shows", title:
   const q = new URLSearchParams({ apikey: key, t: title, type: pillar === "movies" ? "movie" : "series" });
   if (year) q.set("y", String(year));
   const j = await getJson(doFetch, `https://www.omdbapi.com/?${q}`, 5000);
-  if (!isObj(j) || j.Response === "False" || !Array.isArray(j.Ratings)) return [];
+  if (!isObj(j) || j.Response === "False" || !Array.isArray(j.Ratings)) {
+    console.warn(`scores: omdb gave nothing: ${isObj(j) ? str(j.Error) ?? "no ratings" : "request failed; bad key or daily limit"}`);
+    return [];
+  }
   return j.Ratings.filter(isObj).flatMap((r) => {
     const name = OMDB_NAME[str(r.Source) ?? ""], value = str(r.Value);
     return name && value && VALUE.test(value) ? [{ name, value }] : [];
@@ -40,21 +43,37 @@ export async function openCriticScore(key: string, title: string, doFetch: typeo
   return v && v > 0 ? { name: "OpenCritic", value: `${v}/100` } : null;
 }
 
+// Steam store search (keyless, undocumented). Verified live 2026-12-24: GET /api/storesearch/?term=&cc=au&l=english returns
+// items[] with name and a string `metascore` (Metacritic, PC). Exact title only, so a wrong game is never shown.
+export async function steamMetacritic(title: string, doFetch: typeof fetch): Promise<Score | null> {
+  const j = await getJson(doFetch, `https://store.steampowered.com/api/storesearch/?${new URLSearchParams({ term: title, cc: "au", l: "english" })}`, 5000);
+  const want = norm(title);
+  const hit = isObj(j) && Array.isArray(j.items) ? j.items.filter(isObj).find((r) => norm(str(r.name) ?? "") === want) : undefined;
+  const v = Number(hit?.metascore);
+  return v > 0 && v <= 100 ? { name: "Metacritic", value: `${v}/100` } : null;
+}
+
 export async function findScores(pillar: PillarId, title: string, year: number | null, env: Record<string, string | undefined> = process.env, doFetch: typeof fetch = fetch, tmdb: { kind: "movie" | "tv"; id: number } | null = null): Promise<Score[]> {
   try {
     // TMDB kind decides the path: anime and TV series use the shows path, films the movies path.
     const sp = tmdb ? (tmdb.kind === "tv" ? "shows" : "movies") : pillar === "anime" ? "shows" : pillar === "documentaries" ? "movies" : pillar;
     if ((sp === "movies" || sp === "shows") && env.MDBLIST_API_KEY && tmdb) {
       const m = await mdblistScores(env.MDBLIST_API_KEY, sp, tmdb.id, doFetch).catch(() => []);
-      if (m.length) return m;
+      const has = (n: string) => m.some((s) => s.name === n);
+      if (has("Rotten Tomatoes") && has("Metacritic")) return m;
+      // OMDb fills whatever MDBList did not return.
+      const o = env.OMDB_API_KEY ? await omdbScores(env.OMDB_API_KEY, sp, title, year, doFetch) : [];
+      return [...m, ...o.filter((s) => !has(s.name))];
     }
     if ((sp === "movies" || sp === "shows") && env.OMDB_API_KEY) return await omdbScores(env.OMDB_API_KEY, sp, title, year, doFetch);
     if (pillar === "games") {
       const out: Score[] = [];
-      const [igdb, oc] = await Promise.all([
+      const [mc, igdb, oc] = await Promise.all([
+        steamMetacritic(title, doFetch),
         env.IGDB_CLIENT_ID && env.IGDB_CLIENT_SECRET ? createIgdbProvider({ clientId: env.IGDB_CLIENT_ID, clientSecret: env.IGDB_CLIENT_SECRET, fetch: doFetch }).criticScore(title) : null,
         env.OPENCRITIC_RAPIDAPI_KEY ? openCriticScore(env.OPENCRITIC_RAPIDAPI_KEY, title, doFetch) : null,
       ]);
+      if (mc) out.push(mc);
       if (oc) out.push(oc);
       if (igdb) out.push({ name: "IGDB critics", value: `${igdb}/100` });
       return out;
