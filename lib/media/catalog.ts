@@ -30,6 +30,8 @@ const ANIME_PARAMS: Record<SectionName, Record<string, string>> = {
 };
 const GENRE_PATH = { movies: "/genre/movie/list", shows: "/genre/tv/list", anime: "/genre/tv/list", documentaries: "/genre/movie/list" } as const;
 const POSTER = /^\/[\w.-]+\.(jpg|jpeg|png|webp)$/i;
+/** Wide art for full-screen layouts. TMDB lists carry `backdrop_path`; absent or odd values add nothing. */
+const wideArt = (v: unknown) => { const p = str(v); return p && POSTER.test(p) ? { backdrop: `https://image.tmdb.org/t/p/w1280${p}` } : {}; };
 const MIN_VOTES = 100;
 const ASIAN_ORIGIN = new Set(["JP", "KR", "CN", "TW", "HK", "TH", "PH", "VN", "ID", "MY", "SG"]);
 
@@ -83,7 +85,7 @@ export async function tmdbSection(token: string, pillar: "movies" | "shows" | "a
       const rating = num(r.vote_average);
       const meta: ItemMeta = {
         source: "tmdb",
-        poster: path && POSTER.test(path) ? `https://image.tmdb.org/t/p/w342${path}` : null,
+        poster: path && POSTER.test(path) ? `https://image.tmdb.org/t/p/w342${path}` : null, ...wideArt(r.backdrop_path),
         summary: str(r.overview),
         year: yearOf(r.release_date) ?? yearOf(r.first_air_date),
         rating: rating && rating > 0 ? Math.round(rating * 10) / 10 : null,
@@ -119,7 +121,7 @@ export async function tmdbItem(token: string, pillar: "movies" | "shows", tmdbId
   if (Array.isArray(r.genres)) for (const g of r.genres) if (isObj(g)) for (const t of GENRE_TAGS[(str(g.name) ?? "").toLowerCase()] ?? []) tags.add(t);
   const path = str(r.poster_path), rating = num(r.vote_average);
   return { id: `tmdb-${pillar}-${tmdbId}`, pillar, title, tags: [...tags], meta: {
-    source: "tmdb", poster: path && POSTER.test(path) ? `https://image.tmdb.org/t/p/w342${path}` : null, summary: str(r.overview),
+    source: "tmdb", poster: path && POSTER.test(path) ? `https://image.tmdb.org/t/p/w342${path}` : null, ...wideArt(r.backdrop_path), summary: str(r.overview),
     year: yearOf(r.release_date) ?? yearOf(r.first_air_date), rating: rating && rating > 0 ? Math.round(rating * 10) / 10 : null, lang: str(r.original_language) ?? undefined } };
 }
 
@@ -152,7 +154,7 @@ export async function docSubjectSection(token: string, subject: DocSubject): Pro
     if (!englishOriginal("documentaries", r.original_language)) continue;
     const path = str(r.poster_path), rating = num(r.vote_average);
     const meta: ItemMeta = {
-      source: "tmdb", poster: path && POSTER.test(path) ? `https://image.tmdb.org/t/p/w342${path}` : null, summary: str(r.overview),
+      source: "tmdb", poster: path && POSTER.test(path) ? `https://image.tmdb.org/t/p/w342${path}` : null, ...wideArt(r.backdrop_path), summary: str(r.overview),
       year: yearOf(r.release_date) ?? yearOf(r.first_air_date), rating: rating && rating > 0 ? Math.round(rating * 10) / 10 : null,
       lang: str(r.original_language) ?? undefined,
     };

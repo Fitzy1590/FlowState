@@ -15,7 +15,7 @@ export default function ShelvesPanel({ pillar }: { pillar: PillarId }) {
     return () => window.removeEventListener(SHELF_EVENT, sync);
   }, [pillar]);
   return (
-    <section aria-label="Shelves" className="mb-8 grid gap-3 sm:grid-cols-3">
+    <section aria-label="Shelves" className="fs-shelves mb-8 grid gap-3 sm:grid-cols-3">
       {shelfLabels(pillar).map((l) => {
         const here = items.filter((i) => shelves[i.id] === l);
         return (

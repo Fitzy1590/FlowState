@@ -25,8 +25,8 @@ export default function HomeGate() {
   if (taste === null) return <OnboardingWizard onDone={load} />;
 
   return (
-    <section>
-      <div className="mb-8 max-w-2xl">
+    <section className="fs-home">
+      <div className="fs-home-head mb-8 max-w-2xl">
         <p className="mb-2 text-xs font-medium uppercase tracking-widest text-[var(--accent)]">Matched to your taste</p>
         <h1 className="mb-3 text-4xl font-semibold leading-tight">Your next favourite, across everything.</h1>
         <p className="mb-5 text-[var(--muted)]">Movies, shows, music, games, books, audiobooks and podcasts ranked against what you already love. Swipe to sharpen it, or decide together with someone else.</p>
@@ -41,7 +41,7 @@ export default function HomeGate() {
           const top = mockCatalog.filter((i) => i.pillar === p.id)
             .map((i) => ({ i, s: matchScore(scopeTaste(taste, p.id), i, vocabOf(mockCatalog.filter((x) => x.pillar === p.id))) })).sort((a, b) => b.s - a.s).slice(0, 3);
           return (
-            <div key={p.id} className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4">
+            <div key={p.id} className="fs-home-card rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4">
               <Link href={`/${p.id}`} className="mb-2 flex items-center gap-2 font-medium hover:text-[var(--accent)]"><PillarIcon id={p.id} />{p.label}</Link>
               <div className="mb-3 grid grid-cols-3 gap-2">{top.map(({ i }) => <Poster key={i.id} item={i} />)}</div>
               <ul className="space-y-1 text-sm">

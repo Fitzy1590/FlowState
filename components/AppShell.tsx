@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { pillars } from "@/lib/pillars";
 import ThemeSwitcher from "./ThemeSwitcher";
 import AccountPanel from "./AccountPanel";
@@ -10,9 +11,23 @@ import PillarIcon from "./PillarIcon";
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
+  // House Lights folds the whole sidebar behind one button. Other themes hide the button and ignore `open`.
+  const [open, setOpen] = useState(false);
+  useEffect(() => setOpen(false), [path]);
+  useEffect(() => {
+    if (!open) return;
+    const k = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, [open]);
+  const here = pillars.find((p) => path === `/${p.id}`)?.label ?? (path === "/together" ? "Together" : path === "/profile" ? "Your taste" : "FlowState");
   return (
-    <div className="fs-shell min-h-screen md:grid md:grid-cols-[240px_1fr]">
-      <aside className="fs-side border-b border-[var(--border)] bg-[var(--surface)] p-4 md:border-b-0 md:border-r">
+    <div data-open={open} className="fs-shell min-h-screen md:grid md:grid-cols-[240px_1fr]">
+      <button type="button" className="fs-menu" aria-expanded={open} aria-controls="fs-side" aria-label={open ? "Close menu" : `${here}, open menu`} onClick={() => setOpen(!open)}>
+        {open ? "Close" : here}
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={open ? "M6 6l12 12M18 6 6 18" : "m6 9 6 6 6-6"} /></svg>
+      </button>
+      <aside id="fs-side" className="fs-side border-b border-[var(--border)] bg-[var(--surface)] p-4 md:border-b-0 md:border-r">
         <Link href="/" aria-label="FlowState home" className="fs-logo mb-5 block min-h-11"><Logo /></Link>
         <nav aria-label="Pillars" className="fs-nav flex gap-2 overflow-x-auto md:flex-col">
           {pillars.map((p) => {
@@ -21,6 +36,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               <Link
                 key={p.id}
                 href={`/${p.id}`}
+                onClick={() => setOpen(false)}
                 aria-current={active ? "page" : undefined}
                 className={`flex min-h-11 items-center whitespace-nowrap rounded-[var(--radius)] px-3 ${active ? "bg-[var(--accent)] text-[var(--bg)]" : "text-[var(--text)] hover:bg-[var(--bg)]"}`}
               >

@@ -16,11 +16,11 @@ function SectionRow({ pillar, s, items, isLive }: { pillar: PillarId; s: Section
   return (
         <section className="mb-8" aria-labelledby={`${pillar}-${s}`}>
           <h2 id={`${pillar}-${s}`} className="fs-row-title mb-2 text-lg font-medium">{s}{!isLive && <span className="ml-2 text-xs font-normal text-[var(--muted)]">sample</span>}</h2>
-          <ul className="fs-row flex gap-4 overflow-x-auto pb-3">
+          <ul className="fs-row fs-strip flex gap-4 overflow-x-auto pb-3">
             {items.map((item) => {
               const q = isLive ? null : mockQuality(item);
               return (
-                <li key={item.id} className="fs-card flex w-44 shrink-0 flex-col gap-2">
+                <li key={item.id} className="fs-card fs-tile flex w-44 shrink-0 flex-col gap-2">
                   <SimilarTrigger item={item} className="group block text-left">
                     <span className="relative block">
                       <Poster item={item} className="transition-transform group-hover:-translate-y-0.5" />
@@ -30,9 +30,9 @@ function SectionRow({ pillar, s, items, isLive }: { pillar: PillarId; s: Section
                     <span className="mt-2 block text-sm font-medium leading-snug group-hover:text-[var(--accent)]">{item.title}</span>
                     {item.meta?.year ? <span className="font-metric block text-xs text-[var(--muted)]">{item.meta.year}</span> : null}
                   </SimilarTrigger>
-                  <ReviewScoreBar item={item} compact />
+                  <div className="fs-tile-extra"><ReviewScoreBar item={item} compact /></div>
                   <div className="flex gap-2"><ReactionButtons item={item} /><div className="min-w-0 flex-1"><ShelfControls item={item} /></div></div>
-            <NuvioButton item={item} />
+                  <div className="fs-tile-extra"><NuvioButton item={item} /></div>
                 </li>
               );
             })}

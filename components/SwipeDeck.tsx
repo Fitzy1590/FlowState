@@ -15,6 +15,8 @@ import Reviews from "./Reviews";
 import Credits from "./Credits";
 import ReviewScoreBar from "./ReviewScoreBar";
 import RtCard from "./RtCard";
+import HouseStage from "./HouseStage";
+import { useHouseLights } from "@/lib/useArtPalette";
 import { useMeta } from "@/lib/media/useMeta";
 import type { PillarId } from "@/lib/pillars";
 
@@ -29,6 +31,8 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
   const [taste, setTaste] = useState<TasteVector | null>(null);
   const [events, setEvents] = useState<SwipeEvent[]>([]);
   const [previewing, setPreviewing] = useState(false);
+  const house = useHouseLights();
+  const [focus, setFocus] = useState<string | null>(null); // House Lights: a title picked from the up-next strip
 
   useEffect(() => {
     const read = () => {
@@ -68,7 +72,11 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
   const seen = useMemo(() => new Set(events.map((e) => e.itemId)), [events]);
   const vocab = useMemo(() => vocabOf([...items, ...knownItems(pillar)]), [items, pillar]);
   const ranked = useMemo(() => (taste ? curate(items, scopeTaste(taste, pillar), seen, isEstablished(eventsFor(events, pillar)), vocab) : []), [items, taste, seen, events, vocab, pillar]);
-  const deck = useMemo(() => ranked.map((r) => r.item), [ranked]);
+  const picks = useMemo(() => {
+    const i = house && focus ? ranked.findIndex((r) => r.item.id === focus) : 0;
+    return i > 0 ? [ranked[i], ...ranked.filter((_, n) => n !== i)] : ranked;
+  }, [ranked, focus, house]);
+  const deck = useMemo(() => picks.map((r) => r.item), [picks]);
   const top = deck[0];
 
   function commit(action: SwipeAction) {
@@ -92,6 +100,7 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
     const nextEvents = events.slice(0, -1);
     setTaste(prev);
     setEvents(nextEvents);
+    setFocus(last.itemId); // House Lights shows the title again
     localStorage.setItem(STORAGE.taste, JSON.stringify(prev));
     localStorage.setItem(SWIPE_STORAGE, JSON.stringify(nextEvents));
     window.dispatchEvent(new Event("fs-taste-changed"));
@@ -114,6 +123,8 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
   if (!taste) return <p className="text-[var(--muted)]">Finish onboarding on the home page to unlock the deck.</p>;
   if (loading) return <p className="text-[var(--muted)]">Loading titles.</p>;
   if (!top) return <p className="text-[var(--muted)]">{busy ? "Loading a fresh series of titles." : "You have been through every title we could find here. New ones will appear as sources update."}</p>;
+
+  if (house) return <HouseStage picks={picks} canUndo={events.length > 0} previewing={previewing} onCommit={commit} onUndo={undo} onFocus={setFocus} onClosePreview={() => setPreviewing(false)} />;
 
   const wide = pillar === "movies" || pillar === "shows";
   const deckEl = (

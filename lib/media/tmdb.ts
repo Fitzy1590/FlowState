@@ -33,12 +33,14 @@ export function pickBest(results: unknown[], title: string): Json | null {
 
 export function toMeta(row: Json, imageBase: string, size: string): MediaMeta {
   const path = str(row.poster_path);
+  const wide = str(row.backdrop_path);
   const date = str(row.release_date) ?? str(row.first_air_date);
   const year = date && /^\d{4}/.test(date) ? Number(date.slice(0, 4)) : null;
   const rating = num(row.vote_average);
   return {
     source: "tmdb",
     poster: path && POSTER_PATH.test(path) ? `${imageBase}${size}${path}` : null,
+    ...(wide && POSTER_PATH.test(wide) ? { backdrop: `${imageBase}w1280${wide}` } : {}),
     summary: str(row.overview),
     year,
     rating: rating && rating > 0 ? Math.round(rating * 10) / 10 : null,
