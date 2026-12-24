@@ -96,3 +96,4 @@ Legend: [ ] not started, [~] scaffolded only, [x] done
 - [x] Visual identity vote: Phase 1 done (audit, 5 concepts, `VOTING_CARD.html`, UI rules). Choice: House Lights.
 - [x] House Lights theme: built, the default, checked live 2026-12-24 on Movies and Games (wide artwork, colours, scores). Title sizing uses measured letter widths so words do not break.
 - [x] Poster loading and stability (deck order held, preload, fade-in). Not checked live.
+- [x] Full screen on phones (installed app and browser tab), on by default. Not checked on a real phone.
