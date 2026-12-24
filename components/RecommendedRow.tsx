@@ -21,7 +21,7 @@ import Poster from "./Poster";
 const box = "mb-8 rounded-[var(--radius)] border border-[var(--accent)] bg-[var(--surface)] p-4";
 
 export default function RecommendedRow({ pillar }: { pillar: PillarId }) {
-  const { pool, loading } = useFeed(pillar);
+  const { pool, loading, busy } = useFeed(pillar);
   const [taste, setTaste] = useState<TasteVector | null>(null);
   const [events, setEvents] = useState<SwipeEvent[]>([]);
   const [ready, setReady] = useState(false);
@@ -38,6 +38,8 @@ export default function RecommendedRow({ pillar }: { pillar: PillarId }) {
     return () => window.removeEventListener(TASTE_EVENT, read);
   }, []);
   const recs = useMemo(() => (taste && !loading ? recommend(pool, scopeTaste(taste, pillar), eventsFor(events, pillar), knownItems(pillar), 20, vocabOf([...pool, ...knownItems(pillar)])) : []), [pool, taste, events, loading, pillar]);
+  // Nothing overlaps the profile: still show unrated titles rather than an empty row.
+  const shown = recs.length || !taste || loading ? recs : pool.slice(0, 12).map((item) => ({ item, score: 0, explore: true, reason: "Something new to try" }));
   const rated = eventsFor(events, pillar).filter((e) => e.action !== "preview").length;
 
   const head = (
@@ -57,12 +59,12 @@ export default function RecommendedRow({ pillar }: { pillar: PillarId }) {
     </section>
   );
   if (loading) return <section className={box} aria-labelledby={`${pillar}-foryou`}>{head}<p className="text-sm text-[var(--muted)]">Finding titles for you.</p></section>;
-  if (recs.length === 0) return <section className={box} aria-labelledby={`${pillar}-foryou`}>{head}<p className="text-sm text-[var(--muted)]">You have rated everything we could find here. Check back soon for more.</p></section>;
+  if (shown.length === 0) return <section className={box} aria-labelledby={`${pillar}-foryou`}>{head}<p className="text-sm text-[var(--muted)]">{busy ? "Finding more titles for you." : "You have rated everything we could find here. Check back soon for more."}</p></section>;
   return (
     <section className={box} aria-labelledby={`${pillar}-foryou`}>
       {head}
       <ul className="flex gap-4 overflow-x-auto pb-3">
-        {recs.map(({ item, score, reason, explore }) => (
+        {shown.map(({ item, score, reason, explore }) => (
           <li key={item.id} className="flex w-44 shrink-0 flex-col gap-2">
             <SimilarTrigger item={item} className="group block text-left">
               <span className="relative block">

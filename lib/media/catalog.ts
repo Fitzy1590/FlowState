@@ -1,7 +1,7 @@
 import type { PillarId } from "../pillars";
 import type { ItemMeta, MockItem } from "../mockCatalog";
 import { getJson, isObj, num, str, yearOf } from "./shared";
-import { hasRtScore } from "./rtGate";
+import { hasRtScore, primeRtScores } from "./rtGate";
 import { englishOriginal } from "./language";
 
 export type SectionName = "Trending" | "Popular" | "Best";
@@ -99,6 +99,7 @@ export async function tmdbSection(token: string, pillar: "movies" | "shows" | "a
     return out.slice(0, 20);
   }));
   const candidates = perSource.flat();
+  await primeRtScores(candidates.map((c) => ({ kind: c.kind, tmdbId: Number(c.item.id.split("-").pop()) })));
   // Rotten Tomatoes gate: released titles with no Tomatometer are hidden. Upcoming titles (no release yet) pass.
   const checks = await Promise.all(candidates.map((c) => {
     if (c.date && c.date > today) return true;

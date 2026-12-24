@@ -96,7 +96,7 @@ Fallback: PR 19 Trakt watchlist route.
 - OPEN: Nuvio mapping for anime is unknown. `nuvioType` returns null for anime, so Add to Nuvio is hidden there. Verify Nuvio's content type for anime before enabling.
 - OPEN: TMDB `/discover/tv` params (`with_genres=16`, `with_origin_country=JP`, `vote_count.gte`, `popularity.gte`) are UNVERIFIED live.
 - RT gate verdicts are stored in Postgres (`rt_cache`: scored 30 days, unscored 7 days), so cold starts do not re-spend the MDBList quota (free tier 1000 a day). A failed or over-quota check hides the title but is not stored. OPEN: MDBList batch endpoint is unverified.
-- Feed: an empty or failed page never ends a section by itself. A section pauses after 8 empty pages or 5 failures and retries after 10 minutes; page cap 100.
+- Feed: an empty or failed page never ends a section by itself. A section pauses after 8 empty pages or 5 failures and retries after 10 minutes; page cap 500. Each section remembers the first page with unrated titles (localStorage `fs-cursor:*`, 3 days), fetches 4 pages at once while it has none, and times a request out after 25s.
 
 ## Rule: English-only (hard, from Luke 2026-12-21)
 Non-English titles are removed from every section: movies, TV, music, books, audiobooks, games.
