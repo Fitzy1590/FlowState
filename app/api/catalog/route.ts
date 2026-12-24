@@ -20,7 +20,7 @@ export async function GET(req: Request) {
   const sp = new URL(req.url).searchParams;
   const pillar = sp.get("pillar") ?? "";
   const section = sp.get("section") as SectionName;
-  const page = Math.max(1, Math.min(100, Math.floor(Number(sp.get("page") ?? "1")) || 1));
+  const page = Math.max(1, Math.min(500, Math.floor(Number(sp.get("page") ?? "1")) || 1));
   const subject = sp.get("subject") ?? "";
   const isSubject = pillar === "documentaries" && (DOC_SUBJECTS as readonly string[]).includes(subject);
   if (!["movies", "shows", "anime", "documentaries", "games", "music", "books", "audiobooks", "podcasts"].includes(pillar) || (!isSubject && !SECTIONS.includes(section))) return NextResponse.json({ error: "bad request" }, { status: 400 });

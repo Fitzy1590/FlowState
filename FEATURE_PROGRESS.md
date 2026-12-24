@@ -92,5 +92,6 @@ Legend: [ ] not started, [~] scaffolded only, [x] done
 - Podcast preview (latest episode, 60s) and Open in Pocket Casts link (draft PR). Account linking awaits Luke's choice. Untested live.
 - Top match block shows on the first visit to a section per page load, then hides; its title is left out of the deck, Recommended and every row. UNVERIFIED live.
 - Audit pass (draft PR): sync data-loss fixes, cross-origin write guard, undo after reload, keyboard shortcut guard, failed lookups retried, dependency advisory cleared, governance rules updated. Not verified live.
+- Stuck "Loading a fresh series" fix: resume from the first unrated page, 4 pages at once when empty, request timeout, one RT-cache query per page, Recommended no longer says "rated everything" while loading. UNVERIFIED live.
 - [x] Visual identity vote: Phase 1 done (audit, 5 concepts, `VOTING_CARD.html`, UI rules). Choice: House Lights.
 - [x] House Lights theme: built, the default, checked live 2026-12-24 on Movies and Games (wide artwork, colours, scores). Title sizing uses measured letter widths so words do not break.

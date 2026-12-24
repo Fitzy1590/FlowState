@@ -31,6 +31,17 @@ export async function hasRtScore(kind: "movies" | "shows", tmdbId: number): Prom
   return ok;
 }
 
+/** Loads saved verdicts for a whole page in one query. One query per title queued behind the small pool and timed out. */
+export async function primeRtScores(keys: { kind: "movies" | "shows"; tmdbId: number }[]): Promise<void> {
+  if (!process.env.MDBLIST_API_KEY || !dbConfigured()) return;
+  const want = keys.map((k) => `${k.kind}:${k.tmdbId}`).filter((k) => !((cache.get(k)?.exp ?? 0) > Date.now()));
+  if (!want.length) return;
+  try {
+    const r = await (await db()).query("SELECT key, ok, exp FROM rt_cache WHERE key = ANY($1) AND exp > now()", [want]);
+    for (const row of r.rows) cache.set(row.key, { ok: row.ok, exp: new Date(row.exp).getTime() });
+  } catch {}
+}
+
 /** Database errors never block the gate: it falls back to memory and MDBList. */
 async function readSaved(k: string): Promise<{ exp: number; ok: boolean } | null> {
   if (!dbConfigured()) return null;
