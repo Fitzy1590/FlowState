@@ -18,7 +18,7 @@ import ReactionButtons from "./ReactionButtons";
 import ReviewScoreBar from "./ReviewScoreBar";
 import Poster from "./Poster";
 
-const box = "mb-8 rounded-[var(--radius)] border border-[var(--accent)] bg-[var(--surface)] p-4";
+const box = "fs-rec mb-8 rounded-[var(--radius)] border border-[var(--accent)] bg-[var(--surface)] p-4";
 
 export default function RecommendedRow({ pillar }: { pillar: PillarId }) {
   const { pool, loading, busy } = useFeed(pillar);
@@ -63,9 +63,9 @@ export default function RecommendedRow({ pillar }: { pillar: PillarId }) {
   return (
     <section className={box} aria-labelledby={`${pillar}-foryou`}>
       {head}
-      <ul className="flex gap-4 overflow-x-auto pb-3">
+      <ul className="fs-strip flex gap-4 overflow-x-auto pb-3">
         {shown.map(({ item, score, reason, explore }) => (
-          <li key={item.id} className="flex w-44 shrink-0 flex-col gap-2">
+          <li key={item.id} className="fs-tile flex w-44 shrink-0 flex-col gap-2">
             <SimilarTrigger item={item} className="group block text-left">
               <span className="relative block">
                 <Poster item={item} className="transition-transform group-hover:-translate-y-0.5" />
@@ -74,9 +74,9 @@ export default function RecommendedRow({ pillar }: { pillar: PillarId }) {
               <span className="mt-2 block text-sm font-medium leading-snug group-hover:text-[var(--accent)]">{item.title}</span>
               <span className="block text-xs text-[var(--muted)]">{reason}</span>
             </SimilarTrigger>
-            <ReviewScoreBar item={item} compact />
+            <div className="fs-tile-extra"><ReviewScoreBar item={item} compact /></div>
             <div className="flex gap-2"><ReactionButtons item={item} /><div className="min-w-0 flex-1"><ShelfControls item={item} /></div></div>
-            <NuvioButton item={item} />
+            <div className="fs-tile-extra"><NuvioButton item={item} /></div>
           </li>
         ))}
       </ul>

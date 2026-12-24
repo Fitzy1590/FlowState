@@ -6,6 +6,7 @@ import { similarIn } from "@/lib/recommendations/crossMediaEngine";
 import type { MockItem } from "@/lib/mockCatalog";
 import ReviewScoreBar from "./ReviewScoreBar";
 import { useMeta } from "@/lib/media/useMeta";
+import { paletteVars, useArtPalette, useHouseLights } from "@/lib/useArtPalette";
 import Poster from "./Poster";
 import Credits from "./Credits";
 import ReactionButtons from "./ReactionButtons";
@@ -20,13 +21,15 @@ export default function SimilarMediaDrawer({ item, onClose }: { item: MockItem; 
   }, [onClose]);
   const results = similarIn(item, tab, 5, knownItems(tab));
   const meta = useMeta(item.pillar, item.title, true, item.meta as never);
+  const pal = useArtPalette(meta ? meta.poster : undefined, useHouseLights());
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/50" onClick={onClose}>
       <aside
         role="dialog"
         aria-modal="true"
         aria-label={`Similar to ${item.title}`}
-        className="h-full w-full max-w-md overflow-y-auto border-l border-[var(--border)] bg-[var(--bg)] p-4"
+        style={pal ? paletteVars(pal) : undefined}
+        className="fs-drawer h-full w-full max-w-md overflow-y-auto border-l border-[var(--border)] bg-[var(--bg)] p-4 text-[var(--text)]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-3 flex items-start justify-between gap-2">

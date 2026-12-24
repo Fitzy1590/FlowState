@@ -15,10 +15,10 @@ export default async function PillarPage({ params }: { params: Promise<{ pillar:
   const p = pillars.find((x) => x.id === pillar);
   if (!p) notFound();
   return (
-    <section>
-      <h1 className="mb-6 text-2xl font-semibold">{p.label}</h1>
+    <section className="fs-page">
+      <h1 className="fs-page-title mb-6 text-2xl font-semibold">{p.label}</h1>
       <PillarHero key={p.id} pillar={p.id} />
-      <div className="mb-8"><SwipeDeck pillar={p.id} /></div>
+      <div className="fs-deck mb-8"><SwipeDeck pillar={p.id} /></div>
       <RecommendedRow pillar={p.id} />
       <ShelvesPanel pillar={p.id} />
       <MediaSectionGrid pillar={p.id} />

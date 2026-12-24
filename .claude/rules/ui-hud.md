@@ -7,9 +7,13 @@ paths:
 ---
 
 # UI / HUD rules
+- The visual identity vote is closed: House Lights, as an option beside the other themes (SPEC.md section 9a). Its layout lives in `app/house-lights.css` and `components/HouseStage.tsx`.
 - Design pipeline order: `design-taste-frontend` (taste) -> `unslop:unslop` -> `impeccable:impeccable`. Run all three before finishing any UI change.
-- 14 themes, switched via CSS variables on `<html data-theme>`: Art Deco, Space Age, Solarpunk, Her OS1, Isotype, Bento Grid, Dark Industrial, Tokyo Midnight Cyber, plus 6 more to be named in SPEC.md section 9 (open item).
-- Default palette: Deep Slate #0F172A, Cyber Teal #00F2FE, Emerald #10B981, Amber #F59E0B.
+- Refinement order: spacing, color, icons, copy, type, layout, details, visuals, motion.
+- Themes live in `lib/themes.ts` as CSS variables on `<html data-theme>`. Current set: the 7 in SPEC.md section 9. A concept must differ in layout and interaction, not only colour.
+- Each concept has one display face, one body face (Inter, Roboto or Noto Sans) and one metric face (JetBrains Mono or Space Mono), self-hosted through `@fontsource`.
 - Banned: plain gray boxes, purple-to-pink gradients, neon blob shadows, emoji as UI icons or button labels (use SVG icons).
-- 44px min touch targets, 8px grid. Inter/Outfit for UI, JetBrains Mono for metrics.
-- Respect `prefers-reduced-motion`.
+- 44px min touch targets. Spacing steps 4, 8, 16, 24, 32.
+- Tab and screen switches are instant (no transition). Motion is allowed only where it follows the finger, such as the swipe deck.
+- Posters lead, text follows. On phones a title must be visible without scrolling past menus or settings.
+- Respect `prefers-reduced-motion`. Text contrast at least 4.5:1 (`npm run audit:contrast`).

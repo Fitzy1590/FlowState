@@ -1,4 +1,5 @@
 import "./globals.css";
+import "./house-lights.css";
 // Self-hosted typefaces (bundled by Next from node_modules; no third-party font request, no system-font reliance).
 import "@fontsource-variable/fraunces";
 import "@fontsource-variable/instrument-sans";
@@ -14,6 +15,9 @@ import "@fontsource-variable/cormorant-garamond";
 import "@fontsource-variable/jost";
 import "@fontsource-variable/bricolage-grotesque";
 import "@fontsource-variable/figtree";
+import "@fontsource-variable/syne";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/jetbrains-mono";
 import AppShell from "@/components/AppShell";
 import { DEFAULT_THEME, themeCss, themeIds } from "@/lib/themes";
 

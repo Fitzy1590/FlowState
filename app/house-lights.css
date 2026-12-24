@@ -1,0 +1,170 @@
+/* House Lights: full-screen artwork, colours set from it at runtime (components/HouseStage.tsx). Scoped to its theme. */
+.fs-menu { display: none; }
+
+[data-theme="house-lights"] { --gut: 1rem; --strip: 7rem; color-scheme: dark; scrollbar-color: var(--border) var(--bg); }
+[data-theme="house-lights"] .fs-shell { display: block; }
+[data-theme="house-lights"] .fs-main > main { padding: 0; }
+[data-theme="house-lights"] .fs-main > footer { margin: 4rem 0 0; padding: 2rem var(--gut); border: 0; }
+[data-theme="house-lights"] .fs-main > main > :not(.fs-page) { padding: 6rem var(--gut) 0; }
+[data-theme="house-lights"] .fs-page > * { padding-inline: var(--gut); }
+[data-theme="house-lights"] .fs-page > .fs-deck { padding: 0; margin-bottom: 3rem; }
+[data-theme="house-lights"] .fs-deck > p { padding: 6rem var(--gut) 2rem; font-size: 1.125rem; }
+/* The menu button already names the section. */
+[data-theme="house-lights"] .fs-page-title { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+
+[data-theme="house-lights"] :is(h1, h2, h3) { font-weight: 800; }
+
+/* Menu: one word, then everything. */
+[data-theme="house-lights"] .fs-menu {
+  position: fixed; z-index: 46; left: var(--gut); top: max(.75rem, env(safe-area-inset-top));
+  display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: 0 .875rem 0 1.125rem; border-radius: 1.375rem;
+  background: var(--bg); color: var(--text); font: 800 1.125rem/1 var(--display); letter-spacing: -.01em;
+}
+[data-theme="house-lights"] .fs-side { display: none; }
+[data-theme="house-lights"] [data-open="true"] .fs-side {
+  position: fixed; inset: 0; z-index: 45; display: block; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--bg); border: 0; padding: 5rem var(--gut) 3rem;
+}
+html[data-theme="house-lights"]:has([data-open="true"]), html[data-theme="house-lights"]:has(.hl-sheet) { overflow: hidden; }
+[data-theme="house-lights"] .fs-logo { margin-bottom: 1.5rem; }
+[data-theme="house-lights"] .fs-nav { flex-direction: column; gap: 0; overflow: visible; }
+[data-theme="house-lights"] .fs-nav a { min-height: 3rem; padding: 0; background: none; color: var(--muted); font: 800 1.75rem/1.1 var(--display); letter-spacing: -.03em; font-size: min(1.75rem, 6.4vw); }
+[data-theme="house-lights"] .fs-nav a:hover, [data-theme="house-lights"] .fs-nav a[aria-current="page"] { background: none; color: var(--text); }
+[data-theme="house-lights"] .fs-nav a[aria-current="page"] svg { color: var(--accent); }
+[data-theme="house-lights"] .fs-nav a svg { width: 1.5rem; height: 1.5rem; }
+[data-theme="house-lights"] .fs-theme, [data-theme="house-lights"] .fs-account, [data-theme="house-lights"] .fs-nuvio { max-width: 22rem; }
+
+/* Stage */
+.hl-stage { position: relative; display: grid; align-items: end; height: 100svh; min-height: 36rem; overflow: hidden; background: var(--bg); }
+.hl-media { position: absolute; inset: 0; z-index: 0; }
+.hl-art { position: absolute; inset: 0; touch-action: pan-y; user-select: none; cursor: grab; background: var(--bg); }
+.hl-art:active { cursor: grabbing; }
+.hl-art picture { display: block; height: 100%; }
+.hl-art img { display: block; width: 100%; aspect-ratio: 2 / 3; max-height: calc(100% - 9rem); object-fit: cover; object-position: top; pointer-events: none; }
+.hl-art [data-shape="square"] img { aspect-ratio: 1; margin-top: 4.25rem; }
+.hl-noart { display: grid; place-items: center; height: 62%; color: var(--border); }
+.hl-noart svg { width: 8rem; height: 8rem; stroke-width: 1; }
+.hl-scrim { position: absolute; inset: auto 0 0; height: 30rem; pointer-events: none; background: linear-gradient(to top, var(--bg) 13rem, color-mix(in srgb, var(--bg) 86%, transparent) 17rem, color-mix(in srgb, var(--bg) 45%, transparent) 23rem, transparent); }
+.hl-stamp { position: absolute; top: 30%; padding: .5rem 1.25rem; border-radius: 1.5rem; background: var(--bg); color: var(--text); font: 800 1.75rem/1.2 var(--display); }
+.hl-stamp[data-side="like"] { left: 1.5rem; background: var(--accent); color: var(--bg); }
+.hl-stamp[data-side="pass"] { right: 1.5rem; }
+
+.hl-info { z-index: 1; min-width: 0; padding: 0 var(--gut) max(1rem, env(safe-area-inset-bottom)); pointer-events: none; }
+.hl-info button, .hl-info a { pointer-events: auto; }
+.hl-info h2 {
+  margin: 0 0 .75rem -.03em; line-height: .92; text-wrap: balance; overflow-wrap: break-word;
+  font-size: min(calc(4.5rem * var(--fit)), calc((100vw - 2rem) / (var(--word) * .98)));
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; padding-bottom: .08em;
+}
+.hl-sum { display: none; }
+.hl-facts { display: flex; justify-content: space-between; gap: 1rem; font-size: .9375rem; }
+.hl-scores { min-height: 1.75rem; margin: .25rem 0 .75rem; }
+.hl-scores ul { gap: 0 1rem; }
+.hl-scores li > span { padding: 0; border: 0; font-size: .8125rem; }
+.hl-btns { display: grid; grid-template-columns: 3.5rem 1fr 3.5rem; gap: .5rem; }
+.hl-btns button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; height: 3.5rem; border-radius: 1.75rem; background: var(--surface); color: var(--text); font-weight: 600; }
+.hl-btns button:hover { background: var(--border); }
+.hl-btns .hl-main { background: var(--accent); color: var(--bg); }
+.hl-btns .hl-main:hover { background: var(--accent2); }
+.hl-btns .hl-round span { display: none; }
+.hl-btns .hl-undo { position: absolute; top: max(.75rem, env(safe-area-inset-top)); right: var(--gut); width: 2.75rem; height: 2.75rem; background: var(--bg); }
+.hl-btns .hl-undo:hover { background: var(--surface); }
+.hl-btns .hl-undo:disabled { display: none; }
+.hl-nuvio { margin-top: .25rem; }
+.hl-nuvio button { border: 0; color: var(--text); font-size: .875rem; }
+.hl-strip { display: none; }
+
+/* Title page */
+.hl-sheet { position: fixed; inset: 0; z-index: 47; overflow-y: auto; overscroll-behavior: contain; padding: 4.25rem 0 3rem; background: var(--bg); color: var(--text); }
+.hl-back { position: fixed; z-index: 1; top: max(.75rem, env(safe-area-inset-top)); left: var(--gut); display: inline-flex; align-items: center; gap: .375rem; min-height: 2.75rem; padding: 0 1.125rem 0 .75rem; border-radius: 1.375rem; background: var(--surface); font-weight: 600; font-size: .9375rem; }
+[data-theme="house-lights"] .fs-preview { margin-top: 0; border: 0; border-radius: 0; background: none; }
+[data-theme="house-lights"] .fs-preview h3 { font-size: clamp(2.25rem, 10vw, 4rem); line-height: .95; margin-bottom: 1rem; text-wrap: balance; overflow-wrap: break-word; }
+/* Artwork fills the trailer's place until there is a trailer. */
+.hl-cover { aspect-ratio: 16 / 9; max-width: 56rem; margin: 0 auto; overflow: hidden; }
+.hl-cover img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
+.hl-cover picture { display: block; height: 100%; }
+.hl-cover [data-shape="square"] img { object-fit: contain; }
+.hl-sheet:has(.fs-preview > :nth-child(2)) .hl-cover { display: none; }
+.hl-sheet .fs-preview button[aria-expanded] { width: auto; padding-inline: 1.25rem; border: 0; background: var(--surface); color: var(--text); }
+/* The fixed back button replaces the panel's own Close. */
+.hl-sheet .fs-preview > div > button:last-child { display: none; }
+.hl-similar { margin: 1.5rem auto 0; max-width: 56rem; padding: 0 1rem; }
+.hl-similar h3 { font-size: 1.5rem; margin-bottom: 1rem; }
+.hl-similar ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: 1.25rem .25rem; }
+.hl-similar span, .hl-similar small { display: block; font-size: .875rem; line-height: 1.3; }
+.hl-similar button > span { margin-top: .5rem; font-weight: 500; }
+.hl-similar small { font-size: .8125rem; color: var(--muted); }
+
+/* Rows: posters edge to edge, no boxes. Scores and Nuvio stay one tap away in the drawer. */
+[data-theme="house-lights"] .aspect-\[2\/3\] { border: 0; border-radius: 0; background: var(--surface); }
+[data-theme="house-lights"] .fs-strip { gap: .25rem; margin-inline: calc(var(--gut) * -1); padding-inline: var(--gut); scroll-padding-inline: var(--gut); }
+[data-theme="house-lights"] .fs-tile-extra { display: none; }
+[data-theme="house-lights"] .fs-tile > div { flex-wrap: wrap; gap: .25rem; }
+[data-theme="house-lights"] .fs-tile > div > div:last-child { flex-basis: 100%; }
+[data-theme="house-lights"] .fs-tile > div button, [data-theme="house-lights"] .fs-tile > div select { border-color: transparent; }
+[data-theme="house-lights"] .fs-rec { border: 0; border-radius: 0; background: none; padding-block: 0; }
+[data-theme="house-lights"] .fs-rec h2, [data-theme="house-lights"] .fs-row-title { font-size: clamp(1.75rem, 4vw, 2.5rem); line-height: 1.1; margin-bottom: .75rem; }
+[data-theme="house-lights"] .fs-page > :not(.fs-deck) section { margin-bottom: 3rem; }
+[data-theme="house-lights"] .fs-shelves > div { border: 0; background: none; padding: 0; }
+[data-theme="house-lights"] .fs-shelves h2 { font-size: 1.25rem; }
+[data-theme="house-lights"] .fs-drawer { border: 0; max-width: 32rem; padding: 1.25rem; }
+[data-theme="house-lights"] .fs-drawer h2 { font-size: 1.75rem; line-height: 1.05; }
+[data-theme="house-lights"] .fs-drawer h2 + button { padding-inline: 1rem; }
+
+/* Home */
+[data-theme="house-lights"] .fs-home-head { max-width: 60rem; margin-bottom: 4rem; }
+[data-theme="house-lights"] .fs-home-head > p:first-child { display: none; }
+[data-theme="house-lights"] .fs-home h1 { font-size: clamp(2.5rem, 9vw, 6rem); line-height: .92; margin-bottom: 1.5rem; text-wrap: balance; }
+[data-theme="house-lights"] .fs-home h2 { line-height: 1.1; }
+[data-theme="house-lights"] .fs-home h2 { color: var(--text); font-size: 1.5rem; text-transform: none; letter-spacing: -.03em; }
+[data-theme="house-lights"] .fs-home-card { border: 0; border-radius: 0; background: none; padding: 0 0 1.5rem; }
+[data-theme="house-lights"] .fs-home-card .grid { gap: .25rem; }
+
+@media (min-width: 1024px) {
+  [data-theme="house-lights"] { --gut: 3rem; }
+  [data-theme="house-lights"] .fs-menu { top: 1.25rem; left: calc(var(--gut) - 1.125rem); font-size: 1.375rem; }
+  [data-theme="house-lights"] [data-open="true"] .fs-side { display: grid; grid-template-columns: 1fr 22rem; grid-template-rows: auto auto auto 1fr; column-gap: 4rem; align-content: start; padding-top: 6rem; }
+  [data-theme="house-lights"] .fs-side > * { grid-column: 2; }
+  [data-theme="house-lights"] .fs-side > .fs-nav { grid-column: 1; grid-row: 1 / span 5; }
+  [data-theme="house-lights"] .fs-nav a { min-height: 3.75rem; font-size: 2.75rem; }
+  [data-theme="house-lights"] .fs-logo { margin: 0; }
+
+  .hl-stage { grid-template-columns: minmax(0, 1fr) var(--strip); min-height: 40rem; }
+  .hl-media { right: var(--strip); }
+  /* Wide art fills the stage. Covers without it stand whole at the right on the title's own colour. */
+  .hl-art img { width: auto; height: 100%; max-height: none; margin-left: auto; }
+  .hl-art [data-wide] img { width: 100%; aspect-ratio: auto; object-position: center 25%; }
+  .hl-art picture:not([data-wide]) img { max-width: 45%; aspect-ratio: auto; }
+  .hl-art [data-shape="square"]:not([data-wide]) img { width: min(40%, 40rem, 72svh); height: auto; aspect-ratio: 1; margin: 0 4rem 0 auto; position: relative; top: 14%; }
+  .hl-noart { height: 100%; justify-items: end; padding-right: 6rem; }
+  .hl-noart svg { width: 16rem; height: 16rem; }
+  .hl-scrim { inset: 0; height: auto; background: linear-gradient(to right, var(--bg) 18%, color-mix(in srgb, var(--bg) 82%, transparent) 38%, color-mix(in srgb, var(--bg) 40%, transparent) 56%, transparent 72%); }
+  /* A cover that stands whole needs no scrim, and the title keeps to its own half. */
+  .hl-stage:has(.hl-art picture:not([data-wide])) .hl-scrim { display: none; }
+  .hl-stage:has(.hl-art picture:not([data-wide])) .hl-info { max-width: 55%; padding-right: 1rem; }
+  .hl-stage:has(.hl-art picture:not([data-wide])) .hl-info h2 { font-size: min(calc(8.5rem * var(--fit)), calc((55vw - 9rem) / (var(--word) * .98)), 17svh); }
+  .hl-stamp { left: auto; right: 3rem; top: 3rem; }
+  .hl-stamp[data-side="like"] { left: auto; right: 3rem; }
+  .hl-info { max-width: 56rem; padding-bottom: 3rem; }
+  .hl-info h2 { font-size: min(calc(8.5rem * var(--fit)), calc(48rem / (var(--word) * .98)), 17svh); line-height: .88; margin-bottom: 1.5rem; -webkit-line-clamp: 3; }
+  .hl-sum { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; max-width: 34rem; margin-bottom: 1rem; font-size: 1.125rem; line-height: 1.5; }
+  .hl-facts { justify-content: flex-start; gap: 1.5rem; }
+  .hl-scores { margin-bottom: 1.25rem; }
+  .hl-btns { display: flex; gap: .75rem; }
+  .hl-btns button { padding: 0 1.625rem; }
+  .hl-btns .hl-main { order: -1; }
+  .hl-btns .hl-round span { display: inline; }
+  .hl-btns .hl-undo { position: static; width: 3.5rem; height: 3.5rem; padding: 0; background: var(--surface); }
+  .hl-nuvio { width: 11rem; margin-left: -1rem; }
+  .hl-strip { z-index: 1; display: grid; grid-template-rows: repeat(5, minmax(0, 1fr)); gap: .25rem; height: 100%; background: var(--bg); }
+  .hl-strip li { min-height: 0; }
+  .hl-strip button { display: block; width: 100%; height: 100%; }
+  .hl-strip button > div { aspect-ratio: auto; height: 100%; }
+  .hl-strip button:hover img { opacity: .8; }
+  .hl-strip button:focus-visible { outline-offset: -4px; }
+  .hl-sheet { padding-top: 5rem; }
+  .hl-cover { max-width: 54rem; }
+  .hl-cover:has(picture:not([data-wide])) { aspect-ratio: auto; height: 26rem; }
+  .hl-cover picture:not([data-wide]) img { object-fit: contain; object-position: left; }
+  .hl-back { top: 1.25rem; left: 2rem; }
+}
