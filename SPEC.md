@@ -151,3 +151,7 @@ Taste is kept per section ("pillar:tag" keys). A section scores titles on its ow
 - An unchanged browser snapshot is not re-uploaded on tab hide. Synced values may be up to 1,000,000 characters.
 - OPEN: sync is last-writer-wins for the whole state, so edits made on two devices at once are not merged.
 - OPEN: CSP still allows inline script.
+
+## Full screen on phones (2026-12-24)
+- Installed from Chrome: `app/manifest.ts` uses `display: fullscreen` (standalone fallback).
+- Browser tab on touch devices: full screen on the first tap, once per page load (browsers require a tap). On by default; off switch on Your taste (`fs-fullscreen` in localStorage, per device).
