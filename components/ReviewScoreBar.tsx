@@ -22,7 +22,9 @@ export default function ReviewScoreBar({ item, compact = false }: { item: Pick<M
   const base = item.meta?.rating && item.meta.source !== "none" && item.meta.source !== "itunes" && item.meta.source !== "spotify"
     ? { name: SOURCE_LABEL[item.meta.source] ?? item.meta.source, value: `${item.meta.rating.toFixed(1)}/10` }
     : null;
-  const numeric = [...scores, ...(base ? [base] : [])];
+  // Rotten Tomatoes then Metacritic lead; vote counts are not scores (RtCard shows them).
+  const rank = (n: string) => (n === "Rotten Tomatoes" ? 0 : n === "Metacritic" ? 1 : 2);
+  const numeric = [...scores.filter((s) => s.name !== "Critic reviews" && s.name !== "Audience ratings"), ...(base ? [base] : [])].sort((a, b) => rank(a.name) - rank(b.name));
   const withNumbers = new Set(numeric.map((s) => s.name));
   const outs = compact ? [] : links.filter((s) => !withNumbers.has(s.name));
   if (numeric.length === 0 && outs.length === 0) return <ul ref={ref} />;

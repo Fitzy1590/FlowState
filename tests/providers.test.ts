@@ -92,7 +92,7 @@ test("scores: MDBList maps Tomatometer, Popcornmeter and IMDb; falls back to OMD
   const mdb = async (u: string | URL | Request) => (String(u).includes("api.mdblist.com") ? j({ ratings: [
     { source: "imdb", value: 9.3, votes: 1 }, { source: "tomatoes", value: 89, votes: 147 }, { source: "popcorn", value: 98, votes: 250000 }, { source: "metacritic", value: 82, votes: 22 }] }) : j({}));
   assert.deepEqual(await findScores("movies", "Shawshank", 1994, { MDBLIST_API_KEY: "k" }, mdb as typeof fetch, { kind: "movie", id: 278 }), [
-    { name: "IMDb", value: "9.3/10" }, { name: "Rotten Tomatoes", value: "89%" }, { name: "Critic reviews", value: "147" }, { name: "Popcornmeter", value: "98%" }, { name: "Audience ratings", value: "250000" }]);
+    { name: "IMDb", value: "9.3/10" }, { name: "Rotten Tomatoes", value: "89%" }, { name: "Critic reviews", value: "147" }, { name: "Popcornmeter", value: "98%" }, { name: "Audience ratings", value: "250000" }, { name: "Metacritic", value: "82/100" }]);
   const omdb = async (u: string | URL | Request) => (String(u).includes("omdbapi") ? j({ Response: "True", Ratings: [{ Source: "Rotten Tomatoes", Value: "93%" }] }) : j({ ratings: [] }));
   assert.deepEqual(await findScores("movies", "Heat", 1995, { MDBLIST_API_KEY: "k", OMDB_API_KEY: "o" }, omdb as typeof fetch, { kind: "movie", id: 949 }), [{ name: "Rotten Tomatoes", value: "93%" }]);
 });
@@ -127,4 +127,13 @@ test("mdblist: a failed request throws, so the RT gate never caches it as unscor
   const down = (async (u: string | URL | Request) => (String(u).includes("api.mdblist.com") ? new Response("over quota", { status: 429 }) : new Response(JSON.stringify({ Response: "True", Ratings: [{ Source: "Rotten Tomatoes", Value: "93%" }] })))) as typeof fetch;
   await assert.rejects(mdblistScores("k", "movies", 1, down));
   assert.deepEqual(await findScores("movies", "Heat", 1995, { MDBLIST_API_KEY: "k", OMDB_API_KEY: "o" }, down, { kind: "movie", id: 949 }), [{ name: "Rotten Tomatoes", value: "93%" }]);
+});
+
+test("scores: MDBList Metacritic is kept; games take Metacritic from Steam by exact title only", async () => {
+  const j = (o: unknown) => new Response(JSON.stringify(o));
+  const mdb = (async () => j({ ratings: [{ source: "tomatoes", value: 89 }, { source: "metacritic", value: 82 }] })) as typeof fetch;
+  assert.deepEqual(await mdblistScores("k", "movies", 278, mdb), [{ name: "Rotten Tomatoes", value: "89%" }, { name: "Metacritic", value: "82/100" }]);
+  const steam = (async () => j({ items: [{ name: "Hades II", metascore: "94" }, { name: "Hades", metascore: "93" }] })) as typeof fetch;
+  assert.deepEqual(await findScores("games", "Hades", 2020, {}, steam), [{ name: "Metacritic", value: "93/100" }]);
+  assert.deepEqual(await findScores("games", "Had", 2020, {}, steam), []);
 });

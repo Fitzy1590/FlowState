@@ -36,7 +36,7 @@ Movies and shows: TMDB trending (week), popular and top-rated lists via `/api/ca
 Taste vector per user; item vector from genre/theme/mood tags; match = round(100 * clamp(cosine, 0, 1)) initially. Cross-media matrix (6x6) via shared tag taxonomy. Drawer with 6 tabs on any title. Carousels per section: Trending, Popular, Best.
 
 ## 7. Review badges
-Movies/TV: Rotten Tomatoes, IMDb, Letterboxd. Games: OpenCritic, Metacritic, Steam. Books: Goodreads, StoryGraph. Audiobooks: Audible story + narrator, Audiobooks.com.
+Rotten Tomatoes then Metacritic lead wherever a source exists. Movies/TV/Anime/Documentaries: RT and Metacritic (MDBList, OMDb fills gaps), IMDb, Letterboxd. Games: Metacritic (Steam store search, PC titles, undocumented endpoint), OpenCritic, Steam. Music: Metacritic link-out. Scores are saved 7 days in Postgres `score_cache`. Books: Goodreads, StoryGraph. Audiobooks: Audible story + narrator, Audiobooks.com.
 DECIDED: numeric scores from open APIs (Google Books, Hardcover, Open Library) cached server-side; closed sources (Goodreads, Audible, StoryGraph, Letterboxd etc.) are link-out badges only. No scraping.
 
 ## 8. Swipe deck, previews, Watch Together, stream badges

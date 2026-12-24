@@ -11,7 +11,7 @@ export async function mdblistScores(key: string, pillar: "movies" | "shows", tmd
   const kind = pillar === "movies" ? "movie" : "show";
   const j = await getJson(doFetch, `https://api.mdblist.com/tmdb/${kind}/${tmdbId}?${new URLSearchParams({ apikey: key })}`, 5000);
   // A failed or over-quota request must not read as "no score".
-  if (j === null) throw new Error("mdblist unavailable");
+  if (j === null) { console.warn(`scores: mdblist request failed (${kind} ${tmdbId}); bad key or daily limit`); throw new Error("mdblist unavailable"); }
   if (!isObj(j) || !Array.isArray(j.ratings)) return [];
   const out: Score[] = [];
   for (const r of j.ratings.filter(isObj)) {
@@ -22,6 +22,8 @@ export async function mdblistScores(key: string, pillar: "movies" | "shows", tmd
     } else if (src === "popcorn" && pct(v)) {
       out.push({ name: "Popcornmeter", value: pct(v)! });
       if (votes) out.push({ name: "Audience ratings", value: String(votes) });
+    } else if (src === "metacritic" && typeof v === "number" && v > 0 && v <= 100) {
+      out.push({ name: "Metacritic", value: `${Math.round(v)}/100` });
     } else if (src === "imdb" && typeof v === "number" && v > 0 && v <= 10) {
       out.push({ name: "IMDb", value: `${v}/10` });
     }
