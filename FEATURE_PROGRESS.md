@@ -95,3 +95,4 @@ Legend: [ ] not started, [~] scaffolded only, [x] done
 - Stuck "Loading a fresh series" fix: resume from the first unrated page, 4 pages at once when empty, request timeout, one RT-cache query per page, Recommended no longer says "rated everything" while loading. UNVERIFIED live.
 - [x] Visual identity vote: Phase 1 done (audit, 5 concepts, `VOTING_CARD.html`, UI rules). Choice: House Lights.
 - [x] House Lights theme: built, the default, checked live 2026-12-24 on Movies and Games (wide artwork, colours, scores). Title sizing uses measured letter widths so words do not break.
+- [x] Poster loading and stability (deck order held, preload, fade-in). Not checked live.

@@ -1,8 +1,9 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { knownItems } from "@/lib/useCatalog";
 import { useFeed } from "@/lib/useFeed";
+import { holdOrder } from "@/lib/rowMix";
 import { vocabOf, type TasteVector } from "@/lib/onboardingEngine";
 import { SWIPE_STORAGE, type SwipeEvent } from "@/lib/swipeEngine";
 import { recommend } from "@/lib/recommendations/forYou";
@@ -39,7 +40,10 @@ export default function RecommendedRow({ pillar }: { pillar: PillarId }) {
   }, []);
   const recs = useMemo(() => (taste && !loading ? recommend(pool, scopeTaste(taste, pillar), eventsFor(events, pillar), knownItems(pillar), 20, vocabOf([...pool, ...knownItems(pillar)])) : []), [pool, taste, events, loading, pillar]);
   // Nothing overlaps the profile: still show unrated titles rather than an empty row.
-  const shown = recs.length || !taste || loading ? recs : pool.slice(0, 12).map((item) => ({ item, score: 0, explore: true, reason: "Something new to try" }));
+  const held = useRef<string[]>([]);
+  const ordered = holdOrder(held.current, recs, (r) => r.item.id);
+  held.current = ordered.map((r) => r.item.id);
+  const shown = ordered.length || !taste || loading ? ordered : pool.slice(0, 12).map((item) => ({ item, score: 0, explore: true, reason: "Something new to try" }));
   const rated = eventsFor(events, pillar).filter((e) => e.action !== "preview").length;
 
   const head = (

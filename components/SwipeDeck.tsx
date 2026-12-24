@@ -1,7 +1,8 @@
 "use client";
 import { animate, motion, useMotionValue, useTransform } from "framer-motion";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useFeed } from "@/lib/useFeed";
+import { holdOrder } from "@/lib/rowMix";
 import type { MockItem } from "@/lib/mockCatalog";
 import { STORAGE, vocabOf, type TasteVector } from "@/lib/onboardingEngine";
 import { curate, isEstablished } from "@/lib/recommendations/curate";
@@ -72,10 +73,14 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
   const seen = useMemo(() => new Set(events.map((e) => e.itemId)), [events]);
   const vocab = useMemo(() => vocabOf([...items, ...knownItems(pillar)]), [items, pillar]);
   const ranked = useMemo(() => (taste ? curate(items, scopeTaste(taste, pillar), seen, isEstablished(eventsFor(events, pillar)), vocab) : []), [items, taste, seen, events, vocab, pillar]);
+  const held = useRef<string[]>([]); // the card and "up next" titles on screen
   const picks = useMemo(() => {
-    const i = house && focus ? ranked.findIndex((r) => r.item.id === focus) : 0;
-    return i > 0 ? [ranked[i], ...ranked.filter((_, n) => n !== i)] : ranked;
-  }, [ranked, focus, house]);
+    const list = holdOrder(held.current, ranked, (r) => r.item.id);
+    const i = focus ? list.findIndex((r) => r.item.id === focus) : 0;
+    const out = i > 0 ? [list[i], ...list.filter((_, n) => n !== i)] : list;
+    held.current = out.slice(0, 6).map((r) => r.item.id);
+    return out;
+  }, [ranked, focus]);
   const deck = useMemo(() => picks.map((r) => r.item), [picks]);
   const top = deck[0];
 
@@ -132,7 +137,7 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
       <div className="relative mx-auto h-[26rem] max-w-[17.5rem] touch-pan-y select-none">
         {deck[2] && <div aria-hidden className="absolute inset-0 translate-y-4 scale-90 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] opacity-40" />}
         {deck[1] && <div aria-hidden className="absolute inset-0 translate-y-2 scale-95 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] opacity-70" />}
-        <Card key={top.id} pillar={top.pillar} title={top.title} tags={top.tags} meta={top.meta} score={ranked[0].explore ? null : ranked[0].score} explore={ranked[0].explore} onRelease={commit} />
+        <Card key={top.id} pillar={top.pillar} title={top.title} tags={top.tags} meta={top.meta} score={picks[0].explore ? null : picks[0].score} explore={picks[0].explore} onRelease={commit} />
       </div>
       <div className="mt-5 flex items-center justify-center gap-3">
         <button className={`${round} text-[var(--muted)]`} onClick={() => commit("pass")} aria-label="Pass (left arrow)"><Icon d="M5 5l10 10M15 5L5 15" /></button>

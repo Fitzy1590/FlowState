@@ -62,12 +62,12 @@ function Art({ item, wide }: { item: MockItem; wide?: boolean }) {
     <picture data-shape={shape} data-wide={back ? "" : undefined}>
       {back && <source media={wide ? undefined : "(min-width: 1024px)"} srcSet={back} />}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={large} alt={`Artwork for ${item.title}`} draggable={false} onError={() => setSmall(true)} />
+      <img src={large} style={large === poster ? undefined : { background: `url("${encodeURI(decodeURI(poster))}") top / cover` }} alt={`Artwork for ${item.title}`} draggable={false} onError={() => setSmall(true)} />
     </picture>
   );
 }
 
-function DragArt({ item, onRelease }: { item: MockItem; onRelease: (a: SwipeAction) => void }) {
+function DragArt({ item, top, onRelease }: { item: MockItem; top: boolean; onRelease: (a: SwipeAction) => void }) {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const like = useTransform(x, [20, 110], [0, 1]);
@@ -75,7 +75,8 @@ function DragArt({ item, onRelease }: { item: MockItem; onRelease: (a: SwipeActi
   return (
     <motion.div
       className="hl-art"
-      drag
+      aria-hidden={!top}
+      drag={top}
       dragSnapToOrigin
       dragElastic={0.6}
       style={{ x, y }}
@@ -112,13 +113,19 @@ export default function HouseStage({ picks, canUndo, previewing, onCommit, onUnd
   }, []);
   const nextPoster = next?.meta?.poster;
   useEffect(() => { if (nextPoster) void loadPalette(nextPoster); }, [nextPoster]);
+  // Fetch the full-size art of the next few titles before they are needed.
+  const ahead = picks.slice(2, 5).map((p) => {
+    const wide = window.matchMedia("(min-width: 1024px)").matches;
+    return (wide && p.item.meta?.backdrop) || (p.item.meta?.poster ? artSize(p.item.meta.poster, "large") : "");
+  }).join(" ");
+  useEffect(() => { for (const src of ahead.split(" ")) if (src) new Image().src = src; }, [ahead]);
 
   const facts = [explore ? "Exploration pick" : score ? matchLabel(score) : "Rate a few to start matching", meta?.year].filter(Boolean);
   return (
     <section className="hl-stage" aria-label="Swipe deck">
       <div className="hl-media">
-        {next && <div className="hl-art" aria-hidden key={`n${next.id}`}><Art item={next} /></div>}
-        <DragArt key={item.id} item={item} onRelease={onCommit} />
+        {/* One keyed list: the next card's loaded image stays on screen when it becomes the current one. */}
+        {(next ? [next, item] : [item]).map((i) => <DragArt key={i.id} item={i} top={i === item} onRelease={onCommit} />)}
         <div className="hl-scrim" aria-hidden />
       </div>
       <div className="hl-info">
