@@ -2,7 +2,7 @@
 import type { PillarId } from "./pillars";
 
 /** Art/summary already known for live items, so no per-title lookup is needed. */
-export type ItemMeta = { source: string; poster: string | null; summary: string | null; year: number | null; rating: number | null; lang?: string };
+export type ItemMeta = { source: string; poster: string | null; backdrop?: string | null; summary: string | null; year: number | null; rating: number | null; lang?: string };
 export type MockItem = { id: string; pillar: PillarId; title: string; tags: string[]; meta?: ItemMeta };
 
 export const mockCatalog: MockItem[] = [

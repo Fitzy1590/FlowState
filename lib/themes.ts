@@ -24,6 +24,9 @@ const CORMORANT = f("Cormorant Garamond Variable", "serif");
 const JOST = f("Jost Variable", "sans-serif");
 const BRICOLAGE = f("Bricolage Grotesque Variable", "sans-serif");
 const FIGTREE = f("Figtree Variable", "sans-serif");
+const SYNE = f("Syne Variable", "sans-serif");
+const INTER = f("Inter Variable", "sans-serif");
+const JETBRAINS = f("JetBrains Mono Variable", "monospace");
 
 export const DEFAULT_THEME = "tactical-hud";
 
@@ -152,6 +155,13 @@ export const themes: Theme[] = [
 .fs-card{background:var(--surface);border-radius:var(--radius);padding:.6rem;box-shadow:var(--shadow)}
 .fs-card [class*=aspect]{border:0!important;border-radius:calc(var(--radius) - 8px)!important}
 `,
+  },
+  {
+    // Layout lives in app/house-lights.css and components/HouseStage.tsx. These colours are the fallback: with artwork, lib/artPalette.ts replaces them.
+    id: "house-lights", name: "House Lights", blurb: "Full-screen artwork that colours the whole page.",
+    tokens: { bg: "#17110F", surface: "#2A211D", text: "#F8EEE4", muted: "#C6B7AA", accent: "#EFB089", accent2: "#F4CDB2", border: "#4B3E37", radius: "24px" },
+    style: { font: INTER, display: SYNE, mono: JETBRAINS, hcase: "none", htrack: "-0.04em", hweight: 800, bw: "1px", shadow: "none", nav: "side" },
+    css: "",
   },
 ];
 

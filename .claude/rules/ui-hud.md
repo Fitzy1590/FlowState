@@ -7,10 +7,10 @@ paths:
 ---
 
 # UI / HUD rules
-- Gate: the visual identity vote is open (`.claude/VOTING_CARD.md`, SPEC.md section 9a). Do not restyle app code until a choice is ticked there.
+- The visual identity vote is closed: House Lights, as an option beside the other themes (SPEC.md section 9a). Its layout lives in `app/house-lights.css` and `components/HouseStage.tsx`.
 - Design pipeline order: `design-taste-frontend` (taste) -> `unslop:unslop` -> `impeccable:impeccable`. Run all three before finishing any UI change.
 - Refinement order: spacing, color, icons, copy, type, layout, details, visuals, motion.
-- Themes live in `lib/themes.ts` as CSS variables on `<html data-theme>`. Current set: the 6 in SPEC.md section 9. A concept must differ in layout and interaction, not only colour.
+- Themes live in `lib/themes.ts` as CSS variables on `<html data-theme>`. Current set: the 7 in SPEC.md section 9. A concept must differ in layout and interaction, not only colour.
 - Each concept has one display face, one body face (Inter, Roboto or Noto Sans) and one metric face (JetBrains Mono or Space Mono), self-hosted through `@fontsource`.
 - Banned: plain gray boxes, purple-to-pink gradients, neon blob shadows, emoji as UI icons or button labels (use SVG icons).
 - 44px min touch targets. Spacing steps 4, 8, 16, 24, 32.

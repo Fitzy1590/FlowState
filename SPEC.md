@@ -42,16 +42,19 @@ DECIDED: numeric scores from open APIs (Google Books, Hardcover, Open Library) c
 ## 8. Swipe deck, previews, Watch Together, stream badges
 Swipe: right like/queue, left pass, up 30s preview, spring physics. Previews: provider-supplied 30s only. Watch Together: 5-10 title voting card from taste overlap, share-link relay. Stream badges: In Cinema, 4K UHD, 1080p HD, 720p (OPEN: source of quality data, likely via Nuvio).
 
-## 9. Themes (6, confirmed by Luke from `flowstate/mockups/full-themes-6.png`)
-Editorial Cream, Cyber Teal, Tactical HUD (default), Swiss Grid, Ink and Gold, Soft Bento. Each is a full theme in `lib/themes.ts`: tokens, its own self-hosted typefaces (no system fonts: Fraunces + Instrument Sans, Chakra Petch + Sora + Martian Mono, Martian Mono + IBM Plex Sans, Schibsted Grotesk + Hanken Grotesk, Cormorant Garamond + Jost, Bricolage Grotesque + Figtree, via `@fontsource` packages imported in `app/layout.tsx`), nav placement, and a scoped CSS block for header, `PillarHero` layout, carousel titles and cards. The 14 earlier colour-variant themes were removed; a stored id that no longer exists falls back to the default. ASSUMPTION: the "confirmed themes" are these six mocks. Design pipeline: taste -> unslop -> impeccable.
+## 9. Themes (7: the 6 confirmed by Luke from `flowstate/mockups/full-themes-6.png`, plus House Lights)
+Editorial Cream, Cyber Teal, Tactical HUD (default), Swiss Grid, Ink and Gold, Soft Bento, House Lights (section 9a). Each is a full theme in `lib/themes.ts`: tokens, its own self-hosted typefaces (no system fonts: Fraunces + Instrument Sans, Chakra Petch + Sora + Martian Mono, Martian Mono + IBM Plex Sans, Schibsted Grotesk + Hanken Grotesk, Cormorant Garamond + Jost, Bricolage Grotesque + Figtree, via `@fontsource` packages imported in `app/layout.tsx`), nav placement, and a scoped CSS block for header, `PillarHero` layout, carousel titles and cards. The 14 earlier colour-variant themes were removed; a stored id that no longer exists falls back to the default. ASSUMPTION: the "confirmed themes" are these six mocks. Design pipeline: taste -> unslop -> impeccable.
 
-## 9a. Visual identity vote (2026-12-24, OPEN)
-Luke asked for one signature identity. Five concepts are mocked in `VOTING_CARD.html`, listed in `.claude/VOTING_CARD.md`: Signal, The Good Shelf, Tonight's Listings, House Lights, Interchange. Section 9 stays in force until one is chosen.
-- [ ] Choice: pending
+## 9a. Visual identity vote (2026-12-24, DECIDED)
+Luke asked for one signature identity. Five concepts are mocked in `VOTING_CARD.html`, listed in `.claude/VOTING_CARD.md`: Signal, The Good Shelf, Tonight's Listings, House Lights, Interchange. 
+- [x] Choice: House Lights, built as a selectable theme beside the six (Luke, 2026-12-24: "Build a premium house lights themed style option"). Default stays Tactical HUD.
+- BUILT: `components/HouseStage.tsx` (full-screen swipe deck, title page, up-next strip on desktop), `app/house-lights.css` (everything scoped to the theme), full-screen menu behind one button. Syne, Inter, JetBrains Mono.
+- BUILT: colours come from the current title's artwork. `/api/art` proxies allow-listed artwork hosts so the browser can read pixels; `lib/artPalette.ts` fixes lightness in OKLCH so any artwork gives readable text (`tests/artPalette.test.ts`). No artwork: warm neutral fallback.
+- BUILT: TMDB titles carry `backdrop` (w1280) for the wide desktop stage. Music, games and books have none, so their cover stands whole at the right.
 - Scope: web only. This repo has no Windows, Android or Android TV code, so those parts of the directive do not apply.
 - Baseline problems to fix whichever wins: on phones about 300px of logo, menu, theme picker and Nuvio panel sits above the first title; the top match and the swipe card compete; missing scores take a large empty panel.
-- OPEN: keep the six current themes as options, or replace them with the chosen identity.
-- OPEN: Tonight's Listings needs running times, which no list endpoint returns today. House Lights needs artwork colours read from remote images.
+- DECIDED: the six themes stay as options.
+- OPEN: Tonight's Listings needs running times, which no list endpoint returns today.
 
 ## 10. Persistence
 DECIDED: Vercel Postgres/KV with own auth (sessions in httpOnly cookies). Schema design is a Phase 2 item.
