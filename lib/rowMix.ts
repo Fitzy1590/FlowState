@@ -34,3 +34,11 @@ export function mixRows(rows: Row[], pool: MockItem[], seed: number, cap = 16): 
     return out;
   });
 }
+
+/** Keeps titles already on screen in place when a re-rank or a new page arrives. `held` ids stay first, in their old order. */
+export function holdOrder<T>(held: string[], list: T[], idOf: (x: T) => string): T[] {
+  const byId = new Map(list.map((x) => [idOf(x), x]));
+  const kept = held.flatMap((id) => (byId.has(id) ? [byId.get(id)!] : []));
+  const used = new Set(kept.map(idOf));
+  return [...kept, ...list.filter((x) => !used.has(idOf(x)))];
+}

@@ -19,12 +19,13 @@ export function fetchMeta(pillar: PillarId, title: string): Promise<MediaMeta> {
 
 /** `meta` is null while loading. Pass `enabled=false` to defer the request (e.g. until visible). */
 export function useMeta(pillar: PillarId, title: string, enabled = true, known?: MediaMeta): MediaMeta | null {
-  const [meta, setMeta] = useState<MediaMeta | null>(null);
+  const key = `${pillar}:${title}`;
+  const [got, setGot] = useState<{ key: string; meta: MediaMeta }>(); // keyed, so one title's art never shows on another
   useEffect(() => {
     if (!enabled || known) return;
     let live = true;
-    fetchMeta(pillar, title).then((m) => live && setMeta(m));
+    fetchMeta(pillar, title).then((m) => live && setGot({ key: `${pillar}:${title}`, meta: m }));
     return () => { live = false; };
   }, [pillar, title, enabled, known]);
-  return known ?? meta;
+  return known ?? (got?.key === key ? got.meta : null);
 }
