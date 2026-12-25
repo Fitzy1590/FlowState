@@ -26,7 +26,7 @@ export async function GET(req: Request) {
 
   const key = `${pillar}:${title.toLowerCase()}`;
   const hit = cache.get(key);
-  if (hit && hit.exp > Date.now()) return NextResponse.json(hit.v, { headers: { "Cache-Control": "public, max-age=3600" } });
+  if (hit && hit.exp > Date.now()) return reply(hit.v);
 
   let p = inflight.get(key);
   if (!p) {
@@ -36,5 +36,8 @@ export async function GET(req: Request) {
   const v = await p;
   if (cache.size >= MAX_ENTRIES) cache.delete(cache.keys().next().value as string);
   cache.set(key, { exp: Date.now() + (v.source !== "none" ? HIT_TTL : MISS_TTL), v });
-  return NextResponse.json(v, { headers: { "Cache-Control": "public, max-age=3600" } });
+  return reply(v);
 }
+
+/** Only real hits go into the shared CDN cache, so a miss is retried. */
+const reply = (v: MediaMeta) => NextResponse.json(v, { headers: { "Cache-Control": v.source !== "none" ? "public, max-age=3600, s-maxage=86400" : "public, max-age=3600" } });

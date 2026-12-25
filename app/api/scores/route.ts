@@ -44,4 +44,4 @@ export async function GET(req: Request) {
 }
 
 /** Empty results are never cached by the browser, so scores come back as soon as a source recovers. */
-const reply = (v: Score[]) => NextResponse.json({ scores: v }, { headers: { "Cache-Control": v.length ? "public, max-age=3600" : "no-store" } });
+const reply = (v: Score[]) => NextResponse.json({ scores: v }, { headers: { "Cache-Control": v.length ? "public, max-age=3600, s-maxage=86400" : "no-store" } });

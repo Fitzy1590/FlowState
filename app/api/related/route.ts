@@ -41,5 +41,5 @@ export async function GET(req: Request) {
     if (cache.size > 2000) cache.clear();
     cache.set(key, hit);
   }
-  return NextResponse.json({ items: hit.items }, { headers: { "Cache-Control": hit.items.length ? "public, max-age=600" : "no-store" } });
+  return NextResponse.json({ items: hit.items }, { headers: { "Cache-Control": hit.items.length ? "public, max-age=600, s-maxage=3600, stale-while-revalidate=86400" : "no-store" } });
 }

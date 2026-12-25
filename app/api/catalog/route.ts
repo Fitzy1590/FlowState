@@ -32,7 +32,7 @@ export async function GET(req: Request) {
 
   const key = isSubject ? `documentaries:subject:${subject}` : `${pillar}:${section}:${page}`;
   const hit = cache.get(key);
-  if (hit && hit.exp > Date.now()) return NextResponse.json({ items: hit.items }, { headers: { "Cache-Control": "public, max-age=600" } });
+  if (hit && hit.exp > Date.now()) return NextResponse.json({ items: hit.items }, { headers: { "Cache-Control": "public, max-age=600, s-maxage=3600, stale-while-revalidate=86400" } });
   let p = inflight.get(key);
   if (!p) {
     p = (isSubject ? docSubjectSection(tmdb!, subject as DocSubject) : pillar === "music" ? musicSection(section, page) : pillar === "podcasts" ? podcastSection(section, page) : pillar === "books" || pillar === "audiobooks" ? bookSection(pillar, section, page, { key: process.env.GOOGLE_BOOKS_KEY }) : pillar === "games" ? igdbSection(igdb!, section, page) : tmdbSection(tmdb!, pillar as "movies" | "shows" | "anime" | "documentaries", section, page)).finally(() => inflight.delete(key));
@@ -41,5 +41,5 @@ export async function GET(req: Request) {
   const items = (await p).filter(keepItem); // English-only rule
   // Failures (empty) are cached briefly so a bad upstream is not hammered.
   cache.set(key, { exp: Date.now() + (items.length ? TTL : 60_000), items });
-  return NextResponse.json({ items }, { headers: { "Cache-Control": items.length ? "public, max-age=600" : "no-store" } });
+  return NextResponse.json({ items }, { headers: { "Cache-Control": items.length ? "public, max-age=600, s-maxage=3600, stale-while-revalidate=86400" : "no-store" } });
 }

@@ -4,7 +4,7 @@ export const CLOUD_TS = "fs-cloud-ts";
 /** Account whose data is in this browser, and the last snapshot the server accepted. Neither is uploaded. */
 export const CLOUD_OWNER = "fs-cloud-owner";
 export const CLOUD_SNAP = "fs-cloud-snap";
-export const MAX_VALUE = 1_000_000;
+export const MAX_VALUE = 2_000_000; // swipe history passes 1M characters at a few thousand ratings
 /** Browsers reject keepalive request bodies over 64 KB. */
 export const KEEPALIVE_MAX = 60_000;
 

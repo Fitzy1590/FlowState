@@ -34,7 +34,7 @@ export default function SimilarMediaDrawer({ item, onClose }: { item: MockItem; 
       >
         <div className="mb-3 flex items-start justify-between gap-2">
           <h2 className="text-lg font-semibold">Similar to {item.title}</h2>
-          <button className="min-h-11 min-w-11 rounded-[var(--radius)] border border-[var(--border)]" onClick={onClose} aria-label="Close">Close</button>
+          <button className="min-h-11 min-w-11 rounded-[var(--radius)] border border-[var(--border)]" onClick={onClose} aria-label="Close" autoFocus>Close</button>
         </div>
         <div className="mb-5 flex gap-4">
           <Poster item={item} className="w-28 shrink-0" />
@@ -79,7 +79,7 @@ export default function SimilarMediaDrawer({ item, onClose }: { item: MockItem; 
           ))}
         </div>
         <ul role="tabpanel" className="space-y-2">
-          {results.length === 0 && <li className="text-[var(--muted)]">No matches in sample data.</li>}
+          {results.length === 0 && <li className="text-[var(--muted)]">No matches yet.</li>}
           {results.map((r) => (
             <li key={r.id} className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-3">
               <div className="font-medium">{r.title}</div>
@@ -87,7 +87,6 @@ export default function SimilarMediaDrawer({ item, onClose }: { item: MockItem; 
             </li>
           ))}
         </ul>
-        <p className="mt-4 text-xs text-[var(--muted)]">Sample data. Matching is by shared tags.</p>
       </aside>
     </div>
   );
