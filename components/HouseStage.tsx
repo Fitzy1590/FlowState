@@ -120,7 +120,7 @@ export default function HouseStage({ picks, canUndo, previewing, onCommit, onUnd
   }).join(" ");
   useEffect(() => { for (const src of ahead.split(" ")) if (src) new Image().src = src; }, [ahead]);
 
-  const facts = [explore ? "Exploration pick" : score ? matchLabel(score) : "Rate a few to start matching", meta?.year].filter(Boolean);
+  const facts = [explore ? "Exploration pick" : score ? matchLabel(score) : "New to you", meta?.year].filter(Boolean);
   return (
     <section className="hl-stage" aria-label="Swipe deck">
       <div className="hl-media">

@@ -24,6 +24,22 @@ export async function igdbSection(opts: IgdbOpts, section: "Trending" | "Popular
   return p.list(section, page);
 }
 
+function toGame(r: Record<string, unknown>): import("../mockCatalog").MockItem[] {
+  const id = num(r.id), name = str(r.name);
+  if (id === null || !name) return [];
+  const tags = new Set<string>();
+  if (Array.isArray(r.genres)) for (const g of r.genres) if (isObj(g)) for (const t of IGDB_GENRE_TAGS[(str(g.name) ?? "").toLowerCase()] ?? []) tags.add(t);
+  const imageId = isObj(r.cover) ? str(r.cover.image_id) : null;
+  const ts = num(r.first_release_date), rating = num(r.total_rating);
+  return [{ id: `igdb-games-${id}`, pillar: "games", title: name, tags: [...tags], meta: {
+    source: "igdb",
+    poster: imageId && IMAGE_ID.test(imageId) ? `https://images.igdb.com/igdb/image/upload/t_cover_big/${imageId}.jpg` : null,
+    summary: str(r.summary),
+    year: ts ? new Date(ts * 1000).getUTCFullYear() : null,
+    rating: rating && rating > 0 ? Math.round(rating) / 10 : null,
+  } }];
+}
+
 export function createIgdbProvider(opts: IgdbOpts) {
   const doFetch = opts.fetch ?? fetch;
   const timeout = opts.timeoutMs ?? 5000;
@@ -46,13 +62,33 @@ export function createIgdbProvider(opts: IgdbOpts) {
 
   const now = () => Math.floor(Date.now() / 1000);
   const QUERY: Record<"Trending" | "Popular" | "Best", () => string> = {
-    Trending: () => `where first_release_date > ${now() - 365 * 86400} & first_release_date < ${now()} & total_rating_count > 5 & cover != null; sort total_rating_count desc;`,
+    Trending: () => `where first_release_date > ${now() - 365 * 86400} & first_release_date < ${now()} & total_rating_count > 20 & cover != null; sort total_rating_count desc;`,
     Popular: () => "where total_rating_count > 50 & cover != null; sort total_rating_count desc;",
     Best: () => "where total_rating_count > 200 & cover != null; sort total_rating desc;",
   };
 
   return {
     supports: (p: PillarId) => p === "games",
+    /** Popular games IGDB lists under `similar_games` for one game. UNVERIFIED live. */
+    async similar(gameId: number): Promise<import("../mockCatalog").MockItem[]> {
+      const tok = await getToken();
+      if (!tok) return [];
+      try {
+        const fields = ["name", "summary", "first_release_date", "total_rating", "total_rating_count", "cover.image_id", "genres.name"].map((f) => `similar_games.${f}`).join(",");
+        const res = await doFetch("https://api.igdb.com/v4/games", {
+          method: "POST",
+          headers: { "Client-ID": opts.clientId, Authorization: `Bearer ${tok}`, Accept: "application/json", "Content-Type": "text/plain" },
+          body: `fields ${fields}; where id = ${Math.trunc(gameId)};`,
+          signal: AbortSignal.timeout(timeout),
+        });
+        const j: unknown = res.ok ? await res.json() : null;
+        const row = Array.isArray(j) && isObj(j[0]) ? j[0] : null;
+        const rows = row && Array.isArray(row.similar_games) ? row.similar_games.filter(isObj) : [];
+        return rows.filter((r) => (num(r.total_rating_count) ?? 0) >= 50).flatMap(toGame);
+      } catch {
+        return [];
+      }
+    },
     async list(section: "Trending" | "Popular" | "Best", page = 1): Promise<import("../mockCatalog").MockItem[]> {
       const tok = await getToken();
       if (!tok) return [];
@@ -64,23 +100,7 @@ export function createIgdbProvider(opts: IgdbOpts) {
           signal: AbortSignal.timeout(timeout),
         });
         const j: unknown = res.ok ? await res.json() : null;
-        const out: import("../mockCatalog").MockItem[] = [];
-        for (const r of Array.isArray(j) ? j.filter(isObj) : []) {
-          const id = num(r.id), name = str(r.name);
-          if (id === null || !name) continue;
-          const tags = new Set<string>();
-          if (Array.isArray(r.genres)) for (const g of r.genres) if (isObj(g)) for (const t of IGDB_GENRE_TAGS[(str(g.name) ?? "").toLowerCase()] ?? []) tags.add(t);
-          const imageId = isObj(r.cover) ? str(r.cover.image_id) : null;
-          const ts = num(r.first_release_date), rating = num(r.total_rating);
-          out.push({ id: `igdb-games-${id}`, pillar: "games", title: name, tags: [...tags], meta: {
-            source: "igdb",
-            poster: imageId && IMAGE_ID.test(imageId) ? `https://images.igdb.com/igdb/image/upload/t_cover_big/${imageId}.jpg` : null,
-            summary: str(r.summary),
-            year: ts ? new Date(ts * 1000).getUTCFullYear() : null,
-            rating: rating && rating > 0 ? Math.round(rating) / 10 : null,
-          } });
-        }
-        return out;
+        return (Array.isArray(j) ? j.filter(isObj) : []).flatMap(toGame);
       } catch {
         return [];
       }

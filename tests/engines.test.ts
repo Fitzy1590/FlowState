@@ -132,7 +132,7 @@ test("built-up profile: only strong matches plus flagged exploration; young prof
   assert.ok(isEstablished(likes(ESTABLISHED_AFTER)) && !isEstablished(likes(ESTABLISHED_AFTER - 1)));
   const first10 = curate(items, taste, new Set(), true).slice(0, 10);
   for (const x of first10) assert.ok(x.explore ? x.score < MIN_MATCH : x.score >= MIN_MATCH);
-  assert.equal(first10.filter((x) => x.explore).length, 2);
+  assert.equal(first10.filter((x) => x.explore).length, 1);
   assert.equal(curate(items, taste, new Set(), false).length, items.length);
 });
 

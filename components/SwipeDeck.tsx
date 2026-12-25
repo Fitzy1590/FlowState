@@ -69,10 +69,10 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
     return () => window.removeEventListener("fs-taste-changed", read);
   }, []);
 
-  const { pool: items, loading, busy } = useFeed(pillar);
+  const { pool: items, loading, busy, because } = useFeed(pillar);
   const seen = useMemo(() => new Set(events.map((e) => e.itemId)), [events]);
   const vocab = useMemo(() => vocabOf([...items, ...knownItems(pillar)]), [items, pillar]);
-  const ranked = useMemo(() => (taste ? curate(items, scopeTaste(taste, pillar), seen, isEstablished(eventsFor(events, pillar)), vocab) : []), [items, taste, seen, events, vocab, pillar]);
+  const ranked = useMemo(() => (taste ? curate(items, scopeTaste(taste, pillar), seen, isEstablished(eventsFor(events, pillar)), vocab, because) : []), [items, taste, seen, events, vocab, pillar, because]);
   const held = useRef<string[]>([]); // the card and "up next" titles on screen
   const picks = useMemo(() => {
     const list = holdOrder(held.current, ranked, (r) => r.item.id);
@@ -87,7 +87,7 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
   function commit(action: SwipeAction) {
     if (!top || !taste) return;
     if (action === "preview") { setPreviewing(true); return; }
-    const ev: SwipeEvent = { itemId: top.id, action, ts: Date.now(), tags: top.tags, pillar: top.pillar };
+    const ev: SwipeEvent = { itemId: top.id, action, ts: Date.now(), title: top.title, tags: top.tags, pillar: top.pillar };
     const nextTaste = adjustTaste(taste, top.tags, action, top.pillar);
     const nextEvents = [...events, ev];
     setTaste(nextTaste);
@@ -231,7 +231,7 @@ function Card({ pillar, title, tags, score, explore, meta, onRelease }: { pillar
       )}
       <span className="flex-1" />
       <div className="relative">
-        <p className={`font-metric mb-2 inline-flex items-baseline gap-1 rounded-full px-2.5 py-0.5 text-sm font-medium ${poster ? "bg-black/70 text-white" : "border border-[var(--accent)] text-[var(--accent)]"}`}>{explore ? "Exploration pick" : score ? matchLabel(score) : "Rate a few to start matching"}</p>
+        <p className={`font-metric mb-2 inline-flex items-baseline gap-1 rounded-full px-2.5 py-0.5 text-sm font-medium ${poster ? "bg-black/70 text-white" : "border border-[var(--accent)] text-[var(--accent)]"}`}>{explore ? "Exploration pick" : score ? matchLabel(score) : "New to you"}</p>
         <h2 className={`mb-2 text-2xl font-semibold leading-tight tracking-tight ${poster ? "text-white" : ""}`}>{title}</h2>
         <ul className={`flex flex-wrap gap-1.5 text-xs ${poster ? "text-white/85" : "text-[var(--muted)]"}`}>{tags.slice(0, 4).map((t) => <li key={t} className={`rounded-full border px-2 py-0.5 ${poster ? "border-white/40" : "border-[var(--border)]"}`}>{t}</li>)}</ul>
       </div>

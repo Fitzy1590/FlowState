@@ -51,5 +51,5 @@ export async function POST(req: Request) {
     used++;
     for (const t of tagsFor(g)) tags[t] = (tags[t] ?? 0) + w;
   }
-  return NextResponse.json({ artists: artists.length, matched: used, tags });
+  return NextResponse.json({ artists: artists.length, matched: used, tags, names: artists.slice(0, 12).map(([n]) => n) });
 }

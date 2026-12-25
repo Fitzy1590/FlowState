@@ -7,6 +7,7 @@ import { rememberItems } from "./useCatalog";
 import { shuffle } from "./rowMix";
 import { SWIPE_STORAGE, type SwipeEvent } from "./swipeEngine";
 import { TASTE_EVENT } from "./reactions";
+import { useRelated } from "./useRelated";
 
 type Sec = { pages: MockItem[][]; next: number; done: boolean; started: boolean; busy: boolean; empty: number; fails: number; skipping: boolean };
 const stores = new Map<PillarId, Record<Section, Sec>>();
@@ -118,6 +119,7 @@ export function useFeed(pillar: PillarId) {
     return () => { listeners.delete(force); window.removeEventListener(TASTE_EVENT, sync); };
   }, []);
 
+  const related = useRelated(pillar);
   const st = store(pillar);
   const top = featured.get(pillar)?.item.id;
   const view = useMemo(() => {
@@ -136,13 +138,13 @@ export function useFeed(pillar: PillarId) {
       for (const i of rows[s]) used.add(i.id);
     }
     const seen = new Set<string>(top ? [top] : []);
-    const pool = sections.flatMap((s) => (st[s].pages.length ? st[s].pages.flat() : st[s].done ? ranked(pillar, s) : []))
+    const pool = [...related.items, ...sections.flatMap((s) => (st[s].pages.length ? st[s].pages.flat() : st[s].done ? ranked(pillar, s) : []))]
       .filter((i) => !rated.has(i.id) && !seen.has(i.id) && seen.add(i.id));
     const loading = sections.some((s) => !st[s].started || (st[s].busy && st[s].pages.length === 0));
     const busy = sections.some((s) => st[s].busy || !st[s].done);
-    return { rows, avail, live, pool, loading, busy };
+    return { rows, avail, live, pool, loading, busy, because: related.because };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pillar, top, rated, st[sections[0]].pages.length, st[sections[1]].pages.length, st[sections[2]].pages.length, st.Trending.done, st.Popular.done, st.Best.done, st.Trending.busy, st.Popular.busy, st.Best.busy]);
+  }, [pillar, top, rated, related, st[sections[0]].pages.length, st[sections[1]].pages.length, st[sections[2]].pages.length, st.Trending.done, st.Popular.done, st.Best.done, st.Trending.busy, st.Popular.busy, st.Best.busy]);
 
   useEffect(() => {
     for (const s of sections) {

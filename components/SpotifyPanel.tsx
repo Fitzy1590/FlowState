@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { STORAGE } from "@/lib/onboardingEngine";
 import { readTaste } from "@/lib/tasteStore";
 import { seedTaste } from "@/lib/spotifyTaste";
+import { addSeeds } from "@/lib/seeds";
 import { TASTE_EVENT } from "@/lib/reactions";
 
 type Status = { enabled: boolean; signedIn: boolean; connected: boolean; redirectUri?: string };
@@ -25,12 +26,13 @@ export default function SpotifyPanel() {
   async function importTaste() {
     setBusy(true); setMsg("");
     const res = await fetch("/api/spotify/import", { method: "POST" });
-    const j = (await res.json().catch(() => ({}))) as { error?: string; artists?: number; matched?: number; tags?: Record<string, number> };
+    const j = (await res.json().catch(() => ({}))) as { error?: string; artists?: number; matched?: number; tags?: Record<string, number>; names?: string[] };
     setBusy(false);
     if (!res.ok) { setMsg(j.error === "not connected" ? "Spotify link expired. Connect again." : "Import failed. Try again later."); return; }
     if (!j.matched) { setMsg("Spotify returned no artists to learn from."); return; }
     const cur = readTaste(); // Spotify teaches the Music section only
     localStorage.setItem(STORAGE.taste, JSON.stringify(seedTaste(cur, Object.fromEntries(Object.entries(j.tags ?? {}).map(([t, w]) => [`music:${t}`, w])))));
+    addSeeds((j.names ?? []).map((n) => ({ id: `spotify-${n}`, title: n, pillar: "music", tags: [] })));
     window.dispatchEvent(new Event(TASTE_EVENT));
     setMsg(`Added ${j.matched} of ${j.artists} artists to your taste.`);
   }

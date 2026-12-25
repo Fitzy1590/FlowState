@@ -22,7 +22,7 @@ import Poster from "./Poster";
 const box = "fs-rec mb-8 rounded-[var(--radius)] border border-[var(--accent)] bg-[var(--surface)] p-4";
 
 export default function RecommendedRow({ pillar }: { pillar: PillarId }) {
-  const { pool, loading, busy } = useFeed(pillar);
+  const { pool, loading, busy, because } = useFeed(pillar);
   const [taste, setTaste] = useState<TasteVector | null>(null);
   const [events, setEvents] = useState<SwipeEvent[]>([]);
   const [ready, setReady] = useState(false);
@@ -38,7 +38,7 @@ export default function RecommendedRow({ pillar }: { pillar: PillarId }) {
     window.addEventListener(TASTE_EVENT, read);
     return () => window.removeEventListener(TASTE_EVENT, read);
   }, []);
-  const recs = useMemo(() => (taste && !loading ? recommend(pool, scopeTaste(taste, pillar), eventsFor(events, pillar), knownItems(pillar), 20, vocabOf([...pool, ...knownItems(pillar)])) : []), [pool, taste, events, loading, pillar]);
+  const recs = useMemo(() => (taste && !loading ? recommend(pool, scopeTaste(taste, pillar), eventsFor(events, pillar), knownItems(pillar), 20, vocabOf([...pool, ...knownItems(pillar)]), because) : []), [pool, taste, events, loading, pillar, because]);
   // Nothing overlaps the profile: still show unrated titles rather than an empty row.
   const held = useRef<string[]>([]);
   const ordered = holdOrder(held.current, recs, (r) => r.item.id);
