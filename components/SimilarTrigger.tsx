@@ -7,7 +7,7 @@ export default function SimilarTrigger({ item, children, className }: { item: Mo
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button onClick={() => setOpen(true)} className={className ?? "min-h-11 text-left font-medium hover:text-[var(--accent)]"} aria-haspopup="dialog" aria-label={children ? `Details for ${item.title}` : undefined}>
+      <button onClick={() => setOpen(true)} className={className ?? "min-h-11 text-left font-medium hover:text-[var(--accent)]"} aria-haspopup="dialog">
         {children ?? item.title}
       </button>
       {open && <SimilarMediaDrawer item={item} onClose={() => setOpen(false)} />}

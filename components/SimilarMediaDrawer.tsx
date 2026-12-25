@@ -24,7 +24,7 @@ export default function SimilarMediaDrawer({ item, onClose }: { item: MockItem; 
   const pal = useArtPalette(meta ? meta.poster : undefined, useHouseLights());
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/50" onClick={onClose}>
-      <aside
+      <div
         role="dialog"
         aria-modal="true"
         aria-label={`Similar to ${item.title}`}
@@ -78,7 +78,8 @@ export default function SimilarMediaDrawer({ item, onClose }: { item: MockItem; 
             </button>
           ))}
         </div>
-        <ul role="tabpanel" className="space-y-2">
+        <div role="tabpanel">
+        <ul className="space-y-2">
           {results.length === 0 && <li className="text-[var(--muted)]">No matches yet.</li>}
           {results.map((r) => (
             <li key={r.id} className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-3">
@@ -87,7 +88,8 @@ export default function SimilarMediaDrawer({ item, onClose }: { item: MockItem; 
             </li>
           ))}
         </ul>
-      </aside>
+        </div>
+      </div>
     </div>
   );
 }

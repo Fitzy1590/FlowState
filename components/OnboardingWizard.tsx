@@ -38,7 +38,7 @@ export default function OnboardingWizard({ onDone }: { onDone: () => void }) {
     onDone();
   }, [state, onDone]);
 
-  if (!ready) return null;
+  if (!ready) return <div className="min-h-screen" />;
   const p = pillars[state.pillarIndex];
 
   return (

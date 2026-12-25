@@ -26,3 +26,7 @@
   .border.bg-\[var\(--surface\)\] { box-shadow: var(--shadow, none); }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 }
+
+/* The deck arrives after the profile and titles load. Reserve its height so the rows below do not jump (CLS). */
+.fs-deck { min-height: 36rem; }
+[data-theme="house-lights"] .fs-deck { min-height: 100svh; }

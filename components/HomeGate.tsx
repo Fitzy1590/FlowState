@@ -21,7 +21,7 @@ export default function HomeGate() {
   }, []);
   useEffect(load, [load]);
 
-  if (taste === undefined) return null;
+  if (taste === undefined) return <div className="min-h-screen" />; // holds the footer down until the profile is read
   if (taste === null) return <OnboardingWizard onDone={load} />;
 
   return (
