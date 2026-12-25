@@ -59,10 +59,10 @@ function sourcesFor(pillar: "movies" | "shows" | "anime" | "documentaries", sect
   return [{ path: TMDB_PATH[pillar][section], tv: pillar !== "movies", genrePath: GENRE_PATH[pillar] }];
 }
 
-export async function tmdbSection(token: string, pillar: "movies" | "shows" | "anime" | "documentaries", section: SectionName, page = 1): Promise<MockItem[]> {
-  const extra = pillar === "anime" ? ANIME_PARAMS[section] : pillar === "documentaries" ? DOC_PARAMS[section] : {};
+export async function tmdbSection(token: string, pillar: "movies" | "shows" | "anime" | "documentaries", section: SectionName, page = 1, like?: { id: number; tv: boolean }): Promise<MockItem[]> {
+  const extra = like ? {} : pillar === "anime" ? ANIME_PARAMS[section] : pillar === "documentaries" ? DOC_PARAMS[section] : {};
   const today = new Date().toISOString().slice(0, 10);
-  const perSource = await Promise.all(sourcesFor(pillar, section).map(async (src) => {
+  const perSource = await Promise.all((like ? [{ path: `/${like.tv ? "tv" : "movie"}/${like.id}/recommendations`, tv: like.tv, genrePath: like.tv ? GENRE_PATH.shows : GENRE_PATH.movies }] : sourcesFor(pillar, section)).map(async (src) => {
     const [list, genres] = await Promise.all([tmdbGet(token, src.path, { ...extra, page: String(page) }), tmdbGet(token, src.genrePath)]);
     const names = new Map<number, string>();
     if (isObj(genres) && Array.isArray(genres.genres)) for (const g of genres.genres) if (isObj(g) && num(g.id) !== null && str(g.name)) names.set(g.id as number, (g.name as string).toLowerCase());
@@ -75,6 +75,8 @@ export async function tmdbSection(token: string, pillar: "movies" | "shows" | "a
       const votes = num(r.vote_count);
       if (votes !== null && votes < MIN_VOTES) continue;
       if (!englishOriginal(pillar, r.original_language)) continue; // English-only rule
+      // Recommendations ignore the discover filters, so the Anime and Documentaries genres are checked here.
+      if (like && (pillar === "anime" || pillar === "documentaries") && !(Array.isArray(r.genre_ids) && r.genre_ids.includes(pillar === "anime" ? 16 : 99))) continue;
       // Anime films live in the Anime tab only (animation genre plus Japanese original language).
       if (pillar === "movies" && r.original_language === "ja" && Array.isArray(r.genre_ids) && r.genre_ids.includes(16)) continue;
       // TV: East and Southeast Asian productions (anime, K-drama, etc.) are kept out of TV Shows.

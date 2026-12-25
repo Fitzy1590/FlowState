@@ -50,8 +50,8 @@ function roundRobin(lists: MockItem[][]): MockItem[] {
   return out;
 }
 
-async function bookSearch(doFetch: typeof fetch, key: string | undefined, subject: string, order: string, page: number): Promise<MockItem[]> {
-  const q = new URLSearchParams({ q: `subject:${subject}`, orderBy: order, maxResults: "10", startIndex: String((page - 1) * 10), printType: "books", langRestrict: "en" });
+async function bookSearch(doFetch: typeof fetch, key: string | undefined, subject: string, order: string, page: number, author?: string): Promise<MockItem[]> {
+  const q = new URLSearchParams({ q: author ? `inauthor:"${author}"` : `subject:${subject}`, orderBy: order, maxResults: "10", startIndex: String((page - 1) * 10), printType: "books", langRestrict: "en" });
   if (key) q.set("key", key);
   const j = await getJson(doFetch, `https://www.googleapis.com/books/v1/volumes?${q}`, 6000);
   const rows = isObj(j) && Array.isArray(j.items) ? j.items.filter(isObj) : [];
@@ -87,6 +87,15 @@ async function audioSearch(doFetch: typeof fetch, term: string, page: number): P
     if (!isLatinScript(`${title} ${by ?? ""}`)) return [];
     return poster ? [{ id: `itunes-audiobooks-${id}`, pillar: "audiobooks" as const, title, tags: tagsFor(`${str(r.primaryGenreName) ?? ""} ${term}`, str(r.primaryGenreName)), meta }] : [];
   });
+}
+
+/** More by the same author, then popular titles in the same genre. */
+export async function relatedBooks(pillar: "books" | "audiobooks", by: string, genre: string, opts: { key?: string; fetch?: typeof fetch } = {}): Promise<MockItem[]> {
+  const doFetch = opts.fetch ?? fetch;
+  const lists = await Promise.all(pillar === "books"
+    ? [...(by ? [bookSearch(doFetch, opts.key, genre, "relevance", 1, by)] : []), ...(genre ? [bookSearch(doFetch, opts.key, genre, "relevance", 1)] : [])]
+    : [by, genre && `bestseller ${genre}`].filter(Boolean).map((t) => audioSearch(doFetch, t, 1)));
+  return spread(roundRobin(lists), 20);
 }
 
 export async function bookSection(pillar: "books" | "audiobooks", section: SectionName, page: number, opts: { key?: string; fetch?: typeof fetch } = {}): Promise<MockItem[]> {

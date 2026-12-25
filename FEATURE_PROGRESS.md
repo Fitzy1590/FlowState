@@ -98,3 +98,5 @@ Legend: [ ] not started, [~] scaffolded only, [x] done
 - [x] Poster loading and stability (deck order held, preload, fade-in). Not checked live.
 - [x] Full screen on phones (installed app and browser tab), on by default. Not checked on a real phone.
 - 2026-12-24: Rotten Tomatoes and Metacritic lead the score chips. Games get Metacritic from Steam. Scores persist in `score_cache`, the RT gate seeds it, and empty results are no longer browser-cached. MDBList `metacritic` source and the live cause of blank scores are UNVERIFIED; check Vercel logs for `scores:` warnings.
+
+- [x] Related picks from liked titles lead every section; popularity floor for music and games (not verified live).

@@ -16,7 +16,7 @@ import SimilarTrigger from "./SimilarTrigger";
 
 /** Feature block for a pillar. Structure is shared; each theme lays it out differently (see lib/themes.ts). Shows the best unrated match once a profile exists, else the first trending title. Shown only on the first visit to a section; the title is then left out of the deck and rows. */
 export default function PillarHero({ pillar }: { pillar: PillarId }) {
-  const { pool, rows, loading } = useFeed(pillar);
+  const { pool, rows, loading, because } = useFeed(pillar);
   const [shownBefore] = useState(() => !!featuredFor(pillar));
   const house = useHouseLights(); // its deck already opens on the best match, full screen
   const [ready, setReady] = useState(false);
@@ -39,12 +39,12 @@ export default function PillarHero({ pillar }: { pillar: PillarId }) {
     if (taste && pool.length) {
       const seen = new Set(events.map((e) => e.itemId));
       const st = scopeTaste(taste, pillar);
-      const r = curate(pool, st, seen, isEstablished(eventsFor(events, pillar)), vocabOf(pool)).find((x) => !x.explore && x.score > 0);
+      const r = curate(pool, st, seen, isEstablished(eventsFor(events, pillar)), vocabOf(pool), because).find((x) => !x.explore && x.score > 0);
       if (r) return { item: r.item, score: r.score, reason: "Top match for you" };
     }
     const first = rows.Trending[0] ?? pool[0];
     return first ? { item: first, score: taste ? matchScore(scopeTaste(taste, pillar), first, vocabOf(pool)) : 0, reason: "Trending now" } : null;
-  }, [taste, pool, rows, events, pillar, shownBefore, ready, loading]);
+  }, [taste, pool, rows, events, pillar, shownBefore, ready, loading, because]);
   useEffect(() => { if (candidate && !house) feature(pillar, candidate); }, [candidate, pillar, house]);
   const pick = shownBefore ? null : featuredFor(pillar) ?? null;
   const meta = useMeta(pick?.item.pillar ?? pillar, pick?.item.title ?? "", !!pick, pick?.item.meta as never);

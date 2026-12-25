@@ -17,7 +17,7 @@ export function getReaction(itemId: string): Reaction {
 }
 
 /** Set or clear a like/dislike. Replaces any earlier reaction to the same item. Pressing the same state again clears it. */
-export function toggleReaction(item: Pick<MockItem, "id" | "tags" | "pillar">, want: "like" | "pass"): Reaction {
+export function toggleReaction(item: Pick<MockItem, "id" | "tags" | "pillar"> & { title?: string }, want: "like" | "pass"): Reaction {
   let taste = readTaste() ?? {}; // a first like starts the profile
   let events = read<SwipeEvent[]>(SWIPE_STORAGE, []);
   const prev = getReaction(item.id);
@@ -29,7 +29,7 @@ export function toggleReaction(item: Pick<MockItem, "id" | "tags" | "pillar">, w
   const next: Reaction = prev === want ? null : want;
   if (next) {
     taste = adjustTaste(taste, item.tags, next, item.pillar);
-    events = [...events, { itemId: item.id, action: next, ts: Date.now(), tags: item.tags, pillar: item.pillar }];
+    events = [...events, { itemId: item.id, action: next, ts: Date.now(), title: item.title, tags: item.tags, pillar: item.pillar }];
   }
   localStorage.setItem(STORAGE.taste, JSON.stringify(taste));
   localStorage.setItem(SWIPE_STORAGE, JSON.stringify(events));
@@ -38,7 +38,7 @@ export function toggleReaction(item: Pick<MockItem, "id" | "tags" | "pillar">, w
 }
 
 /** Record many likes at once (library imports). Skips items already reacted to. Starts a profile when none exists. */
-export function likeMany(items: Pick<MockItem, "id" | "tags" | "pillar">[]): number {
+export function likeMany(items: (Pick<MockItem, "id" | "tags" | "pillar"> & { title?: string })[]): number {
   let taste = readTaste() ?? {};
   const events = read<SwipeEvent[]>(SWIPE_STORAGE, []);
   const done = new Set(events.map((e) => e.itemId));
@@ -46,7 +46,7 @@ export function likeMany(items: Pick<MockItem, "id" | "tags" | "pillar">[]): num
   for (const it of items) {
     if (done.has(it.id) || it.tags.length === 0) continue;
     taste = adjustTaste(taste, it.tags, "like", it.pillar);
-    events.push({ itemId: it.id, action: "like", ts: Date.now(), tags: it.tags, pillar: it.pillar });
+    events.push({ itemId: it.id, action: "like", ts: Date.now(), title: it.title, tags: it.tags, pillar: it.pillar });
     done.add(it.id);
     n++;
   }

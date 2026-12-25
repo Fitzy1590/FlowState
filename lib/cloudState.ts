@@ -1,5 +1,5 @@
 /** Browser keys mirrored to the account. Values are the raw localStorage strings. */
-export const SYNC_KEYS = ["fs-taste", "fs-swipes", "fs-shelves", "fs-theme", "fs-items"] as const;
+export const SYNC_KEYS = ["fs-taste", "fs-swipes", "fs-shelves", "fs-theme", "fs-items", "fs-seeds"] as const;
 export const CLOUD_TS = "fs-cloud-ts";
 /** Account whose data is in this browser, and the last snapshot the server accepted. Neither is uploaded. */
 export const CLOUD_OWNER = "fs-cloud-owner";

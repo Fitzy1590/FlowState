@@ -4,7 +4,7 @@ import { scopeTags } from "./tasteScope";
 
 export type SwipeAction = "like" | "pass" | "preview";
 /** `tags` is saved with the rating so the profile can be rebuilt even after the item leaves the local cache. */
-export type SwipeEvent = { itemId: string; action: SwipeAction; ts: number; tags?: string[]; pillar?: string };
+export type SwipeEvent = { itemId: string; action: SwipeAction; ts: number; tags?: string[]; pillar?: string; title?: string };
 
 export const SWIPE_DISTANCE = 100; // px
 export const SWIPE_VELOCITY = 500; // px/s

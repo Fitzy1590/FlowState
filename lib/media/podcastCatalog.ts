@@ -64,6 +64,14 @@ async function search(doFetch: typeof fetch, term: string, page: number): Promis
   });
 }
 
+/** Shows by the same host, then shows in the same genre. */
+export async function relatedPodcasts(by: string, genre: string, doFetch: typeof fetch = fetch): Promise<MockItem[]> {
+  const lists = await Promise.all([by, genre && `${genre} podcast`].filter(Boolean).map((t) => search(doFetch, t, 1)));
+  const out = new Map<string, MockItem>();
+  for (let k = 0; lists.some((l) => k < l.length); k++) for (const l of lists) if (l[k]) out.set(l[k].id, l[k]);
+  return [...out.values()].slice(0, 20);
+}
+
 export async function podcastSection(section: SectionName, page = 1, doFetch: typeof fetch = fetch): Promise<MockItem[]> {
   const lists = section === "Trending" && page === 1
     ? [await chart(doFetch)]

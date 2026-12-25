@@ -3,6 +3,7 @@ import { useEffect, useMemo, useReducer, useState } from "react";
 import Poster from "./Poster";
 import { pillars } from "@/lib/pillars";
 import { knownItems, useDeckItems } from "@/lib/useCatalog";
+import { addSeeds } from "@/lib/seeds";
 import { shuffle } from "@/lib/rowMix";
 import {
   SEEDS_PER_PILLAR, STORAGE, buildTaste, initialState, reducer, required, type State,
@@ -32,6 +33,7 @@ export default function OnboardingWizard({ onDone }: { onDone: () => void }) {
   useEffect(() => {
     if (state.step !== "done") return;
     localStorage.setItem(STORAGE.taste, JSON.stringify(buildTaste(state.picks, pillars.flatMap((x) => knownItems(x.id)))));
+    addSeeds(Object.values(state.picks).flat().flatMap((id) => pillars.flatMap((x) => knownItems(x.id)).filter((i) => i.id === id)));
     localStorage.removeItem(STORAGE.state);
     onDone();
   }, [state, onDone]);

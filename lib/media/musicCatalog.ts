@@ -1,5 +1,5 @@
 import type { ItemMeta, MockItem } from "../mockCatalog";
-import { getJson, isObj, safeImage, str, yearOf } from "./shared";
+import { getJson, isObj, norm, num, safeImage, str, yearOf } from "./shared";
 import type { SectionName } from "./catalog";
 import { isLatinScript } from "./language";
 
@@ -11,7 +11,7 @@ import { isLatinScript } from "./language";
 // read defensively. Soundtracks are excluded everywhere.
 const HOSTS = /(^|\.)mzstatic\.com$/;
 const CHART = "https://rss.marketingtools.apple.com/api/v2/au/music/most-played/50/albums.json";
-const GENRES = ["pop", "hip hop", "rock", "dance electronic", "r&b", "country", "indie alternative", "jazz", "soul", "folk", "metal", "reggae", "latin", "blues", "punk", "house", "singer songwriter", "ambient", "funk"];
+const GENRES = ["pop", "hip hop", "rock", "dance electronic", "r&b", "country", "indie alternative", "jazz", "soul", "folk", "metal", "reggae", "blues", "punk", "house", "singer songwriter", "ambient", "funk"];
 const TERMS: Record<"Trending" | "Popular" | "Best", (g: string) => string> = {
   Trending: (g) => `new ${g} 2026`,
   Popular: (g) => `${g} hits`,
@@ -28,6 +28,8 @@ const GENRE_TAGS: [RegExp, string[]][] = [
   [/country|folk|singer/i, ["folk", "drama"]], [/alternative|indie/i, ["art", "mind"]], [/classical|opera/i, ["classic", "mind"]],
   [/reggae|latin|world/i, ["feelgood"]], [/ambient|new age/i, ["ambient"]],
 ];
+/** English-only rule: iTunes genre names that mean the songs are not in English. */
+const NON_ENGLISH = /latin|k-?pop|j-?pop|mandopop|cantopop|french|german|italian|spanish|brazil|m[uú]sica|mpb|sertanejo|bollywood|indian|arabic|turkish|russian|chinese|japanese|korean|reggaeton|urbano|regional mexican|world|afrikaans|thai|vietnamese|schlager|chanson/i;
 export const tagsFor = (genre: string | null) => {
   const base = GENRE_TAGS.find(([re]) => genre && re.test(genre))?.[1] ?? ["pop"];
   const g = genre?.trim().toLowerCase();
@@ -36,7 +38,7 @@ export const tagsFor = (genre: string | null) => {
 };
 
 function toItem(id: string, name: string, artist: string, art: unknown, genre: string | null, date: unknown): MockItem | null {
-  if (SOUNDTRACK.test(name) || (genre && /soundtrack/i.test(genre))) return null;
+  if (SOUNDTRACK.test(name) || (genre && (/soundtrack/i.test(genre) || NON_ENGLISH.test(genre)))) return null;
   const poster = safeImage(art, HOSTS)?.replace(/\/\d+x\d+([a-z-]*)\.(jpg|png)$/i, "/300x300$1.$2") ?? null;
   const meta: ItemMeta = { source: "itunes", poster, summary: `By ${artist}.`, year: yearOf(date), rating: null };
   return { id: `itunes-music-${id}`, pillar: "music", title: `${artist} - ${name}`, tags: tagsFor(genre), meta };
@@ -82,6 +84,51 @@ async function search(doFetch: typeof fetch, term: string, cycle: number): Promi
   });
 }
 
+/** Deezer public API (no key; search and related checked live): fan counts are the popularity signal iTunes lacks. */
+export const MIN_FANS = 100_000;
+const fans = new Map<string, number>();
+const deezer = async (doFetch: typeof fetch, path: string) => {
+  const j = await getJson(doFetch, `https://api.deezer.com${path}`, 5000);
+  return isObj(j) && Array.isArray(j.data) ? j.data.filter(isObj) : null;
+};
+const findArtist = async (doFetch: typeof fetch, name: string) =>
+  (await deezer(doFetch, `/search/artist?${new URLSearchParams({ q: name, limit: "5" })}`))?.find((a) => norm(str(a.name) ?? "") === norm(name)) ?? null;
+const artistName = (i: MockItem) => (i.id.startsWith("itunes-artist-") ? i.title : i.title.split(" - ")[0]);
+
+/** Drops artists under MIN_FANS. A failed lookup keeps the title, so a Deezer outage does not empty Music. */
+async function popularOnly(doFetch: typeof fetch, items: MockItem[]): Promise<MockItem[]> {
+  const names = [...new Set(items.map(artistName))].filter((n) => !fans.has(n));
+  for (let i = 0; i < names.length; i += 8)
+    await Promise.all(names.slice(i, i + 8).map(async (n) => {
+      const rows = await deezer(doFetch, `/search/artist?${new URLSearchParams({ q: n, limit: "5" })}`);
+      if (rows) fans.set(n, num(rows.find((a) => norm(str(a.name) ?? "") === norm(n))?.nb_fan) ?? 0);
+    }));
+  return items.filter((i) => (fans.get(artistName(i)) ?? MIN_FANS) >= MIN_FANS);
+}
+
+/** The liked artist plus popular artists Deezer lists as related, with their albums from iTunes. */
+export async function relatedMusic(artist: string, doFetch: typeof fetch = fetch): Promise<MockItem[]> {
+  const found = await findArtist(doFetch, artist);
+  const related = found ? (await deezer(doFetch, `/artist/${num(found.id)}/related?limit=20`)) ?? [] : [];
+  const names = [artist, ...related.filter((a) => (num(a.nb_fan) ?? 0) >= MIN_FANS).map((a) => str(a.name)).filter((n): n is string => !!n && isLatinScript(n)).slice(0, 8)];
+  const lists = await Promise.all(names.map(async (name) => {
+    const q = new URLSearchParams({ term: name, media: "music", entity: "album", attribute: "artistTerm", country: "AU", limit: "8" });
+    const j = await getJson(doFetch, `https://itunes.apple.com/search?${q}`, 6000);
+    const rows = isObj(j) && Array.isArray(j.results) ? j.results.filter(isObj) : [];
+    const albums = rows.flatMap((r) => {
+      const id = r.collectionId, title = str(r.collectionName), by = str(r.artistName);
+      if (typeof id !== "number" || !title || !by || norm(by) !== norm(name)) return [];
+      const genre = str(r.primaryGenreName);
+      const it = toItem(String(id), title, by, r.artworkUrl100, genre, r.releaseDate);
+      return it ? [{ it, ar: artistOf(r.artistId, by, it, genre) }] : [];
+    }).slice(0, 2);
+    return albums.length ? [...(albums[0].ar && name !== artist ? [albums[0].ar] : []), ...albums.map((a) => a.it)] : [];
+  }));
+  const mixed: MockItem[] = [];
+  for (let k = 0; lists.some((l) => k < l.length); k++) for (const l of lists) if (l[k]) mixed.push(l[k]);
+  return spread(mixed, 24);
+}
+
 /** One artist has at most two albums per row plus one artist card; ids are unique. */
 function spread(items: MockItem[], max: number): MockItem[] {
   const ids = new Set<string>(), perArtist = new Map<string, number>();
@@ -104,5 +151,5 @@ export async function musicSection(section: SectionName, page = 1, doFetch: type
   // Round-robin across genres so no single genre or artist dominates.
   const mixed: MockItem[] = [];
   for (let k = 0; lists.some((l) => k < l.length); k++) for (const l of lists) if (l[k]) mixed.push(l[k]);
-  return spread(mixed, 20);
+  return popularOnly(doFetch, spread(mixed, 20));
 }
