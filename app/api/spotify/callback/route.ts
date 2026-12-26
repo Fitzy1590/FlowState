@@ -20,6 +20,6 @@ export async function GET(req: Request) {
   if (!u) return done("signin");
   const t = await tokenRequest({ grant_type: "authorization_code", code, redirect_uri: redirectUri(req), code_verifier: verifier }).catch(() => null);
   if (!t || !t.ok || !t.data.refresh_token) return done("error");
-  await saveLink(u.id, t.data.refresh_token, t.data.scope ?? "");
-  return done("connected");
+  const saved = await saveLink(u.id, t.data.refresh_token, t.data.scope ?? "").then(() => true, () => false);
+  return done(saved ? "connected" : "error");
 }

@@ -17,6 +17,7 @@ const csp = [
 ].join("; ");
 
 const config: NextConfig = {
+  poweredByHeader: false,
   async headers() {
     return [{
       source: "/:path*",

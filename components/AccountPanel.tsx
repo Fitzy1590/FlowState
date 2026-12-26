@@ -74,10 +74,10 @@ export default function AccountPanel() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true); setMsg("");
-    const res = await fetch(`/api/auth/${mode === "in" ? "login" : "register"}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password }) });
-    const j = await res.json().catch(() => ({}));
+    const res = await fetch(`/api/auth/${mode === "in" ? "login" : "register"}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password }) }).catch(() => null);
+    const j = (await res?.json().catch(() => null)) ?? {};
     setBusy(false);
-    if (!res.ok) { setMsg((j as { error?: string }).error ?? "Something went wrong."); return; }
+    if (!res?.ok) { setMsg((j as { error?: string }).error ?? "Something went wrong."); return; }
     setPassword("");
     setMe({ enabled: true, email: (j as { email: string }).email });
     void sync((j as { email: string }).email);
