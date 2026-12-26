@@ -27,8 +27,8 @@ export default function AccountPanel() {
 
   // Two-way sync: the newer copy wins. Pull overwrites the mirrored keys and reloads so the UI reads them.
   const sync = useCallback(async (email: string) => {
-    const res = await fetch("/api/state");
-    if (!res.ok) return;
+    const res = await fetch("/api/state").catch(() => null);
+    if (!res?.ok) return;
     const remote = ((await res.json()) as { state: CloudState | null }).state;
     if (otherAccount(localStorage.getItem(CLOUD_OWNER), email)) {
       // Another account used this browser: replace its data with this account's, never merge or upload it.
@@ -84,7 +84,8 @@ export default function AccountPanel() {
   }
 
   async function signOut() {
-    await fetch("/api/auth/logout", { method: "POST" });
+    const res = await fetch("/api/auth/logout", { method: "POST" }).catch(() => null);
+    if (!res?.ok) return; // still signed in on the server
     setMe({ enabled: true, email: null });
   }
 

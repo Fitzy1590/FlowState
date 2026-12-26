@@ -13,7 +13,7 @@ import ReactionButtons from "./ReactionButtons";
 import NuvioButton from "./NuvioButton";
 
 export default function SimilarMediaDrawer({ item, onClose }: { item: MockItem; onClose: () => void }) {
-  const [tab, setTab] = useState<PillarId>(pillars[0].id);
+  const [tab, setTab] = useState<PillarId>(item.pillar);
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", k);

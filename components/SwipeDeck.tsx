@@ -116,6 +116,8 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
       if (e.target instanceof HTMLElement && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
       if (e.altKey || e.ctrlKey || e.metaKey || e.repeat) return; // browser shortcuts and held keys never rate
       if (previewing && e.key !== "Escape") return;
+      const box = document.querySelector(".fs-deck")?.getBoundingClientRect();
+      if (!previewing && box && box.bottom < window.innerHeight / 2) return; // scrolled down to the rows: arrows scroll, not rate
       if (document.querySelector("[aria-modal=true]")) return; // an open drawer must not rate the card behind it
       if (e.key === "ArrowRight") commit("like");
       else if (e.key === "ArrowLeft") commit("pass");

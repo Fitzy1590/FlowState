@@ -5,7 +5,7 @@ import OnboardingWizard from "./OnboardingWizard";
 import { pillars } from "@/lib/pillars";
 import PillarIcon from "./PillarIcon";
 import Poster from "./Poster";
-import { mockCatalog } from "@/lib/mockCatalog";
+import { mockCatalog, type MockItem } from "@/lib/mockCatalog";
 import { STORAGE, matchScore, vocabOf, type TasteVector } from "@/lib/onboardingEngine";
 import { readTaste } from "@/lib/tasteStore";
 import { scopeTaste } from "@/lib/tasteScope";
@@ -20,6 +20,18 @@ export default function HomeGate() {
     } catch { setTaste(null); }
   }, []);
   useEffect(load, [load]);
+  // Real trending titles per section (CDN cached). Samples stand in until they arrive or if a source is down.
+  const [live, setLive] = useState<Record<string, MockItem[]>>({});
+  const ready = !!taste;
+  useEffect(() => {
+    if (!ready) return;
+    let on = true;
+    for (const p of pillars) void fetch(`/api/catalog?${new URLSearchParams({ pillar: p.id, section: "Trending" })}`)
+      .then((r) => (r.ok ? (r.json() as Promise<{ items: MockItem[] }>) : null))
+      .then((j) => { if (on && j && j.items.length >= 3) setLive((m) => ({ ...m, [p.id]: j.items })); }) // not cached locally: nothing here can be rated
+      .catch(() => {});
+    return () => { on = false; };
+  }, [ready]);
 
   if (taste === undefined) return <div className="min-h-screen" />; // holds the footer down until the profile is read
   if (taste === null) return <OnboardingWizard onDone={load} />;
@@ -35,14 +47,16 @@ export default function HomeGate() {
           <Link href="/together" className="inline-flex min-h-11 items-center rounded-[var(--radius)] border border-[var(--border)] px-5 text-sm">Pick together</Link>
         </div>
       </div>
-      <h2 className="mb-3 text-sm font-medium uppercase tracking-widest text-[var(--muted)]">Top matches (sample data)</h2>
+      <h2 className="mb-3 text-sm font-medium uppercase tracking-widest text-[var(--muted)]">Top matches</h2>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {pillars.map((p) => {
-          const top = mockCatalog.filter((i) => i.pillar === p.id)
-            .map((i) => ({ i, s: matchScore(scopeTaste(taste, p.id), i, vocabOf(mockCatalog.filter((x) => x.pillar === p.id))) })).sort((a, b) => b.s - a.s).slice(0, 3);
+          const pool = live[p.id] ?? mockCatalog.filter((i) => i.pillar === p.id);
+          const mine = scopeTaste(taste, p.id), vocab = vocabOf(pool);
+          const top = pool.map((i) => ({ i, s: matchScore(mine, i, vocab) })).sort((a, b) => b.s - a.s).slice(0, 3);
+          if (!top.length) return null; // no samples for this section: the card appears once live titles arrive
           return (
             <div key={p.id} className="fs-home-card rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4">
-              <Link href={`/${p.id}`} className="mb-2 flex items-center gap-2 font-medium hover:text-[var(--accent)]"><PillarIcon id={p.id} />{p.label}</Link>
+              <Link href={`/${p.id}`} className="mb-2 flex min-h-11 items-center gap-2 font-medium hover:text-[var(--accent)]"><PillarIcon id={p.id} />{p.label}{!live[p.id] && <span className="text-xs font-normal text-[var(--muted)]">sample</span>}</Link>
               <div className="mb-3 grid grid-cols-3 gap-2">{top.map(({ i }) => <Poster key={i.id} item={i} />)}</div>
               <ul className="space-y-1 text-sm">
                 {top.map(({ i, s }) => (

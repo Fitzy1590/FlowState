@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { pillars, type PillarId } from "@/lib/pillars";
+import { mockCatalog } from "@/lib/mockCatalog";
 import { catalogFor, buildTaste, emptyPicks, type TasteVector } from "@/lib/onboardingEngine";
 import { readTaste } from "@/lib/tasteStore";
-import { buildVotingCard, encodeShare, tally, tasteOverlap, type Votes } from "@/lib/social/watchTogetherEngine";
+import { buildVotingCard, decodeShare, encodeShare, tally, tasteOverlap, type Votes } from "@/lib/social/watchTogetherEngine";
 
 // MOCK partner: a fixed taste standing in for a linked account.
 const guest = (() => { const p = emptyPicks(); p.movies = ["movies-2", "movies-8", "movies-9"]; p.shows = ["shows-4", "shows-7"]; p.books = ["books-7", "books-4"]; return buildTaste(p); })();
@@ -16,9 +17,15 @@ export default function TogetherBoard() {
   const [pillar, setPillar] = useState<PillarId>("movies");
   const [mine, setMine] = useState<Record<string, boolean>>({});
   const [copied, setCopied] = useState(false);
-  useEffect(() => { setMe(readTaste()); }, []);
+  const [shared, setShared] = useState<string[] | null>(null); // a shortlist opened from someone's link
+  useEffect(() => {
+    setMe(readTaste());
+    const ids = decodeShare(new URLSearchParams(location.search).get("c") ?? "");
+    const first = mockCatalog.find((i) => i.id === ids?.[0]);
+    if (ids && first) { setShared(ids); setPillar(first.pillar); }
+  }, []);
 
-  const card = useMemo(() => (me ? buildVotingCard(catalogFor(pillar), me, guest, 7) : null), [me, pillar]);
+  const card = useMemo(() => (me ? buildVotingCard(shared ? mockCatalog.filter((i) => shared.includes(i.id)) : catalogFor(pillar), me, guest, shared?.length ?? 7) : null), [me, pillar, shared]);
   if (!me || !card) return <p className="text-[var(--muted)]">Finish onboarding on the home page first.</p>;
 
   // Guest votes are simulated: in when their own match score is 40 or more.
@@ -43,7 +50,7 @@ export default function TogetherBoard() {
           </div>
           <label className="flex flex-col gap-1 text-sm text-[var(--muted)]">
             Pick from
-            <select value={pillar} onChange={(e) => { setPillar(e.target.value as PillarId); setMine({}); }} className={`min-h-11 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] px-3 text-[var(--text)] ${ring}`}>
+            <select value={pillar} onChange={(e) => { setPillar(e.target.value as PillarId); setMine({}); setShared(null); }} className={`min-h-11 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] px-3 text-[var(--text)] ${ring}`}>
               {pillars.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
             </select>
           </label>
@@ -93,7 +100,7 @@ export default function TogetherBoard() {
           <label htmlFor="share" className="mb-1 block text-sm text-[var(--muted)]">Share this card (expires in 7 days, no account data)</label>
           <div className="flex gap-2">
             <input id="share" readOnly value={share} onFocus={(e) => e.currentTarget.select()} className={`min-h-11 min-w-0 flex-1 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--bg)] px-2 text-xs ${ring}`} />
-            <button onClick={() => { navigator.clipboard?.writeText(share); setCopied(true); setTimeout(() => setCopied(false), 1500); }} className={`min-h-11 rounded-[var(--radius)] border border-[var(--border)] px-3 text-sm ${ring}`}>{copied ? "Copied" : "Copy"}</button>
+            <button onClick={() => void navigator.clipboard?.writeText(share).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }, () => {})} className={`min-h-11 rounded-[var(--radius)] border border-[var(--border)] px-3 text-sm ${ring}`}>{copied ? "Copied" : "Copy"}</button>
           </div>
         </div>
         <p className="mt-4 text-xs text-[var(--muted)]">Sample data. Guest votes are simulated and there is no live relay yet.</p>

@@ -36,14 +36,14 @@ export default function ReviewScoreBar({ item, compact = false }: { item: Pick<M
         return (
           <li key={s.name}>
             {src && !compact
-              ? <a href={src.url(item.title)} target="_blank" rel="noopener noreferrer" className={`${chip} border-[var(--accent)] hover:text-[var(--accent)]`}>{body}</a>
+              ? <a href={src.url(item.title)} target="_blank" rel="noopener noreferrer" className={`${chip} min-h-11 border-[var(--accent)] hover:text-[var(--accent)]`}>{body}</a>
               : <span className={`${chip} border-[var(--border)]`}>{body}</span>}
           </li>
         );
       })}
       {outs.map((s) => (
         <li key={s.name}>
-          <a href={s.url(item.title)} target="_blank" rel="noopener noreferrer" className={`${chip} border-[var(--border)] text-[var(--muted)] hover:text-[var(--accent)]`}>{s.name}</a>
+          <a href={s.url(item.title)} target="_blank" rel="noopener noreferrer" className={`${chip} min-h-11 border-[var(--border)] text-[var(--muted)] hover:text-[var(--accent)]`}>{s.name}</a>
         </li>
       ))}
     </ul>

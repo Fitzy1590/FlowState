@@ -13,6 +13,8 @@ export async function db(): Promise<Pool> {
   const connectionString = url();
   if (!connectionString) throw new Error("no database configured");
   pool ??= new Pool({ connectionString, max: 3, idleTimeoutMillis: 10_000, connectionTimeoutMillis: 5_000 });
+  // Without a listener, a dropped idle connection is an uncaught exception that kills the instance.
+  if (!pool.listenerCount("error")) pool.on("error", (e) => console.error("db pool", e.message));
   // Idempotent schema: no separate migration step to run.
   ready ??= pool
     .query(`

@@ -45,14 +45,9 @@ export default function OnboardingWizard({ onDone }: { onDone: () => void }) {
     <section aria-labelledby="ob-title" className="max-w-3xl">
       {state.step === "link" && (
         <div>
-          <h1 id="ob-title" className="mb-2 text-2xl font-semibold">Link your accounts</h1>
-          <p className="mb-4 text-[var(--muted)]">Nuvio library import is in the sidebar once you sign in. Trakt linking is in review. You can seed your taste by hand now.</p>
-          <div className="mb-6 grid gap-3 sm:grid-cols-2">
-            {["Trakt", "Nuvio", "Spotify", "YouTube Music"].map((n) => (
-              <button key={n} disabled className={ghost}>{n} (coming soon)</button>
-            ))}
-          </div>
-          <button className={primary} onClick={() => dispatch({ type: "next" })}>Continue without linking</button>
+          <h1 id="ob-title" className="mb-2 text-2xl font-semibold">Start with your favourites</h1>
+          <p className="mb-6 text-[var(--muted)]">Pick titles you love in each section. You can connect Nuvio and Spotify later, after you sign in.</p>
+          <button className={primary} onClick={() => dispatch({ type: "next" })}>Start picking</button>
         </div>
       )}
 

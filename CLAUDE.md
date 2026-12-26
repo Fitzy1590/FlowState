@@ -1,6 +1,6 @@
 # FlowState
 
-Web-first 6-pillar recommendation hub (movies, shows, music, games, books, audiobooks). Next.js 15 App Router, TypeScript, Tailwind, Framer Motion.
+Web-first 9-section recommendation hub (movies, shows, anime, documentaries, music, games, books, audiobooks, podcasts). Next.js 15 App Router, TypeScript, Tailwind, Framer Motion.
 
 ## Read first
 - `SPEC.md` is the source of truth. `FEATURE_PROGRESS.md` tracks status. Update both with each change.

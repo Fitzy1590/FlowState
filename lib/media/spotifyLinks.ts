@@ -7,7 +7,7 @@ export type SpotifyLinks = { artist: string; album: string | null };
 const OPEN = /^https:\/\/open\.spotify\.com\//;
 let token: { v: string; exp: number } | null = null;
 
-async function getToken(id: string, secret: string, doFetch: typeof fetch): Promise<string | null> {
+export async function getToken(id: string, secret: string, doFetch: typeof fetch): Promise<string | null> {
   if (token && token.exp > Date.now() + 30_000) return token.v;
   try {
     const res = await doFetch("https://accounts.spotify.com/api/token", {
