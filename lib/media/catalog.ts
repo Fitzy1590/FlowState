@@ -1,4 +1,3 @@
-import type { PillarId } from "../pillars";
 import type { ItemMeta, MockItem } from "../mockCatalog";
 import { getJson, isObj, num, str, yearOf } from "./shared";
 import { hasRtScore, primeRtScores } from "./rtGate";
@@ -126,10 +125,6 @@ export async function tmdbItem(token: string, pillar: "movies" | "shows", tmdbId
   return { id: `tmdb-${pillar}-${tmdbId}`, pillar, title, tags: [...tags], meta: {
     source: "tmdb", poster: path && POSTER.test(path) ? `https://image.tmdb.org/t/p/w342${path}` : null, ...wideArt(r.backdrop_path), summary: str(r.overview),
     year: yearOf(r.release_date) ?? yearOf(r.first_air_date), rating: rating && rating > 0 ? Math.round(rating * 10) / 10 : null, lang: str(r.original_language) ?? undefined } };
-}
-
-export function supportsLive(pillar: PillarId): pillar is "movies" | "shows" | "games" {
-  return pillar === "movies" || pillar === "shows" || pillar === "games";
 }
 
 /** Documentary subject rows: TMDB keyword search, kept to documentary genre (99), English, with the same vote floor. Search terms are UNVERIFIED live. */

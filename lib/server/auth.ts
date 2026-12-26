@@ -30,6 +30,7 @@ const sid = (token: string) => createHash("sha256").update(token).digest("hex");
 export async function createSession(userId: string): Promise<void> {
   const token = randomBytes(32).toString("base64url");
   const pool = await db();
+  await pool.query("DELETE FROM sessions WHERE exp < now()");
   await pool.query("INSERT INTO sessions (id, user_id, exp) VALUES ($1, $2, now() + ($3 || ' days')::interval)", [sid(token), userId, String(SESSION_DAYS)]);
   (await cookies()).set(COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: SESSION_DAYS * 86400 });
 }

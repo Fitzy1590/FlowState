@@ -25,10 +25,10 @@ export default function SpotifyPanel() {
 
   async function importTaste() {
     setBusy(true); setMsg("");
-    const res = await fetch("/api/spotify/import", { method: "POST" });
-    const j = (await res.json().catch(() => ({}))) as { error?: string; artists?: number; matched?: number; tags?: Record<string, number>; names?: string[] };
+    const res = await fetch("/api/spotify/import", { method: "POST" }).catch(() => null);
+    const j = ((await res?.json().catch(() => null)) ?? {}) as { error?: string; artists?: number; matched?: number; tags?: Record<string, number>; names?: string[] };
     setBusy(false);
-    if (!res.ok) { setMsg(j.error === "not connected" ? "Spotify link expired. Connect again." : "Import failed. Try again later."); return; }
+    if (!res?.ok) { setMsg(j.error === "not connected" ? "Spotify link expired. Connect again." : "Import failed. Try again later."); return; }
     if (!j.matched) { setMsg("Spotify returned no artists to learn from."); return; }
     const cur = readTaste(); // Spotify teaches the Music section only
     localStorage.setItem(STORAGE.taste, JSON.stringify(seedTaste(cur, Object.fromEntries(Object.entries(j.tags ?? {}).map(([t, w]) => [`music:${t}`, w])))));
@@ -39,8 +39,9 @@ export default function SpotifyPanel() {
 
   async function disconnect() {
     setBusy(true);
-    await fetch("/api/spotify/disconnect", { method: "POST" });
+    const res = await fetch("/api/spotify/disconnect", { method: "POST" }).catch(() => null);
     setBusy(false);
+    if (!res?.ok) { setMsg("Could not disconnect. Check your connection and try again."); return; }
     setS((p) => (p ? { ...p, connected: false } : p));
     setMsg("Disconnected. To revoke access fully, remove FlowState at spotify.com/account/apps.");
   }

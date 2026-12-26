@@ -33,9 +33,16 @@ export function rememberItems(items: MockItem[]) {
   } catch {}
 }
 
+// Parsing hundreds of cached items once per tile is wasteful, so the result is kept until the stored text changes.
+let parsed: { raw: string; items: MockItem[] } = { raw: "{}", items: [] };
+
 export function knownItems(pillar: PillarId): MockItem[] {
   let stored: MockItem[] = [];
-  try { stored = Object.values(JSON.parse(localStorage.getItem(ITEMS_KEY) ?? "{}") as Record<string, MockItem>); } catch {}
+  try {
+    const raw = localStorage.getItem(ITEMS_KEY) ?? "{}";
+    if (raw !== parsed.raw) parsed = { raw, items: Object.values(JSON.parse(raw) as Record<string, MockItem>) };
+    stored = parsed.items;
+  } catch {}
   return [...mockCatalog, ...stored].filter((i) => i.pillar === pillar && keepItem(i));
 }
 

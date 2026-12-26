@@ -11,8 +11,8 @@ export const nuvioStatus = (force = false): Promise<Status> => {
   if (force || !cached) cached = fetch("/api/nuvio/connect").then((r) => (r.ok ? (r.json() as Promise<Status>) : null)).catch(() => null);
   return cached;
 };
-export function useNuvio(): Status {
-  const [s, setS] = useState<Status>(null);
+export function useNuvio(): Status | undefined {
+  const [s, setS] = useState<Status>(); // undefined while loading, null when the check failed
   useEffect(() => {
     const load = (force = false) => void nuvioStatus(force).then(setS);
     load();
@@ -28,28 +28,29 @@ export default function NuvioPanel() {
   const [text, setText] = useState("");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  if (st === undefined) return null;
   if (!st) return <details className="fs-nuvio mt-6 text-xs"><summary className="min-h-11 cursor-pointer py-3 text-[var(--text)]">Nuvio</summary><p className="text-[var(--muted)]">Could not check Nuvio status. Reload the page.</p></details>;
   const change = () => window.dispatchEvent(new Event(NUVIO_EVENT));
   async function connect(e: React.FormEvent) {
     e.preventDefault(); setBusy(true); setMsg("");
-    const r = await fetch("/api/nuvio/connect", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ session: text }) });
-    const j = (await r.json().catch(() => ({}))) as { error?: string };
+    const r = await fetch("/api/nuvio/connect", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ session: text }) }).catch(() => null);
+    const j = ((await r?.json().catch(() => null)) ?? {}) as { error?: string };
     setBusy(false);
-    if (!r.ok) { setMsg(j.error ?? "Could not connect."); return; }
+    if (!r?.ok) { setMsg(j.error ?? "Could not connect."); return; }
     setText(""); change();
   }
   async function importLibrary() {
     setBusy(true); setMsg("");
     const seen = (JSON.parse(localStorage.getItem("fs-swipes") ?? "[]") as { itemId: string }[]).map((e) => e.itemId);
-    const r = await fetch("/api/nuvio/import", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ exclude: seen }) });
-    const j = (await r.json().catch(() => ({}))) as { error?: string; items?: MockItem[]; total?: number };
+    const r = await fetch("/api/nuvio/import", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ exclude: seen }) }).catch(() => null);
+    const j = ((await r?.json().catch(() => null)) ?? {}) as { error?: string; items?: MockItem[]; total?: number };
     setBusy(false);
-    if (!r.ok || !j.items) { setMsg(j.error ?? "Import failed."); return; }
+    if (!r?.ok || !j.items) { setMsg(j.error ?? "Import failed."); return; }
     rememberItems(j.items);
     const n = likeMany(j.items);
     setMsg(n ? `Added ${n} of your Nuvio titles to your taste profile.` : `Nothing new to add (${j.total ?? 0} in your Nuvio library).`);
   }
-  async function disconnect() { await fetch("/api/nuvio/connect", { method: "DELETE" }); change(); }
+  async function disconnect() { await fetch("/api/nuvio/connect", { method: "DELETE" }).catch(() => null); change(); }
   const box = "min-h-11 w-full rounded-[var(--radius)] border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--text)]";
   if (!st.available) return <details className="fs-nuvio mt-6 text-xs"><summary className="min-h-11 cursor-pointer py-3 text-[var(--text)]">Nuvio (not ready)</summary><p className="text-[var(--muted)]">{st.reason ?? "Nuvio is not set up on this site."}</p></details>;
   return (

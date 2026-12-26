@@ -2,22 +2,16 @@ import type { PillarId } from "../pillars";
 import { createTmdbProvider, type TmdbRef } from "./tmdb";
 import { createIgdbProvider } from "./igdb";
 import { getJson, isObj, norm, safeImage } from "./shared";
+import { getToken } from "./spotifyLinks";
 
 export type PreviewSource = { kind: "youtube"; id: string } | { kind: "audio"; url: string; title?: string; clip?: number } | { kind: "spotify"; url: string } | { kind: "none" };
 const NONE: PreviewSource = { kind: "none" };
 const key = (v: unknown) => (typeof v === "string" ? norm(v) : "");
 const AUDIO_HOST = /(^|\.)(mzstatic\.com|itunes\.apple\.com)$/;
 
-/** Spotify client-credentials token, or null on any failure. */
-async function spotifyToken(env: Record<string, string | undefined>, doFetch: typeof fetch): Promise<string | null> {
-  const basic = Buffer.from(`${env.SPOTIFY_CLIENT_ID}:${env.SPOTIFY_CLIENT_SECRET}`).toString("base64");
-  const t = await doFetch("https://accounts.spotify.com/api/token", { method: "POST", headers: { Authorization: `Basic ${basic}`, "Content-Type": "application/x-www-form-urlencoded" }, body: "grant_type=client_credentials", signal: AbortSignal.timeout(5000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  return isObj(t) && typeof t.access_token === "string" ? t.access_token : null;
-}
-
 /** Spotify's own embed player for a show (Spotify serves the audio; nothing is ripped or re-hosted). Show id from search, market AU. */
 async function spotifyShowEmbed(title: string, env: Record<string, string | undefined>, doFetch: typeof fetch): Promise<PreviewSource> {
-  const tok = await spotifyToken(env, doFetch);
+  const tok = await getToken(env.SPOTIFY_CLIENT_ID!, env.SPOTIFY_CLIENT_SECRET!, doFetch);
   if (!tok) return NONE;
   const q = new URLSearchParams({ q: title.slice(0, 250), type: "show", market: "AU", limit: "5" });
   const j = await doFetch(`https://api.spotify.com/v1/search?${q}`, { headers: { Authorization: `Bearer ${tok}` }, signal: AbortSignal.timeout(5000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
@@ -49,7 +43,7 @@ async function latestEpisode(title: string, itunesId: string | null, doFetch: ty
 
 /** Most popular track by this artist (Spotify search returns a popularity score 0-100). Null on any failure. */
 async function spotifyTopTrack(artist: string, env: Record<string, string | undefined>, doFetch: typeof fetch): Promise<string | null> {
-  const tok = await spotifyToken(env, doFetch);
+  const tok = await getToken(env.SPOTIFY_CLIENT_ID!, env.SPOTIFY_CLIENT_SECRET!, doFetch);
   if (!tok) return null;
   const q = new URLSearchParams({ q: `artist:"${artist}"`, type: "track", market: "AU", limit: "20" });
   const j = await doFetch(`https://api.spotify.com/v1/search?${q}`, { headers: { Authorization: `Bearer ${tok}` }, signal: AbortSignal.timeout(5000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);

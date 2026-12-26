@@ -20,6 +20,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   }, [open]);
+  const [offline, setOffline] = useState(false);
+  useEffect(() => {
+    const sync = () => setOffline(!navigator.onLine);
+    sync();
+    window.addEventListener("online", sync);
+    window.addEventListener("offline", sync);
+    return () => { window.removeEventListener("online", sync); window.removeEventListener("offline", sync); };
+  }, []);
   const here = pillars.find((p) => path === `/${p.id}`)?.label ?? (path === "/together" ? "Together" : path === "/profile" ? "Your taste" : "FlowState");
   return (
     <div data-open={open} className="fs-shell min-h-screen md:grid md:grid-cols-[240px_1fr]">
@@ -65,6 +73,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
       <div className="fs-main min-w-0">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-[var(--radius)] focus:bg-[var(--accent)] focus:px-3 focus:py-2 focus:text-[var(--bg)]">Skip to content</a>
+        <p role="status" className={offline ? "border-b border-[var(--accent)] bg-[var(--surface)] px-6 py-3 text-sm" : "sr-only"}>{offline ? "You are offline. New titles will load when you reconnect." : ""}</p>
         <main id="main" className="p-6">{children}</main>
         <footer className="mx-6 mt-4 border-t border-[var(--border)] py-6 text-xs leading-relaxed text-[var(--muted)]">
           <p className="mb-1 font-medium text-[var(--text)]">FlowState</p>

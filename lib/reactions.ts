@@ -6,20 +6,26 @@ import { SWIPE_STORAGE, adjustTaste, revertTaste, type SwipeEvent } from "./swip
 export type Reaction = "like" | "pass" | null;
 export const TASTE_EVENT = "fs-taste-changed";
 
-const read = <T,>(key: string, fallback: T): T => {
-  try { const v = localStorage.getItem(key); return v ? (JSON.parse(v) as T) : fallback; } catch { return fallback; }
-};
+let parsed: { raw: string | null; events: SwipeEvent[] } = { raw: null, events: [] };
+/** Every tile asks for its reaction, so the history is parsed only when it changes. Treat the array as read-only. */
+function history(): SwipeEvent[] {
+  try {
+    const raw = localStorage.getItem(SWIPE_STORAGE);
+    if (raw !== parsed.raw) parsed = { raw, events: raw ? (JSON.parse(raw) as SwipeEvent[]) : [] };
+    return parsed.events;
+  } catch { return []; }
+}
 
 /** Latest like/pass recorded for an item, or null. */
 export function getReaction(itemId: string): Reaction {
-  const ev = read<SwipeEvent[]>(SWIPE_STORAGE, []).filter((e) => e.itemId === itemId && e.action !== "preview").pop();
+  const ev = history().filter((e) => e.itemId === itemId && e.action !== "preview").pop();
   return ev ? (ev.action as Reaction) : null;
 }
 
 /** Set or clear a like/dislike. Replaces any earlier reaction to the same item. Pressing the same state again clears it. */
 export function toggleReaction(item: Pick<MockItem, "id" | "tags" | "pillar"> & { title?: string }, want: "like" | "pass"): Reaction {
   let taste = readTaste() ?? {}; // a first like starts the profile
-  let events = read<SwipeEvent[]>(SWIPE_STORAGE, []);
+  let events = history();
   const prev = getReaction(item.id);
   if (prev) {
     const old = events.find((e) => e.itemId === item.id && e.action === prev);
@@ -40,7 +46,7 @@ export function toggleReaction(item: Pick<MockItem, "id" | "tags" | "pillar"> & 
 /** Record many likes at once (library imports). Skips items already reacted to. Starts a profile when none exists. */
 export function likeMany(items: (Pick<MockItem, "id" | "tags" | "pillar"> & { title?: string })[]): number {
   let taste = readTaste() ?? {};
-  const events = read<SwipeEvent[]>(SWIPE_STORAGE, []);
+  const events = [...history()];
   const done = new Set(events.map((e) => e.itemId));
   let n = 0;
   for (const it of items) {

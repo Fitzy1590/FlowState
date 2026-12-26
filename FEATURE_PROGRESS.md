@@ -101,3 +101,4 @@ Legend: [ ] not started, [~] scaffolded only, [x] done
 
 - [x] Related picks from liked titles lead every section; popularity floor for music and games (not verified live).
 - [x] Quality pass (PR 73): React, accessibility and performance skills added with a path rule; layout shift fixed, a11y violations fixed, IGDB and token-crypto tests. Lab measured locally; not checked live.
+- [x] Full audit (2026-12-26): offline and request-failure handling, shared Together links open, arrows rate only with the deck on screen, live titles on home, dead code removed, 80 tests. Not checked live.
