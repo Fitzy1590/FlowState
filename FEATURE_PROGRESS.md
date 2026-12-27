@@ -6,7 +6,8 @@ Updated 2026-12-26. Earlier entries, one per change, are in `docs/progress-log.m
 | Feature | Status | Notes |
 |---|---|---|
 | Nine sections with live titles | Live, except Books | Books still show samples: no `GOOGLE_BOOKS_KEY` |
-| House Lights, the default theme | Live | Six other themes stay as options |
+| Contact Sheet, the default theme | In PR 76 | Sheet rating, save and undo |
+| House Lights theme | Live | Option in the theme picker, with six others |
 | Accounts and sync across devices | Live | No email verification or password reset |
 | Posters and summaries | Live | TMDB and IGDB confirmed |
 | Swipe deck, endless supply, undo | Built | |
@@ -29,8 +30,8 @@ Updated 2026-12-26. Earlier entries, one per change, are in `docs/progress-log.m
 - [x] `ARCHITECTURE.md` updated with the data flow and missing routes.
 - [x] Reviewer and steward agents added in `.claude/agents/`.
 - [x] `VOTING_CARD.html`: three new concepts beside House Lights.
-- [ ] Luke picks a concept.
-- [ ] Phase 2: build the pick.
+- [x] Luke picked Contact Sheet (2026-12-27); House Lights stays as an option.
+- [x] Phase 2: built. Typecheck, 84 tests, build and contrast audit pass. Checked in a browser with mocked data, not live posters.
 
 ## Token skill repositories read (2026-12-26)
 None was copied in. Useful points were restated in `CLAUDE.md` and `.claude/settings.json`.

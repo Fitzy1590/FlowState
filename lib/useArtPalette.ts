@@ -8,9 +8,10 @@ const subscribe = (cb: () => void) => {
   o.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   return () => o.disconnect();
 };
-/** True while the House Lights theme is active. Follows the theme picker without a reload. */
-export const useHouseLights = () =>
-  useSyncExternalStore(subscribe, () => document.documentElement.dataset.theme === "house-lights", () => false);
+/** True while the named theme is active. Follows the theme picker without a reload. */
+export const useThemeIs = (id: string) =>
+  useSyncExternalStore(subscribe, () => document.documentElement.dataset.theme === id, () => false);
+export const useHouseLights = () => useThemeIs("house-lights");
 
 const cache = new Map<string, Promise<ArtPalette | null>>();
 

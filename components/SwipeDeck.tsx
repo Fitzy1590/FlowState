@@ -9,7 +9,7 @@ import { curate, isEstablished } from "@/lib/recommendations/curate";
 import { scopeTaste, migrateTaste, eventsFor } from "@/lib/tasteScope";
 import { matchLabel } from "@/lib/matchLabel";
 import { knownItems } from "@/lib/useCatalog";
-import { SWIPE_STORAGE, adjustTaste, rebuildTaste, revertTaste, decide, type SwipeAction, type SwipeEvent } from "@/lib/swipeEngine";
+import { SWIPE_STORAGE, adjustTaste, rebuildTaste, revertTaste, decide, lastGroup, type SwipeAction, type SwipeEvent } from "@/lib/swipeEngine";
 import PreviewPlayer from "./PreviewPlayer";
 import NuvioButton from "./NuvioButton";
 import Reviews from "./Reviews";
@@ -17,7 +17,9 @@ import Credits from "./Credits";
 import ReviewScoreBar from "./ReviewScoreBar";
 import RtCard from "./RtCard";
 import HouseStage from "./HouseStage";
-import { useHouseLights } from "@/lib/useArtPalette";
+import ContactSheet from "./ContactSheet";
+import type { Mark } from "@/lib/contactSheet";
+import { useHouseLights, useThemeIs } from "@/lib/useArtPalette";
 import { useMeta } from "@/lib/media/useMeta";
 import type { PillarId } from "@/lib/pillars";
 
@@ -33,6 +35,7 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
   const [events, setEvents] = useState<SwipeEvent[]>([]);
   const [previewing, setPreviewing] = useState(false);
   const house = useHouseLights();
+  const sheet = useThemeIs("contact-sheet");
   const [focus, setFocus] = useState<string | null>(null); // House Lights: a title picked from the up-next strip
 
   useEffect(() => {
@@ -96,13 +99,25 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
     localStorage.setItem(SWIPE_STORAGE, JSON.stringify(nextEvents));
     window.dispatchEvent(new Event("fs-taste-changed"));
   }
+  /** Contact Sheet: every mark on the sheet is saved as one group. */
+  function commitMany(marks: [MockItem, Mark][]) {
+    if (!taste || !marks.length) return;
+    const ts = Date.now();
+    const nextTaste = marks.reduce((t, [i, a]) => adjustTaste(t, i.tags, a, i.pillar), taste);
+    const nextEvents = [...events, ...marks.map(([i, a]): SwipeEvent => ({ itemId: i.id, action: a, ts, title: i.title, tags: i.tags, pillar: i.pillar }))];
+    setTaste(nextTaste);
+    setEvents(nextEvents);
+    localStorage.setItem(STORAGE.taste, JSON.stringify(nextTaste));
+    localStorage.setItem(SWIPE_STORAGE, JSON.stringify(nextEvents));
+    window.dispatchEvent(new Event("fs-taste-changed"));
+  }
   function undo() {
     const last = events[events.length - 1];
     if (!last || !taste) return;
-    // Reverse the saved rating itself, so undo still works after a reload.
-    const tags = last.tags ?? knownItems(pillar).find((i) => i.id === last.itemId)?.tags ?? [];
-    const prev = revertTaste(taste, tags, last.action, last.pillar);
-    const nextEvents = events.slice(0, -1);
+    // Reverse the saved ratings themselves, so undo still works after a reload.
+    const n = lastGroup(events);
+    const prev = events.slice(-n).reduce((t, e) => revertTaste(t, e.tags ?? knownItems(pillar).find((i) => i.id === e.itemId)?.tags ?? [], e.action, e.pillar), taste);
+    const nextEvents = events.slice(0, -n);
     setTaste(prev);
     setEvents(nextEvents);
     setFocus(last.itemId); // House Lights shows the title again
@@ -113,6 +128,7 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
+      if (sheet) return; // the sheet handles keys on the focused poster
       if (e.target instanceof HTMLElement && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
       if (e.altKey || e.ctrlKey || e.metaKey || e.repeat) return; // browser shortcuts and held keys never rate
       if (previewing && e.key !== "Escape") return;
@@ -132,6 +148,7 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
   if (loading) return <p className="text-[var(--muted)]">Loading titles.</p>;
   if (!top) return <p className="text-[var(--muted)]">{busy ? "Loading a fresh series of titles." : "You have been through every title we could find here. New ones will appear as sources update."}</p>;
 
+  if (sheet) return <ContactSheet key={pillar} pillar={pillar} picks={picks} because={because} canUndo={events.length > 0} onSave={commitMany} onUndo={undo} />;
   if (house) return <HouseStage picks={picks} canUndo={events.length > 0} previewing={previewing} onCommit={commit} onUndo={undo} onFocus={setFocus} onClosePreview={() => setPreviewing(false)} />;
 
   const wide = pillar === "movies" || pillar === "shows";

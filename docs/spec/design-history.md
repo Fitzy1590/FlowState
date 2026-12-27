@@ -3,7 +3,7 @@
 Moved unchanged from SPEC.md on 2026-12-26, with the old section numbers, which some code comments still use. "OPEN" and "UNVERIFIED" are as first written; confirm before relying on them.
 
 ## 9. Themes (7: the 6 confirmed by Luke from `flowstate/mockups/full-themes-6.png`, plus House Lights)
-Editorial Cream, Cyber Teal, Tactical HUD, Swiss Grid, Ink and Gold, Soft Bento, House Lights (default, section 9a). Each is a full theme in `lib/themes.ts`: tokens, its own self-hosted typefaces (no system fonts: Fraunces + Instrument Sans, Chakra Petch + Sora + Martian Mono, Martian Mono + IBM Plex Sans, Schibsted Grotesk + Hanken Grotesk, Cormorant Garamond + Jost, Bricolage Grotesque + Figtree, via `@fontsource` packages imported in `app/layout.tsx`), nav placement, and a scoped CSS block for header, `PillarHero` layout, carousel titles and cards. The 14 earlier colour-variant themes were removed; a stored id that no longer exists falls back to the default. ASSUMPTION: the "confirmed themes" are these six mocks. Design pipeline: taste -> unslop -> impeccable.
+Editorial Cream, Cyber Teal, Tactical HUD, Swiss Grid, Ink and Gold, Soft Bento, House Lights (the default until Contact Sheet, 2026-12-27). Each is a full theme in `lib/themes.ts`: tokens, its own self-hosted typefaces (no system fonts: Fraunces + Instrument Sans, Chakra Petch + Sora + Martian Mono, Martian Mono + IBM Plex Sans, Schibsted Grotesk + Hanken Grotesk, Cormorant Garamond + Jost, Bricolage Grotesque + Figtree, via `@fontsource` packages imported in `app/layout.tsx`), nav placement, and a scoped CSS block for header, `PillarHero` layout, carousel titles and cards. The 14 earlier colour-variant themes were removed; a stored id that no longer exists falls back to the default. ASSUMPTION: the "confirmed themes" are these six mocks. Design pipeline: taste -> unslop -> impeccable.
 
 ## 9a. Visual identity vote (2026-12-24, DECIDED)
 Luke asked for one signature identity. Five concepts are mocked in `VOTING_CARD.html`, listed in `.claude/VOTING_CARD.md`: Signal, The Good Shelf, Tonight's Listings, House Lights, Interchange. 
@@ -16,3 +16,6 @@ Luke asked for one signature identity. Five concepts are mocked in `VOTING_CARD.
 - Baseline problems to fix whichever wins: on phones about 300px of logo, menu, theme picker and Nuvio panel sits above the first title; the top match and the swipe card compete; missing scores take a large empty panel.
 - DECIDED: the six themes stay as options.
 - OPEN: Tonight's Listings needs running times, which no list endpoint returns today.
+
+## Vote 2 (2026-12-27)
+Options: Contact Sheet, Scope, Head to Head, keep House Lights. Luke picked Contact Sheet as the default and kept House Lights as an option.

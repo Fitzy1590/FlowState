@@ -48,14 +48,10 @@ Next.js 15 App Router, React 19, TypeScript strict, Tailwind 3, Framer Motion, P
 - Tab and screen switches have no transition. Motion only follows the finger or shows a result.
 - `npm run typecheck`, `npm test`, `npm run build` and `npm run audit:contrast` pass.
 
-## 7. Visual identity vote 2 (OPEN, 2026-12-26)
-Mockups: `VOTING_CARD.html`. Summary: `.claude/VOTING_CARD.md`. The result of vote 1 (House Lights, live now as the default) is in `docs/spec/design-history.md`.
-- [ ] Contact Sheet: rate a whole sheet of posters at once
-- [ ] Scope: distance from the centre is match strength
-- [ ] Head to Head: choose between two titles, the winner stays
-- [ ] Keep House Lights
+## 7. Visual identity (vote 2 closed 2026-12-27)
+Luke picked Contact Sheet and asked to keep House Lights as an option. Contact Sheet is the default for anyone with no saved theme; House Lights and the six older themes stay in the picker. Vote records: `VOTING_CARD.html`, `.claude/VOTING_CARD.md`, `docs/spec/design-history.md`.
 
-No Phase 2 code until Luke picks. A new pick is added as a theme beside the current seven, and becomes the default only when Luke says so.
+In Contact Sheet the Deck row of section 4 reads: a sheet of 18 posters (9 on phones); a tap cycles like, pass, clear; Save records the marks and refills only those frames; unsaved marks survive a reload; undo reverts the whole save; on a focused poster Right likes, Left passes, Up previews.
 
 ## 8. Audit findings (2026-12-26)
 Measured on commit `d5cfebe` with a local production build and no provider keys, unless marked.

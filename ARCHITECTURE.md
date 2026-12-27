@@ -10,7 +10,7 @@ flowchart LR
   L --> T[lib/tasteScope.ts]
   F --> K[lib/recommendations/curate.ts]
   T --> K
-  K --> S[SwipeDeck or HouseStage]
+  K --> S[SwipeDeck, ContactSheet or HouseStage]
   S -->|rating| L
   L <-->|signed in| A["/api/state to Postgres"]
 ```
@@ -19,8 +19,8 @@ flowchart LR
 | Area | Path | Role |
 |---|---|---|
 | Pages | `app/page.tsx`, `app/[pillar]`, `app/profile`, `app/together` | UI entry points; a "pillar" is a section |
-| Deck | `components/SwipeDeck.tsx`, `components/HouseStage.tsx` | state and keys; House Lights view of the same picks |
-| Themes | `lib/themes.ts`, `app/house-lights.css`, `app/globals.css` | tokens on `<html data-theme>`, layout per theme |
+| Deck | `components/SwipeDeck.tsx`, `components/ContactSheet.tsx`, `lib/contactSheet.ts`, `components/HouseStage.tsx` | state and keys; sheet and House Lights views of the same picks. Unsaved sheet marks live in sessionStorage `fs-sheet:<section>` |
+| Themes | `lib/themes.ts`, `app/contact-sheet.css`, `app/house-lights.css`, `app/globals.css` | tokens on `<html data-theme>`, layout per theme |
 | Feed | `lib/useFeed.ts`, `lib/useCatalog.ts`, `lib/useRelated.ts` | paged live rows, de-duplication, related picks, sample fallback |
 | Scoring | `lib/onboardingEngine.ts`, `lib/swipeEngine.ts`, `lib/tasteScope.ts`, `lib/recommendations/` | pure taste and match functions |
 | Providers | `lib/media/` | fetching is server only; `language`, `useMeta` and `useScores` also run in the browser |

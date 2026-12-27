@@ -1,5 +1,6 @@
 import "./globals.css";
 import "./house-lights.css";
+import "./contact-sheet.css";
 // Self-hosted typefaces (bundled by Next from node_modules; no third-party font request, no system-font reliance).
 import "@fontsource-variable/fraunces";
 import "@fontsource-variable/instrument-sans";
@@ -16,6 +17,11 @@ import "@fontsource-variable/jost";
 import "@fontsource-variable/bricolage-grotesque";
 import "@fontsource-variable/figtree";
 import "@fontsource-variable/syne";
+import "@fontsource-variable/sofia-sans-extra-condensed";
+import "@fontsource/roboto/latin-400.css";
+import "@fontsource/roboto/latin-500.css";
+import "@fontsource/roboto/latin-700.css";
+import "@fontsource/space-mono/latin-400.css";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/jetbrains-mono";
 import AppShell from "@/components/AppShell";
@@ -27,7 +33,7 @@ export const metadata = {
   description: "One recommendation hub for movies, TV shows, music, games, books, audiobooks and podcasts, matched to your taste.",
 };
 
-export const viewport = { themeColor: "#17110F" };
+export const viewport = { themeColor: "#0C0C0B" };
 
 const initTheme = `try{var q=new URLSearchParams(location.search);var t=q.get("theme")||localStorage.getItem("fs-theme");document.documentElement.dataset.theme=${JSON.stringify(themeIds)}.indexOf(t)>-1?t:"${DEFAULT_THEME}"}catch(e){document.documentElement.dataset.theme="${DEFAULT_THEME}"}`;
 
