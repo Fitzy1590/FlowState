@@ -60,3 +60,11 @@ export function queue(items: MockItem[], taste: TasteVector, seen: Set<string>):
 }
 
 export const SWIPE_STORAGE = "fs-swipes";
+
+/** Ratings saved together share a time stamp, so one undo takes the whole group back. Returns how many the last save holds. */
+export function lastGroup(events: SwipeEvent[]): number {
+  const ts = events[events.length - 1]?.ts;
+  let n = 0;
+  while (n < events.length && events[events.length - 1 - n].ts === ts) n++;
+  return n;
+}

@@ -25,10 +25,13 @@ const JOST = f("Jost Variable", "sans-serif");
 const BRICOLAGE = f("Bricolage Grotesque Variable", "sans-serif");
 const FIGTREE = f("Figtree Variable", "sans-serif");
 const SYNE = f("Syne Variable", "sans-serif");
+const SOFIA = f("Sofia Sans Extra Condensed Variable", "sans-serif");
+const ROBOTO = f("Roboto", "sans-serif");
+const SPACE = f("Space Mono", "monospace");
 const INTER = f("Inter Variable", "sans-serif");
 const JETBRAINS = f("JetBrains Mono Variable", "monospace");
 
-export const DEFAULT_THEME = "house-lights";
+export const DEFAULT_THEME = "contact-sheet";
 
 // Shared structure: .fs-hero (art, body, kicker, title, sum, stats, cta), .fs-row / .fs-card / .fs-row-title on carousels.
 export const themes: Theme[] = [
@@ -161,6 +164,13 @@ export const themes: Theme[] = [
     id: "house-lights", name: "House Lights", blurb: "Full-screen artwork that colours the whole page.",
     tokens: { bg: "#17110F", surface: "#2A211D", text: "#F8EEE4", muted: "#C6B7AA", accent: "#EFB089", accent2: "#F4CDB2", border: "#4B3E37", radius: "24px" },
     style: { font: INTER, display: SYNE, mono: JETBRAINS, hcase: "none", htrack: "-0.04em", hweight: 800, bw: "1px", shadow: "none", nav: "side" },
+    css: "",
+  },
+  {
+    // Layout lives in app/contact-sheet.css and components/ContactSheet.tsx.
+    id: "contact-sheet", name: "Contact Sheet", blurb: "A proof sheet of posters you mark in one go.",
+    tokens: { bg: "#0C0C0B", surface: "#1B1916", text: "#EDEAE2", muted: "#A8A498", accent: "#FFB000", accent2: "#FF3A1D", border: "#37332D", radius: "2px" },
+    style: { font: ROBOTO, display: SOFIA, mono: SPACE, hcase: "none", htrack: "-0.005em", hweight: 800, bw: "1px", shadow: "none", nav: "top" },
     css: "",
   },
 ];

@@ -2,7 +2,9 @@
 paths:
   - "components/SwipeDeck.tsx"
   - "lib/swipeEngine.ts"
-  - "components/swipe/**"
+  - "components/HouseStage.tsx"
+  - "components/ContactSheet.tsx"
+  - "lib/contactSheet.ts"
 ---
 
 # Swipe deck rules

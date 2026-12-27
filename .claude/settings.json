@@ -1,24 +1,22 @@
 {
   "model": "opusplan",
+  "outputStyle": "Concise",
   "env": {
-    "CLAUDE_CODE_SUBAGENT_MODEL": "haiku"
+    "CLAUDE_CODE_SUBAGENT_MODEL": "haiku",
+    "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "70"
   },
   "permissions": {
     "deny": [
-      "Read(node_modules/**)",
-      "Read(.next/**)",
-      "Read(dist/**)",
-      "Read(*.lock)",
-      "Read(./.env*)",
+      "Read(**/.env*)",
+      "Edit(**/.env*)",
+      "Read(**/*.pem)",
+      "Read(**/*.key)",
       "Read(**/*.jks)",
       "Read(**/*.p12)",
       "Edit(.github/workflows/**)",
-      "Read(**/*.env*)",
-      "Read(**/*.lock)",
-      "Read(**/package-lock.json)",
-      "Read(Library/**)",
-      "Read(Temp/**)",
-      "Edit(**/*.env*)"
+      "Read(node_modules/**)",
+      "Read(.next/**)",
+      "Read(**/package-lock.json)"
     ]
   },
   "hooks": {
@@ -27,11 +25,11 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash -c 'set -o pipefail; { npm test --silent 2>&1 | grep -E \"^not ok|^# (pass|fail)\"; } && { npm run build 2>&1 | head -50; }' || exit 2"
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/verify.sh",
+            "timeout": 300
           }
         ]
       }
     ]
-  },
-  "outputStyle": "concise"
+  }
 }

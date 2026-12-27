@@ -10,7 +10,7 @@ import { matchLabel } from "@/lib/matchLabel";
 import { TASTE_EVENT } from "@/lib/reactions";
 import { useMeta } from "@/lib/media/useMeta";
 import type { PillarId } from "@/lib/pillars";
-import { useHouseLights } from "@/lib/useArtPalette";
+import { useHouseLights, useThemeIs } from "@/lib/useArtPalette";
 import Poster from "./Poster";
 import SimilarTrigger from "./SimilarTrigger";
 
@@ -19,6 +19,7 @@ export default function PillarHero({ pillar }: { pillar: PillarId }) {
   const { pool, rows, loading, because } = useFeed(pillar);
   const [shownBefore] = useState(() => !!featuredFor(pillar));
   const house = useHouseLights(); // its deck already opens on the best match, full screen
+  const sheet = useThemeIs("contact-sheet"); // posters first: no feature block above the sheet
   const [ready, setReady] = useState(false);
   const [taste, setTaste] = useState<TasteVector | null>(null);
   const [events, setEvents] = useState<SwipeEvent[]>([]);
@@ -45,10 +46,10 @@ export default function PillarHero({ pillar }: { pillar: PillarId }) {
     const first = rows.Trending[0] ?? pool[0];
     return first ? { item: first, score: taste ? matchScore(scopeTaste(taste, pillar), first, vocabOf(pool)) : 0, reason: "Trending now" } : null;
   }, [taste, pool, rows, events, pillar, shownBefore, ready, loading, because]);
-  useEffect(() => { if (candidate && !house) feature(pillar, candidate); }, [candidate, pillar, house]);
+  useEffect(() => { if (candidate && !house && !sheet) feature(pillar, candidate); }, [candidate, pillar, house, sheet]);
   const pick = shownBefore ? null : featuredFor(pillar) ?? null;
   const meta = useMeta(pick?.item.pillar ?? pillar, pick?.item.title ?? "", !!pick, pick?.item.meta as never);
-  if (house || !pick || events.some((e) => e.itemId === pick.item.id && e.action !== "preview")) return null;
+  if (house || sheet || !pick || events.some((e) => e.itemId === pick.item.id && e.action !== "preview")) return null;
   const { item, score, reason } = pick;
   return (
     <section className="fs-hero" aria-label="Featured">
