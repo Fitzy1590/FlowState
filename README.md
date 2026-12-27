@@ -1,6 +1,6 @@
 # FlowState
 
-Web-first recommendation hub for movies, TV shows, music, games, books and audiobooks. Next.js 15 (App Router), TypeScript, Tailwind, Framer Motion. See `SPEC.md` for scope and `FEATURE_PROGRESS.md` for status.
+Web-first recommendation hub for movies, TV shows, anime, documentaries, music, games, books, audiobooks and podcasts. Next.js 15 (App Router), TypeScript, Tailwind, Framer Motion. See `SPEC.md` for scope and `FEATURE_PROGRESS.md` for status.
 
 ## Run locally
 

@@ -1,10 +1,8 @@
-# Visual voting card (2026-12-24)
+# Visual voting card 2 (2026-12-26)
 
-Mockups: `VOTING_CARD.html`. Titles, scores and artwork in it are invented. Luke picked House Lights on 2026-12-24, as a theme option.
+Working mockups: `VOTING_CARD.html`. Titles, match levels and artwork in it are invented. Vote 1 (House Lights) is in `docs/spec/design-history.md`.
 
-- [ ] 0. Current state: Tactical HUD (default) and five sibling themes on one shared page flow.
-- [ ] 1. Signal: hi-fi tuner. Michroma, Roboto, Space Mono. `#17181A` `#F4CE86` `#E5411F`. A dial replaces the menu; match labels become signal bars.
-- [ ] 2. The Good Shelf: rental shop. Barlow Condensed, Noto Sans, JetBrains Mono. `#DCE6E3` `#13231E` `#FFD21F` `#C7331E`. Titles are spines sized by format.
-- [ ] 3. Tonight's Listings: programme guide. Gloock, Noto Sans, Space Mono. `#F6D3C0` `#1B1D3A` `#C22F16`. Titles drawn to running time. Needs runtime data that the app does not load.
-- [x] 4. House Lights: full-bleed art. Syne, Inter, JetBrains Mono. Colours sampled from the artwork. Built as a theme option.
-- [ ] 5. Interchange: metro map. Overpass, Inter, JetBrains Mono. `#0F172A` `#00F2FE` `#10B981` `#F59E0B`. Sections are lines, similar titles are line changes.
+- [ ] Contact Sheet (recommended): film proof sheet. Tap circles a like, a second tap crosses out, a third clears; save the page to get new titles. Sofia Sans Extra Condensed, Roboto, Space Mono. `#0C0C0B` `#1B1916` `#EDEAE2` `#FFB000` `#FF3A1D`.
+- [ ] Scope: likes in the centre, distance is match strength, direction is the section. Saira Semi Condensed, Inter. `#0F172A` `#16213A` `#00F2FE` `#10B981` `#F59E0B`.
+- [ ] Head to Head: two titles, pick one, the winner stays for up to five rounds. Anton, Noto Sans, colours from the two titles. Needs new scoring rules.
+- [ ] Keep House Lights: no redesign; work goes to the findings in SPEC.md section 8.
