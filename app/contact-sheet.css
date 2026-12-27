@@ -73,6 +73,12 @@ html[data-theme="contact-sheet"]:has(.cs-over) { overflow: hidden; }
   .cs-frame button > div:first-child { max-height: calc((100svh - 19rem) / 3); width: 100%; }
 }
 @media (min-width: 700px) {
+  /* Signed out: the sign-in form is one row so the sheet stays on the first screen. */
+  [data-theme="contact-sheet"][data-theme] form.fs-account { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem; flex: 1 1 100%; max-width: none; order: 4; }
+  [data-theme="contact-sheet"] form.fs-account > * { margin: 0; }
+  [data-theme="contact-sheet"] form.fs-account > p:not([role]) { display: none; }
+  [data-theme="contact-sheet"] form.fs-account > label { flex: 1 1 12rem; max-width: 18rem; }
+  [data-theme="contact-sheet"] form.fs-account > button { width: auto; }
   .cs-sheet { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 @media (min-width: 1024px) {
