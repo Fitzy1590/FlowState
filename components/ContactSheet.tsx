@@ -6,6 +6,7 @@ import { useMeta } from "@/lib/media/useMeta";
 import type { MockItem } from "@/lib/mockCatalog";
 import type { PillarId } from "@/lib/pillars";
 import NuvioButton from "./NuvioButton";
+import StremioButton from "./StremioButton";
 import Poster from "./Poster";
 import PreviewPlayer from "./PreviewPlayer";
 import ReviewScoreBar from "./ReviewScoreBar";
@@ -131,6 +132,7 @@ function Loupe({ pick: { item, score, explore }, why, mark, onMark, onPreview }:
         <button type="button" aria-pressed={mark === "pass"} onClick={() => onMark("pass")}><Icon d="M5 5l10 10M15 5L5 15" />Pass</button>
         <button type="button" className="cs-play" onClick={onPreview} aria-label={`Preview ${item.title}`}><Icon d="M7 4.5v11l9-5.5z" /><span>Preview</span></button>
       </div>
+      <StremioButton key={item.id} item={item} />
       <div className="cs-more">
         {meta?.summary && <p>{meta.summary}</p>}
         <ReviewScoreBar compact item={{ ...item, meta: (item.meta ?? meta ?? undefined) as never }} />

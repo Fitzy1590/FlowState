@@ -27,6 +27,7 @@ flowchart LR
 | Accounts | `lib/server/`, `app/api/auth`, `app/api/state` | scrypt passwords, hashed session ids, Postgres |
 | Spotify | `lib/server/spotifyAuth.ts`, `app/api/spotify/` | OAuth with PKCE, encrypted refresh token |
 | Nuvio | `lib/sync/nuvio/`, `app/api/nuvio/` | encrypted tokens (`nuvio_links`), add, pull, import |
+| Stremio | `lib/sync/stremio/`, `app/api/stremio/` | device link, encrypted key (`stremio_links`), add (`docs/spec/stremio.md`) |
 
 ## Boundaries
 - Scoring does no I/O, so it is tested with fixed data.
@@ -48,7 +49,7 @@ Tables, created on first use by `lib/server/db.ts`: `users`, `sessions`, `user_s
 | `/api/art?src` | GET | copy of an allow-listed cover, for colour sampling |
 | `/api/auth/{register,login,logout,me}` | mixed | session cookie `fs_session` |
 | `/api/state` | GET, PUT | `{state:{keys,updatedAt}}`, session required |
-| `/api/nuvio/*`, `/api/spotify/*` | mixed | session required |
+| `/api/nuvio/*`, `/api/stremio/*`, `/api/spotify/*` | mixed | session required |
 
 `middleware.ts` returns 403 to cross-origin non-GET requests.
 

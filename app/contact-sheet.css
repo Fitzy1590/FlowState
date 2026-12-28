@@ -97,3 +97,4 @@ html[data-theme="contact-sheet"]:has(.cs-over) { overflow: hidden; }
   .cs-more > p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) { .cs * { transition: none !important; } }
+.cs-loupe > .fs-stremio { grid-column: 1 / -1; margin: 0; }

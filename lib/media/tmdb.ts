@@ -139,6 +139,11 @@ export function createTmdbProvider(opts: { token: string; fetch?: typeof fetch; 
         return author && text ? [{ author, rating, text: text.slice(0, 2000), url: url?.startsWith("https://www.themoviedb.org/") ? url : null }] : [];
       }).slice(0, 3);
     },
+    /** IMDb id for a title, as Stremio keys its library by it. */
+    async imdb(ref: TmdbRef): Promise<string | null> {
+      const j = await get(`/${ref.kind}/${ref.id}/external_ids`, {});
+      return isObj(j) && typeof j.imdb_id === "string" ? j.imdb_id : null;
+    },
     /** Meta for a Nuvio add: by known ref, else by title search. `kind` says film or series. */
     async detail(pillar: PillarId, title: string, ref: TmdbRef | null = null): Promise<(MediaMeta & { tmdbId: number; kind: TmdbRef["kind"] }) | null> {
       if (!this.supports(pillar)) return null;

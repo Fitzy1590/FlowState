@@ -6,6 +6,7 @@ import { pillars } from "@/lib/pillars";
 import ThemeSwitcher from "./ThemeSwitcher";
 import AccountPanel from "./AccountPanel";
 import NuvioPanel from "./NuvioPanel";
+import StremioPanel from "./StremioPanel";
 import Logo from "./Logo";
 import PillarIcon from "./PillarIcon";
 
@@ -70,6 +71,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <div className="fs-theme mt-6"><ThemeSwitcher /></div>
         <AccountPanel />
         <NuvioPanel />
+        <StremioPanel />
       </aside>
       <div className="fs-main min-w-0">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-[var(--radius)] focus:bg-[var(--accent)] focus:px-3 focus:py-2 focus:text-[var(--bg)]">Skip to content</a>

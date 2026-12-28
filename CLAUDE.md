@@ -4,7 +4,7 @@ Web recommendation hub with nine sections (movies, shows, anime, documentaries, 
 
 ## Where things are
 - `SPEC.md`: requirements and audit findings, the source of truth. `ARCHITECTURE.md`: modules and routes. `FEATURE_PROGRESS.md`: status. Update them with each change.
-- `docs/spec/`: provider, Nuvio and design detail. Open one only when the task touches it.
+- `docs/spec/`: provider, Nuvio, Stremio and design detail. Open one only when the task touches it.
 - `.claude/rules/`: path-scoped rules that load with matching files.
 
 ## Rules
