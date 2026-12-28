@@ -12,6 +12,7 @@ import { knownItems } from "@/lib/useCatalog";
 import { SWIPE_STORAGE, adjustTaste, rebuildTaste, revertTaste, decide, lastGroup, type SwipeAction, type SwipeEvent } from "@/lib/swipeEngine";
 import PreviewPlayer from "./PreviewPlayer";
 import NuvioButton from "./NuvioButton";
+import StremioButton from "./StremioButton";
 import Reviews from "./Reviews";
 import Credits from "./Credits";
 import ReviewScoreBar from "./ReviewScoreBar";
@@ -165,7 +166,7 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
         <button className={`${round} border-[var(--accent)] text-[var(--accent)]`} onClick={() => commit("like")} aria-label="Like (right arrow)"><Icon d="M4 10.5l4 4 8-9" /></button>
         <button className={`${round} text-[var(--muted)]`} onClick={undo} disabled={events.length === 0} aria-label="Undo last swipe"><Icon d="M8 5L4 9l4 4M4 9h8a4 4 0 010 8h-2" /></button>
       </div>
-      <div className="mx-auto mt-3 max-w-[17.5rem]"><NuvioButton key={top.id} item={top} /></div>
+      <div className="mx-auto mt-3 max-w-[17.5rem]"><NuvioButton key={top.id} item={top} /><StremioButton key={top.id} item={top} /></div>
       <div className="mx-auto mt-2 max-w-[17.5rem]"><Reviews key={top.id} item={top} /></div>
       <p className="mt-3 text-center text-sm text-[var(--muted)]">Drag the card, or use the arrow keys: right to like, left to pass, up for a preview.</p>
     </div>

@@ -7,6 +7,7 @@ import YouTubePlayer from "./YouTubePlayer";
 import Credits from "./Credits";
 import ReactionButtons from "./ReactionButtons";
 import NuvioButton from "./NuvioButton";
+import StremioButton from "./StremioButton";
 import Reviews from "./Reviews";
 import { tmdbIdOf } from "@/lib/media/useScores";
 import SaveToSpotify from "./SaveToSpotify";
@@ -63,7 +64,7 @@ export default function PreviewPlayer({ item, onClose }: { item: MockItem; onClo
         <Credits pillar={item.pillar} title={item.title} id={item.id} />
         <p className="mb-3 mt-2 text-sm text-[var(--muted)]">{meta?.summary ?? (meta ? "No summary available." : "Loading summary.")}</p>
         <ReactionButtons item={item} className="mb-3" />
-        <div className="mb-3 max-w-48"><NuvioButton item={item} /></div>
+        <div className="mb-3 max-w-48"><NuvioButton item={item} /><StremioButton item={item} /></div>
         {podcastId && <a href={pocketCastsUrl(podcastId)} target="_blank" rel="noopener noreferrer" className="mb-3 flex min-h-11 max-w-48 items-center justify-center rounded-[var(--radius)] border border-[var(--border)] px-2 text-xs">Open in Pocket Casts</a>}
         <button className="min-h-11 rounded-[var(--radius)] border border-[var(--border)] px-4" onClick={onClose}>Close</button>
       </div>

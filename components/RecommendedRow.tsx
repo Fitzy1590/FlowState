@@ -15,6 +15,7 @@ import type { PillarId } from "@/lib/pillars";
 import SimilarTrigger from "./SimilarTrigger";
 import ShelfControls from "./ShelfControls";
 import NuvioButton from "./NuvioButton";
+import StremioButton from "./StremioButton";
 import ReactionButtons from "./ReactionButtons";
 import ReviewScoreBar from "./ReviewScoreBar";
 import Poster from "./Poster";
@@ -80,7 +81,7 @@ export default function RecommendedRow({ pillar }: { pillar: PillarId }) {
             </SimilarTrigger>
             <div className="fs-tile-extra"><ReviewScoreBar item={item} compact /></div>
             <div className="flex gap-2"><ReactionButtons item={item} /><div className="min-w-0 flex-1"><ShelfControls item={item} /></div></div>
-            <div className="fs-tile-extra"><NuvioButton item={item} /></div>
+            <div className="fs-tile-extra"><NuvioButton item={item} /><StremioButton item={item} /></div>
           </li>
         ))}
       </ul>

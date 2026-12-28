@@ -32,6 +32,7 @@ Next.js 15 App Router, React 19, TypeScript strict, Tailwind 3, Framer Motion, P
 | Shelves | Three per section, worded for the medium, such as Already Read, Want to Read, Won't Read. |
 | Accounts | Email and password. The same state appears on a second device after sign-in. |
 | Nuvio and Spotify | Connect, import as likes, add or save, disconnect. |
+| Stremio | Connect by approving a Stremio link (no password), disconnect. “Add to Stremio” shows under posters only while connected. |
 | Together | A card of 5 to 10 titles ranked by shared taste, opened from a share link. |
 | Offline | A notice shows while offline, and failed requests do not blank the page. |
 

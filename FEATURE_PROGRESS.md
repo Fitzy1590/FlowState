@@ -17,6 +17,7 @@ Updated 2026-12-26. Earlier entries, one per change, are in `docs/progress-log.m
 | Trailers, clips, podcast episodes | Built | |
 | Spotify connect and save | Built | |
 | Nuvio connect, import, add | Built | Pulled changes do not yet update shelves |
+| Stremio connect, add to library | Built | Not yet tried with a real Stremio account |
 | Together | Built | Share links open; no live updates between people |
 | Onboarding | Built | Needs 70 picks: SPEC.md section 8, finding 1 |
 | Offline notice and retries | Built | No service worker |
