@@ -140,7 +140,7 @@ export default function HouseStage({ picks, canUndo, previewing, onCommit, onUnd
           <button className="hl-round" onClick={() => onCommit("preview")} aria-label="Preview (up arrow)"><Icon d="M7 4.5v11l9-5.5z" /><span>Preview</span></button>
           <button className="hl-undo" onClick={(e) => { onUndo(); e.currentTarget.parentElement?.querySelector<HTMLElement>(".hl-main")?.focus(); }} disabled={!canUndo} aria-label="Undo last swipe"><Icon d="M8 5L4 9l4 4M4 9h8a4 4 0 010 8h-2" /></button>
         </div>
-        <div className="hl-nuvio"><NuvioButton key={item.id} item={item} /><StremioButton key={item.id} item={item} /></div>
+        <div key={item.id} className="hl-nuvio"><NuvioButton item={item} /><StremioButton item={item} /></div>
       </div>
       {picks.length > 1 && (
         <ul className="hl-strip" aria-label="Up next">
