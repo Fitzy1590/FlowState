@@ -102,6 +102,8 @@ export async function tmdbSection(token: string, pillar: "movies" | "shows" | "a
     return out.slice(0, 20);
   }));
   const candidates = perSource.flat();
+  // Anime and TV Shows are not gated: too many popular titles have no Tomatometer at the source.
+  if (pillar === "anime" || pillar === "shows") return candidates.map((c) => c.item);
   await primeRtScores(candidates.map((c) => ({ kind: c.kind, tmdbId: Number(c.item.id.split("-").pop()) })));
   // Rotten Tomatoes gate: released titles with no Tomatometer are hidden. Upcoming titles (no release yet) pass.
   const checks = await Promise.all(candidates.map((c) => {

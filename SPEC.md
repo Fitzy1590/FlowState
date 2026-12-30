@@ -13,7 +13,7 @@ Next.js 15 App Router, React 19, TypeScript strict, Tailwind 3, Framer Motion, P
 1. English-only. A title whose original language is not English never appears. Exception: the Anime tab keeps Japanese originals.
 2. Popular titles only, using the source's own popularity signal where one exists.
 3. No anime in Movies or TV Shows. No soundtracks in Music.
-4. Released movies, shows, anime and documentaries with a confirmed missing Tomatometer are hidden. A failed check shows the title as unverified.
+4. Released movies and documentaries with a confirmed missing Tomatometer are hidden. A failed check shows the title as unverified. TV shows and anime are not gated (2026-12-30).
 5. No scraping and no invented scores. A source without an open API is a link only.
 6. Provider keys and account tokens stay on the server.
 7. FlowState never asks for a Nuvio password.

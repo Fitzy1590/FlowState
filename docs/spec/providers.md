@@ -42,7 +42,7 @@ BUILT (untested against the live database): `lib/server/db.ts` (pg Pool on `DATA
 
 ## Open items (MDBList, 2026-12-21)
 - OPEN: MDBList `/tmdb/show/{id}` response not verified live (movies verified). Rotten Tomatoes Tomatometer and Popcornmeter values come from MDBList's `tomatoes` and `popcorn` ratings.
-- Released Movies, TV, Anime and Documentaries with a confirmed "no Tomatometer" are hidden. If the check cannot run (MDBList down or over quota) the title is shown unverified, so sections never empty.
+- Released Movies and Documentaries with a confirmed "no Tomatometer" are hidden; TV and Anime are not gated (2026-12-30). If the check cannot run (MDBList down or over quota) the title is shown unverified, so sections never empty.
 - OPEN: whether Rotten Tomatoes numbers relayed through MDBList or OMDb may be shown in a commercial product is UNVERIFIED. OMDb content is CC BY-NC 4.0. Check MDBList and Rotten Tomatoes terms before launch.
 - OPEN: MDBList free-tier limit: response header showed `X-RateLimit-Limit: 1000`. Daily cap applies per key; 24h cache keeps calls low.
 
