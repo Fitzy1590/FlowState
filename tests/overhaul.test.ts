@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import { tmdbSection } from "../lib/media/catalog";
 import assert from "node:assert/strict";
 import { mergeKeys, needsReload } from "../lib/cloudState";
 import { MIN_PICKS, emptyPicks, initialState, reducer, type State } from "../lib/onboardingEngine";
@@ -38,4 +39,20 @@ test("title cache never evicts a rated title", () => {
 test("sync reload: only for a real change, not cached titles or key order", () => {
   assert.equal(needsReload({ "fs-taste": '{"a":1,"b":2}', "fs-items": "{}" }, { "fs-taste": '{"b":2,"a":1}' }), false);
   assert.equal(needsReload({ "fs-shelves": '{"a":"x"}' }, {}), true);
+});
+
+test("Tomatometer rule: not applied to TV shows or anime", async () => {
+  const real = globalThis.fetch, key = process.env.MDBLIST_API_KEY;
+  process.env.MDBLIST_API_KEY = "test";
+  globalThis.fetch = (async (u: string | URL) => Response.json(String(u).includes("mdblist") ? { ratings: [] }
+    : String(u).includes("/genre/") ? { genres: [] }
+    : { results: [{ id: 987654, name: "No Score", title: "No Score", original_language: String(u).includes("discover") ? "ja" : "en", vote_count: 500, first_air_date: "2020-01-01", release_date: "2020-01-01" }] })) as typeof fetch;
+  try {
+    assert.equal((await tmdbSection("t", "shows", "Popular")).length, 1);
+    assert.equal((await tmdbSection("t", "anime", "Popular")).length, 1);
+    assert.equal((await tmdbSection("t", "movies", "Popular")).length, 0);
+  } finally {
+    globalThis.fetch = real;
+    if (key === undefined) delete process.env.MDBLIST_API_KEY; else process.env.MDBLIST_API_KEY = key;
+  }
 });
