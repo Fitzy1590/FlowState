@@ -22,7 +22,8 @@ export async function GET(req: Request) {
   if (!pillars.some((p) => p.id === pillar) || title.length === 0 || title.length > 200) return NextResponse.json({ error: "bad request" }, { status: 400 });
   const ref = /^(movie|tv):(\d+)$/.exec(sp.get("tmdb") ?? "");
   const tmdb = ref && Number(ref[2]) > 0 ? { kind: ref[1] as "movie" | "tv", id: Number(ref[2]) } : null;
-  const key = ref?.[0] ?? `${pillar}:${title.toLowerCase()}:${year ?? ""}`;
+  // Anime keeps its own key: it carries the AniList score that a plain tv: or movie: entry lacks.
+  const key = ref ? (pillar === "anime" ? `anime:${ref[0]}` : ref[0]) : `${pillar}:${title.toLowerCase()}:${year ?? ""}`;
   const hit = cache.get(key);
   if (hit && hit.exp > Date.now()) return reply(hit.v);
   let p = inflight.get(key);

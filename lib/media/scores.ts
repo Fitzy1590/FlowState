@@ -2,6 +2,7 @@ import type { PillarId } from "../pillars";
 import { createIgdbProvider } from "./igdb";
 import { getJson, isObj, norm, str } from "./shared";
 import { mdblistScores } from "./mdblist";
+import { anilistScore } from "./anilist";
 
 export type Score = { name: string; value: string };
 
@@ -53,7 +54,16 @@ export async function steamMetacritic(title: string, doFetch: typeof fetch): Pro
   return v > 0 && v <= 100 ? { name: "Metacritic", value: `${v}/100` } : null;
 }
 
+/** Anime also gets the AniList community score, whatever the film and TV sources return. */
 export async function findScores(pillar: PillarId, title: string, year: number | null, env: Record<string, string | undefined> = process.env, doFetch: typeof fetch = fetch, tmdb: { kind: "movie" | "tv"; id: number } | null = null): Promise<Score[]> {
+  const [base, al] = await Promise.all([
+    baseScores(pillar, title, year, env, doFetch, tmdb),
+    pillar === "anime" ? anilistScore(title, year, doFetch) : null,
+  ]);
+  return al ? [...base, al] : base;
+}
+
+async function baseScores(pillar: PillarId, title: string, year: number | null, env: Record<string, string | undefined>, doFetch: typeof fetch, tmdb: { kind: "movie" | "tv"; id: number } | null): Promise<Score[]> {
   try {
     // TMDB kind decides the path: anime and TV series use the shows path, films the movies path.
     const sp = tmdb ? (tmdb.kind === "tv" ? "shows" : "movies") : pillar === "anime" ? "shows" : pillar === "documentaries" ? "movies" : pillar;
