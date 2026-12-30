@@ -48,3 +48,8 @@ None was copied in. Useful points were restated in `CLAUDE.md` and `.claude/sett
 | HermeticOrmus/token-optimization-skills | `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` | `MAX_THINKING_TOKENS` has no effect on current models, which use adaptive reasoning |
 | vercel-labs/agent-skills | Already installed (PRs 73 and 74) | |
 | anthropics/skills, mattpocock/skills, vercel-labs/agent-browser | Nothing added | Already available in the account, or covered by Playwright |
+
+## Live check (2026-12-30)
+- Live data: every section returns titles except Books (no `GOOGLE_BOOKS_KEY`). Anime (1 to 6 a page) and TV (1 to 9) are sparse; MDBList show scores work, so the Tomatometer rule is the likely cause.
+- Real posters checked: Games on the live site, Movies on a local build with live data. Vercel blocked the automated browser partway.
+- Fixed: the genre filter hid the bottom row of the phone sheet.

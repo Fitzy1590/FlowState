@@ -98,3 +98,9 @@ html[data-theme="contact-sheet"]:has(.cs-over) { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) { .cs * { transition: none !important; } }
 .cs-loupe > .fs-stremio { grid-column: 1 / -1; margin: 0; }
+
+/* The genre filter takes a row, so phone frames give up its height and all nine stay above the dock. */
+@media (max-width: 699px) {
+  [data-theme="contact-sheet"] .fs-genre { margin-bottom: .5rem; }
+  .fs-genre ~ .cs .cs-frame button > div:first-child { max-height: calc((100svh - 22.5rem) / 3); }
+}
