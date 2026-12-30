@@ -1,6 +1,6 @@
 # FlowState specification
 
-Updated 2026-12-26. This file holds what the product must do. Provider details and open checks are in `docs/spec/`; read those only when the task touches them.
+Updated 2026-12-30. This file holds what the product must do. Provider details and open checks are in `docs/spec/`; read those only when the task touches them.
 
 ## 1. Goal
 One web app that recommends what to watch, play, read and hear next, from what the person already likes, across nine sections: movies, TV shows, anime, documentaries, music, games, books, audiobooks, podcasts.
@@ -21,7 +21,8 @@ Next.js 15 App Router, React 19, TypeScript strict, Tailwind 3, Framer Motion, P
 ## 4. Features and acceptance criteria
 | Feature | Accepted when |
 |---|---|
-| Onboarding | Resumes after a reload. Account linking can be skipped. Produces a taste profile. |
+| Onboarding | Resumes after a reload. Account linking can be skipped. Any section can be skipped; 3 picks in total open the app. |
+| Genre filter | The deck can be narrowed to one genre with at least 6 unrated titles, in every theme. Cleared on a change of section. |
 | Deck | Right or Like, left or Pass, up or Preview, and undo. Works by touch, mouse and keyboard. Rated titles do not return. |
 | Endless supply | A section refills before it runs out. A failed request is retried and never ends the section. |
 | Match | Deterministic: same profile and titles give the same order. Shown as Strong, Good, Fair or Loose, never as a number. |
@@ -30,7 +31,7 @@ Next.js 15 App Router, React 19, TypeScript strict, Tailwind 3, Framer Motion, P
 | Scores | Rotten Tomatoes and Metacritic lead where a source exists. Each score names its source. |
 | Previews | Provider trailers, clips and embeds only. Stop when closed. |
 | Shelves | Three per section, worded for the medium, such as Already Read, Want to Read, Won't Read. |
-| Accounts | Email and password. The same state appears on a second device after sign-in. |
+| Accounts | Email and password. The same state appears on a second device after sign-in. Ratings made on two devices are merged title by title. |
 | Nuvio and Spotify | Connect, import as likes, add or save, disconnect. |
 | Stremio | Connect by approving a Stremio link (no password), disconnect. “Add to Stremio” shows under posters only while connected. |
 | Together | A card of 5 to 10 titles ranked by shared taste, opened from a share link. |
@@ -59,18 +60,28 @@ Measured on commit `d5cfebe` with a local production build and no provider keys,
 
 | # | Finding | Evidence | Proposed fix |
 |---|---|---|---|
-| 1 | Onboarding needs 70 picks before the app opens. Next stays disabled until each section with samples has 10. | `lib/onboardingEngine.ts` `required`, `components/OnboardingWizard.tsx:87` | Let people continue at any count, with 3 suggested |
+| 1 | Onboarding needs 70 picks before the app opens. Next stays disabled until each section with samples has 10. | `lib/onboardingEngine.ts` `required`, `components/OnboardingWizard.tsx:87` | Fixed 2026-12-30: 3 picks in total |
 | 2 | The Stop hook failed on every run, even with a clean build, because `head` closed the pipe. | Old command returned 1 with 80 tests passing | Fixed in this change: `.claude/hooks/verify.sh` |
 | 3 | There is no CI, so nothing checks a pull request before it merges. | No `.github` folder | Luke to approve a workflow file; edits there are denied to Claude |
 | 4 | An account's state is one upload of up to six values of 2,000,000 characters each. Vercel's request limit is 4.5 MB, so a very heavy account could stop syncing. | `lib/cloudState.ts` `MAX_VALUE` | Send changed keys only, or cap history |
-| 5 | Two devices editing at once overwrite each other. | `pickWinner` compares one timestamp for the whole state | Merge ratings by title |
-| 6 | Expired rows in `rt_cache` and `score_cache` are never deleted. | No `DELETE` for either table | Delete expired rows during writes |
+| 5 | Two devices editing at once overwrite each other. | `pickWinner` compares one timestamp for the whole state | Fixed 2026-12-30: `mergeKeys` in `lib/cloudState.ts` |
+| 6 | Expired rows in `rt_cache` and `score_cache` are never deleted. | No `DELETE` for either table | Fixed 2026-12-30: 1 write in 100 clears them |
 | 7 | Seven themes load 15 font families' CSS on every page (50 KB of CSS before compression, 9 KB after). Only the fonts in use are downloaded. | `app/layout.tsx`, build output | Low priority; retire themes nobody uses |
 | 8 | A section page opens with about 30 API calls when no source answers. | Browser trace without keys; not measured live | Measure live before changing |
 | 9 | No email verification or password reset. | No such route in `app/api/auth` | Needs an email provider chosen by Luke |
 | 10 | No lint script. | `package.json` | Optional: add ESLint |
 
-## 9. Still open
+## 9. Audit findings (2026-12-30)
+| # | Finding | State |
+|---|---|---|
+| 11 | A first sign-in on a device with ratings replaced the account's copy with that device's. A stale tab could do the same. | Fixed: merge, and the server refuses a write over a copy it has moved past |
+| 12 | The 400-title cache could drop rated titles, so Your taste lost liked items. | Fixed |
+| 13 | Closing the Similar To drawer left keyboard focus nowhere. | Fixed |
+| 14 | Together compares against a simulated guest and sample titles. | Open: needs a live relay design |
+
+Not adopted from the 2026-12-30 request: an obsidian (#0B0E14) palette and Space Grotesk, because Contact Sheet was picked by vote; arrow-key spatial navigation for TV, because arrows rate titles (section 4).
+
+## 10. Still open
 - Vote 2 and finding 3 and 9 above need Luke.
 - Provider checks not yet confirmed live: `docs/spec/providers.md`.
 - Nuvio terms for third-party use: `docs/spec/nuvio.md`.

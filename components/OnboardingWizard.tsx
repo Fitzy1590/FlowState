@@ -6,7 +6,7 @@ import { knownItems, useDeckItems } from "@/lib/useCatalog";
 import { addSeeds } from "@/lib/seeds";
 import { shuffle } from "@/lib/rowMix";
 import {
-  SEEDS_PER_PILLAR, STORAGE, buildTaste, initialState, reducer, required, type State,
+  MIN_PICKS, SEEDS_PER_PILLAR, STORAGE, buildTaste, initialState, reducer, totalPicks, type State,
 } from "@/lib/onboardingEngine";
 
 const btn = "min-h-11 rounded-[var(--radius)] px-4 font-medium disabled:opacity-40";
@@ -55,7 +55,7 @@ export default function OnboardingWizard({ onDone }: { onDone: () => void }) {
         <div>
           <h1 id="ob-title" className="mb-1 text-2xl font-semibold">Pick your favourite {p.label}</h1>
           <p className="mb-4 text-[var(--muted)]">
-            Pillar {state.pillarIndex + 1} of {pillars.length}. <span className="font-metric">{state.picks[p.id].length}/{required(p.id)}</span> chosen (max {SEEDS_PER_PILLAR}). Pick the ones you love.
+            Section {state.pillarIndex + 1} of {pillars.length}. <span className="font-metric">{totalPicks(state.picks)}</span> chosen. {MIN_PICKS} in total is enough to start, up to {SEEDS_PER_PILLAR} here.
           </p>
           <ul className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
             {seedItems.map((i) => {
@@ -82,11 +82,12 @@ export default function OnboardingWizard({ onDone }: { onDone: () => void }) {
               );
             })}
           </ul>
-          <div className="flex gap-2">
+          <div className="sticky bottom-0 flex flex-wrap gap-2 bg-[var(--bg)] py-2">
             <button className={ghost} onClick={() => dispatch({ type: "back" })}>Back</button>
-            <button className={primary} disabled={state.picks[p.id].length < required(p.id)} onClick={() => dispatch({ type: "next" })}>
-              {state.pillarIndex === pillars.length - 1 ? "Build my taste matrix" : "Next pillar"}
+            <button className={ghost} disabled={state.pillarIndex === pillars.length - 1 && totalPicks(state.picks) < MIN_PICKS} onClick={() => dispatch({ type: "next" })}>
+              {state.pillarIndex === pillars.length - 1 ? "Review picks" : "Next section"}
             </button>
+            <button className={primary} disabled={totalPicks(state.picks) < MIN_PICKS} onClick={() => dispatch({ type: "finish" })}>Start now</button>
           </div>
         </div>
       )}
@@ -95,7 +96,7 @@ export default function OnboardingWizard({ onDone }: { onDone: () => void }) {
         <div>
           <h1 id="ob-title" className="mb-2 text-2xl font-semibold">Ready</h1>
           <p className="mb-4 text-[var(--muted)]">
-            {Object.values(state.picks).reduce((n, a) => n + a.length, 0)} seeds across {pillars.length} pillars. Computing match scores.
+            {totalPicks(state.picks)} picks saved. Every like after this sharpens your matches.
           </p>
           <div className="flex gap-2">
             <button className={ghost} onClick={() => dispatch({ type: "back" })}>Back</button>

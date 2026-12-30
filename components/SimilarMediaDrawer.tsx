@@ -20,6 +20,9 @@ export default function SimilarMediaDrawer({ item, onClose }: { item: MockItem; 
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   }, [onClose]);
+  // Read during the first render: autoFocus has already moved focus by the time an effect runs.
+  const [from] = useState(() => document.activeElement as HTMLElement | null);
+  useEffect(() => () => from?.focus(), [from]);
   const results = similarIn(item, tab, 5, knownItems(tab));
   const meta = useMeta(item.pillar, item.title, true, item.meta as never);
   const pal = useArtPalette(meta ? meta.poster : undefined, useHouseLights());

@@ -168,3 +168,8 @@ html[data-theme="house-lights"]:has([data-open="true"]), html[data-theme="house-
   .hl-cover picture:not([data-wide]) img { object-fit: contain; object-position: left; }
   .hl-back { top: 1.25rem; left: 2rem; }
 }
+
+/* The genre filter floats over the stage, so the artwork keeps the full height. */
+[data-theme="house-lights"] .fs-deck { position: relative; }
+[data-theme="house-lights"] .fs-genre { position: absolute; top: 16px; right: 16px; z-index: 5; margin: 0; }
+@media (min-width: 1024px) { [data-theme="house-lights"] .fs-genre { right: 128px; } }

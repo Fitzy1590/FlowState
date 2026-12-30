@@ -1,6 +1,6 @@
 # Feature progress
 
-Updated 2026-12-26. Earlier entries, one per change, are in `docs/progress-log.md`.
+Updated 2026-12-30. Earlier entries, one per change, are in `docs/progress-log.md`.
 "Live" means Luke or a check on the production site confirmed it. "Built" means merged and tested locally only.
 
 | Feature | Status | Notes |
@@ -19,7 +19,9 @@ Updated 2026-12-26. Earlier entries, one per change, are in `docs/progress-log.m
 | Nuvio connect, import, add | Built | Pulled changes do not yet update shelves. Fixed: deck buttons no longer stack on each swipe |
 | Stremio connect, add to library | Built | Not yet tried with a real Stremio account |
 | Together | Built | Share links open; no live updates between people |
-| Onboarding | Built | Needs 70 picks: SPEC.md section 8, finding 1 |
+| Onboarding | Built | 3 picks open the app |
+| Genre filter on the deck | Built | New 2026-12-30 |
+| Rating merge across devices | Built | Unit tested; not tried against the real database |
 | Offline notice and retries | Built | No service worker |
 | Trakt watchlist | Draft PR 19 | Unmerged |
 | Stream quality badges | Blocked | No trusted data source |
