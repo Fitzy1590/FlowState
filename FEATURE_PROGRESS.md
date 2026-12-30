@@ -54,3 +54,4 @@ None was copied in. Useful points were restated in `CLAUDE.md` and `.claude/sett
 - Real posters checked: Games on the live site, Movies on a local build with live data. Vercel blocked the automated browser partway.
 - Fixed: the genre filter hid the bottom row of the phone sheet.
 - Changed: TV shows and Anime no longer need a Tomatometer score.
+- TV Shows rows read four TMDB pages at a time, so they fill without loosening the filters.
