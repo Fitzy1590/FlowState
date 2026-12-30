@@ -21,7 +21,11 @@ export function catalogFor(pillar: PillarId): MockItem[] {
   return mockCatalog.filter((i) => i.pillar === pillar);
 }
 
-/** A pillar is complete at SEEDS_PER_PILLAR picks, or all items if the catalog is smaller. */
+/** Picks needed across all sections before the app can open. */
+export const MIN_PICKS = 3;
+export const totalPicks = (p: State["picks"]) => Object.values(p).reduce((n, a) => n + a.length, 0);
+
+/** Suggested count for a pillar: SEEDS_PER_PILLAR picks, or all items if the catalog is smaller. */
 export function required(pillar: PillarId): number {
   return Math.min(SEEDS_PER_PILLAR, catalogFor(pillar).length);
 }
@@ -39,11 +43,8 @@ export function reducer(s: State, a: Action): State {
     case "next": {
       if (s.step === "link") return { ...s, step: "seed", pillarIndex: 0 };
       if (s.step === "seed") {
-        const p = pillars[s.pillarIndex].id;
-        if (s.picks[p].length < required(p)) return s;
-        return s.pillarIndex < pillars.length - 1
-          ? { ...s, pillarIndex: s.pillarIndex + 1 }
-          : { ...s, step: "init" };
+        if (s.pillarIndex < pillars.length - 1) return { ...s, pillarIndex: s.pillarIndex + 1 };
+        return totalPicks(s.picks) >= MIN_PICKS ? { ...s, step: "init" } : s;
       }
       return s;
     }
@@ -53,7 +54,7 @@ export function reducer(s: State, a: Action): State {
       return s;
     }
     case "finish":
-      return s.step === "init" ? { ...s, step: "done" } : s;
+      return (s.step === "init" || s.step === "seed") && totalPicks(s.picks) >= MIN_PICKS ? { ...s, step: "done" } : s;
   }
 }
 

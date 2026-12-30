@@ -77,14 +77,22 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
   const seen = useMemo(() => new Set(events.map((e) => e.itemId)), [events]);
   const vocab = useMemo(() => vocabOf([...items, ...knownItems(pillar)]), [items, pillar]);
   const ranked = useMemo(() => (taste ? curate(items, scopeTaste(taste, pillar), seen, isEstablished(eventsFor(events, pillar)), vocab, because) : []), [items, taste, seen, events, vocab, pillar, because]);
+  const [genre, setGenre] = useState("");
+  useEffect(() => setGenre(""), [pillar]);
+  // Only themes with enough unrated titles to fill a screen are offered.
+  const genres = useMemo(() => {
+    const n = new Map<string, number>();
+    for (const r of ranked) for (const t of r.item.tags) n.set(t, (n.get(t) ?? 0) + 1);
+    return [...n].filter(([t, c]) => c >= 6 || t === genre).map(([t]) => t).sort();
+  }, [ranked, genre]);
   const held = useRef<string[]>([]); // the card and "up next" titles on screen
   const picks = useMemo(() => {
-    const list = holdOrder(held.current, ranked, (r) => r.item.id);
+    const list = holdOrder(held.current, genre ? ranked.filter((r) => r.item.tags.includes(genre)) : ranked, (r) => r.item.id);
     const i = focus ? list.findIndex((r) => r.item.id === focus) : 0;
     const out = i > 0 ? [list[i], ...list.filter((_, n) => n !== i)] : list;
     held.current = out.slice(0, 6).map((r) => r.item.id);
     return out;
-  }, [ranked, focus]);
+  }, [ranked, focus, genre]);
   const deck = useMemo(() => picks.map((r) => r.item), [picks]);
   const top = deck[0];
 
@@ -147,10 +155,20 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
 
   if (!taste) return <p className="text-[var(--muted)]">Finish onboarding on the home page to unlock the deck.</p>;
   if (loading) return <p className="text-[var(--muted)]">Loading titles.</p>;
+  const filter = (genres.length > 1 || genre) && (
+    <label className="fs-genre mx-auto mb-4 flex w-fit items-center gap-2 text-sm text-[var(--muted)]">
+      Show
+      <select value={genre} onChange={(e) => { setGenre(e.target.value); setFocus(null); }} className="min-h-11 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] px-3 text-[var(--text)]">
+        <option value="">All genres</option>
+        {genres.map((t) => <option key={t} value={t}>{t}</option>)}
+      </select>
+    </label>
+  );
+  if (!top && genre) return <>{filter}<p className="text-center text-[var(--muted)]">No unrated {genre} titles right now. Choose another genre.</p></>;
   if (!top) return <p className="text-[var(--muted)]">{busy ? "Loading a fresh series of titles." : "You have been through every title we could find here. New ones will appear as sources update."}</p>;
 
-  if (sheet) return <ContactSheet key={pillar} pillar={pillar} picks={picks} because={because} canUndo={events.length > 0} onSave={commitMany} onUndo={undo} />;
-  if (house) return <HouseStage picks={picks} canUndo={events.length > 0} previewing={previewing} onCommit={commit} onUndo={undo} onFocus={setFocus} onClosePreview={() => setPreviewing(false)} />;
+  if (sheet) return <>{filter}<ContactSheet key={pillar} pillar={pillar} picks={picks} because={because} canUndo={events.length > 0} onSave={commitMany} onUndo={undo} /></>;
+  if (house) return <>{filter}<HouseStage picks={picks} canUndo={events.length > 0} previewing={previewing} onCommit={commit} onUndo={undo} onFocus={setFocus} onClosePreview={() => setPreviewing(false)} /></>;
 
   const wide = pillar === "movies" || pillar === "shows";
   const deckEl = (
@@ -172,9 +190,10 @@ export default function SwipeDeck({ pillar }: { pillar: PillarId }) {
     </div>
   );
   const player = previewing && <PreviewPlayer item={top} onClose={() => setPreviewing(false)} />;
-  if (!wide) return <>{deckEl}{player}</>;
+  if (!wide) return <>{filter}{deckEl}{player}</>;
   return (
     <>
+    {filter}
     <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_17.5rem_minmax(0,1fr)] lg:items-start lg:gap-8">
       <SidePanel key={`s${top.id}`} side="summary" item={top} />
       {deckEl}

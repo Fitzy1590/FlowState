@@ -56,6 +56,7 @@ async function readSaved(k: string): Promise<{ exp: number; ok: boolean } | null
 async function save(k: string, ok: boolean): Promise<void> {
   if (!dbConfigured()) return;
   try {
+    if (Math.random() < 0.01) await (await db()).query("DELETE FROM rt_cache WHERE exp < now()");
     await (await db()).query("INSERT INTO rt_cache (key, ok, exp) VALUES ($1, $2, $3) ON CONFLICT (key) DO UPDATE SET ok = $2, exp = $3", [k, ok, new Date(Date.now() + ttl(ok))]);
   } catch {}
 }

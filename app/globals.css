@@ -30,3 +30,9 @@
 /* The deck arrives after the profile and titles load. Reserve its height so the rows below do not jump (CLS). */
 .fs-deck { min-height: 36rem; }
 [data-theme="house-lights"] .fs-deck { min-height: 100svh; }
+
+/* Across a room (TV browsers, very wide screens): a heavier focus ring, and the focused poster grows. */
+@media (min-width: 1600px) {
+  :focus-visible, .cs button:focus-visible { outline-width: 3px; }
+  .cs-frame button:focus-visible, .hl-strip button:focus-visible { transform: scale(1.05); }
+}

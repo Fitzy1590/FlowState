@@ -35,7 +35,7 @@ flowchart LR
 - A theme changes how the deck looks and is handled. Picks, ratings and undo stay in `SwipeDeck.tsx`. A new identity plugs in where `HouseStage` does.
 
 ## State
-Browser `localStorage` is the working copy. Keys in `SYNC_KEYS` (`lib/cloudState.ts`) mirror to `user_state.state`; newest `updatedAt` wins. `fs-cloud-owner` and `fs-cloud-snap` stay local and stop cross-account or unchanged uploads. Taste changes are announced by the `fs-taste-changed` window event.
+Browser `localStorage` is the working copy. Keys in `SYNC_KEYS` (`lib/cloudState.ts`) mirror to `user_state.state`; a changed server copy is merged per title against the last agreed snapshot (`mergeKeys`), and a write based on an old copy gets 409. `fs-cloud-owner` and `fs-cloud-snap` stay local and stop cross-account or unchanged uploads. Taste changes are announced by the `fs-taste-changed` window event.
 
 Tables, created on first use by `lib/server/db.ts`: `users`, `sessions`, `user_state`, `auth_attempts`, `nuvio_links`, `rt_cache`, `score_cache`. `spotify_links` is created by the Spotify code.
 
@@ -48,7 +48,7 @@ Tables, created on first use by `lib/server/db.ts`: `users`, `sessions`, `user_s
 | `/api/scores`, `/api/reviews`, `/api/credits`, `/api/links` | GET | scores, reviews, credits, Spotify links |
 | `/api/art?src` | GET | copy of an allow-listed cover, for colour sampling |
 | `/api/auth/{register,login,logout,me}` | mixed | session cookie `fs_session` |
-| `/api/state` | GET, PUT | `{state:{keys,updatedAt}}`, session required |
+| `/api/state` | GET, PUT | `{state:{keys,updatedAt}}`, session required; PUT takes `base` and answers 409 when stale |
 | `/api/nuvio/*`, `/api/stremio/*`, `/api/spotify/*` | mixed | session required |
 
 `middleware.ts` returns 403 to cross-origin non-GET requests.

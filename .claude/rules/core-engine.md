@@ -13,3 +13,8 @@ paths:
 - `crossMediaEngine.ts` maps via shared genre/theme/mood tags; the scoring rules are in SPEC.md section 5.
 - Review scores are display-only and never feed the match score unless SPEC.md says so.
 - Unit-test scoring with fixed vectors.
+
+## Change discipline
+- Read a file before editing it. Keep each edit small (about 10 lines) and never reformat untouched code.
+- No wrapper layers or abstractions for a single caller.
+- A change in behaviour updates SPEC.md first, then code, then FEATURE_PROGRESS.md.

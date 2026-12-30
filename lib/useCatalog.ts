@@ -21,14 +21,17 @@ function fetchSection(pillar: PillarId, section: Section): Promise<MockItem[]> {
   return p;
 }
 
+/** Oldest first beyond the cap, never a rated title: Your taste and related picks look those up here. Pure. */
+export const evictable = (ids: string[], keep: Set<string>, cap = 400) => ids.filter((id) => !keep.has(id)).slice(0, Math.max(0, ids.length - cap));
+const ratedIds = () => new Set((JSON.parse(localStorage.getItem("fs-swipes") ?? "[]") as { itemId: string }[]).map((e) => e.itemId));
+
 /** Live items are remembered locally so shelves can show titles for ids that are not in the sample catalogue. */
 export function rememberItems(items: MockItem[]) {
   if (!items.length) return;
   try {
     const all: Record<string, MockItem> = JSON.parse(localStorage.getItem(ITEMS_KEY) ?? "{}");
     for (const i of items) if (keepItem(i)) all[i.id] = i;
-    const ids = Object.keys(all);
-    for (const id of ids.slice(0, Math.max(0, ids.length - 400))) delete all[id];
+    for (const id of evictable(Object.keys(all), ratedIds())) delete all[id];
     localStorage.setItem(ITEMS_KEY, JSON.stringify(all));
   } catch {}
 }
