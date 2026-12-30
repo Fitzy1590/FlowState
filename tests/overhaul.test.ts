@@ -56,3 +56,20 @@ test("Tomatometer rule: not applied to TV shows or anime", async () => {
     if (key === undefined) delete process.env.MDBLIST_API_KEY; else process.env.MDBLIST_API_KEY = key;
   }
 });
+
+test("TV Shows: one page reads four TMDB pages, keeps the filters, never repeats a title", async () => {
+  const real = globalThis.fetch, asked: string[] = [];
+  globalThis.fetch = (async (u: string | URL) => {
+    const url = new URL(String(u));
+    if (url.pathname.includes("/genre/")) return Response.json({ genres: [] });
+    const n = url.searchParams.get("page")!;
+    asked.push(n);
+    const row = (id: number, original_language: string) => ({ id, name: `t${id}`, original_language, vote_count: 500 });
+    return Response.json({ results: [row(1, "en"), row(Number(n) + 10, "en"), row(Number(n) + 100, "es")] });
+  }) as typeof fetch;
+  try {
+    const items = await tmdbSection("t", "shows", "Popular", 2);
+    assert.deepEqual(asked.sort(), ["5", "6", "7", "8"]);
+    assert.equal(items.length, 5);
+  } finally { globalThis.fetch = real; }
+});

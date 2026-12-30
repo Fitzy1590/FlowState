@@ -58,14 +58,20 @@ function sourcesFor(pillar: "movies" | "shows" | "anime" | "documentaries", sect
   return [{ path: TMDB_PATH[pillar][section], tv: pillar !== "movies", genrePath: GENRE_PATH[pillar] }];
 }
 
+// The English and popularity filters drop most of a TV list page, so one TV Shows page reads four TMDB pages.
+const SHOW_PAGES = 4;
+
 export async function tmdbSection(token: string, pillar: "movies" | "shows" | "anime" | "documentaries", section: SectionName, page = 1, like?: { id: number; tv: boolean }): Promise<MockItem[]> {
   const extra = like ? {} : pillar === "anime" ? ANIME_PARAMS[section] : pillar === "documentaries" ? DOC_PARAMS[section] : {};
   const today = new Date().toISOString().slice(0, 10);
   const perSource = await Promise.all((like ? [{ path: `/${like.tv ? "tv" : "movie"}/${like.id}/recommendations`, tv: like.tv, genrePath: like.tv ? GENRE_PATH.shows : GENRE_PATH.movies }] : sourcesFor(pillar, section)).map(async (src) => {
-    const [list, genres] = await Promise.all([tmdbGet(token, src.path, { ...extra, page: String(page) }), tmdbGet(token, src.genrePath)]);
+    const wide = pillar === "shows" && !like;
+    const pages = wide ? Array.from({ length: SHOW_PAGES }, (_, k) => (page - 1) * SHOW_PAGES + k + 1) : [page];
+    const [genres, ...lists] = await Promise.all([tmdbGet(token, src.genrePath), ...pages.map((n) => tmdbGet(token, src.path, { ...extra, page: String(n) }))]);
     const names = new Map<number, string>();
     if (isObj(genres) && Array.isArray(genres.genres)) for (const g of genres.genres) if (isObj(g) && num(g.id) !== null && str(g.name)) names.set(g.id as number, (g.name as string).toLowerCase());
-    const rows = isObj(list) && Array.isArray(list.results) ? list.results.filter(isObj) : [];
+    const seen = new Set<unknown>(); // a title can move between pages while they are read
+    const rows = lists.flatMap((list) => (isObj(list) && Array.isArray(list.results) ? list.results.filter(isObj) : [])).filter((r) => !seen.has(r.id) && !!seen.add(r.id));
     const out: { item: MockItem; kind: "movies" | "shows"; date: string | null }[] = [];
     for (const r of rows) {
       const id = num(r.id), title = str(r.title) ?? str(r.name);
@@ -99,7 +105,7 @@ export async function tmdbSection(token: string, pillar: "movies" | "shows" | "a
         date: str(r.release_date) ?? str(r.first_air_date),
       });
     }
-    return out.slice(0, 20);
+    return wide ? out : out.slice(0, 20);
   }));
   const candidates = perSource.flat();
   // Anime and TV Shows are not gated: too many popular titles have no Tomatometer at the source.
